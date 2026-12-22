@@ -15,7 +15,7 @@ const clock = () => now;
 function setup() {
   const sqlite = new DatabaseSync(':memory:');
   const profiler = createHistoricalProfiler(sqlite, undefined, clock);
-  const advanced = createAdvancedProfiling(sqlite, profiler, clock);
+  const advanced = createAdvancedProfiling(sqlite, profiler, clock, 'test-approval-secret');
   return { sqlite, profiler, advanced };
 }
 const at = (offset) => hourStart + offset;
@@ -157,7 +157,7 @@ test('telemetry and snapshots survive closing and reopening a file-backed databa
 test('Brain validates encounter facts, attempt order, and owns hurdle classification', () => {
   const { sqlite, advanced } = setup();
   try {
-    advanced.setHurdle({ mobId: 'gate_guard', gateId: 'floor_3_gate', requiredLevel: 20 });
+    advanced.setHurdle({ mobId: 'gate_guard', gateId: 'floor_3_gate', requiredLevel: 20 }, 'test-node', 'test-approval-secret');
     const base = { eventType: 'combat.encounter', playerUuid: 'p1', mobId: 'gate_guard', floor: 3,
       context: 'farming', payload: { outcome: 'failure', playerLevel: 19, mobLevel: 22, attemptIndex: 1, partySize: 2, gearTier: 4, equippedWeaponId: 'weapon_1' } };
     advanced.recordEvents([{ ...base, eventId: 'hurdle-1', sourceNode: 'forged-node' }], 'authenticated-node');
@@ -185,7 +185,7 @@ test('time series and deterministic Floor 100 sealing use observed eligible non-
   const { sqlite, advanced, profiler } = setup();
   try {
     profiler.upsertMobSkill({ skillId: 'skill_a', mobId: 'mob_a', version: 2, eligibleForFloor100: true, definition: { origin: 'immutable' } });
-    advanced.setHurdle({ mobId: 'gate_mob', gateId: 'gate', requiredLevel: 10 });
+    advanced.setHurdle({ mobId: 'gate_mob', gateId: 'gate', requiredLevel: 10 }, 'test-node', 'test-approval-secret');
     const event = (eventId, mobId, skillId, outcome, attemptIndex) => ({
       eventId, eventType: 'combat.encounter', occurredAt: hourStart + attemptIndex * 1000,
       playerUuid: 'p_' + attemptIndex, floor: 99, mobId,
@@ -218,7 +218,7 @@ test('missed hourly windows are backfilled idempotently', () => {
 test('hurdle struggle is level matched and reports confidence and distinct-player sample', () => {
   const { sqlite, advanced } = setup();
   try {
-    advanced.setHurdle({ mobId: 'level_gate', gateId: 'floor_20_gate', requiredLevel: 20 });
+    advanced.setHurdle({ mobId: 'level_gate', gateId: 'floor_20_gate', requiredLevel: 20 }, 'test-node', 'test-approval-secret');
     const events = ['p-a', 'p-b'].map((playerUuid, i) => ({
       eventId: 'struggle-' + i, eventType: 'combat.encounter', occurredAt: at(1000 + i * 1000),
       playerUuid, floor: 20, mobId: 'level_gate',
@@ -252,9 +252,9 @@ test('adjustment proposals require evidence and approval plus kill switch; they 
     assert.ok(proposal.series.seriesId);
     assert.ok(proposal.auditId > 0);
     assert.throws(() => advanced.applyApprovedProposal(proposal.proposalId), /Explicit approval/);
-    advanced.approveAdjustmentProposal(proposal.proposalId, 'admin-node');
+    advanced.approveAdjustmentProposal(proposal.proposalId, 'admin-node', 'test-approval-secret');
     assert.throws(() => advanced.applyApprovedProposal(proposal.proposalId), /kill switch is disabled/);
-    advanced.setAdaptiveBalancingEnabled(true, 'admin-node');
+    advanced.setAdaptiveBalancingEnabled(true, 'admin-node', 'test-approval-secret');
     assert.equal(advanced.applyApprovedProposal(proposal.proposalId).status, 'approved_not_applied');
   } finally { sqlite.close(); }
 });
