@@ -229,6 +229,97 @@ function createCardinal({
     });
   });
 
+  // ------------------------------------------------------------------ permanent historical profiling
+  // These routes inherit Cardinal's existing server-signature middleware above.
+  app.post('/internal/telemetry/events', (req, res, next) => {
+    try {
+      const body = payload(req);
+      const events = Array.isArray(body.events) ? body.events : [body.event || body];
+      const sourced = events.map((event) => ({ ...event, sourceNode: event.sourceNode || source(req) }));
+      res.status(202).json(db.profiling.recordEvents(sourced));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/internal/profiling/snapshots', (req, res, next) => {
+    try {
+      const limit = req.query.limit === undefined ? 24 : intInRange(req.query.limit, 1, 500, 'limit');
+      const before = req.query.before === undefined ? null : intInRange(req.query.before, 0, Number.MAX_SAFE_INTEGER, 'before');
+      res.json(db.profiling.listSnapshots({ limit, before }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/internal/profiling/snapshots/:snapshotId', (req, res) => {
+    const snapshot = db.profiling.getSnapshot(req.params.snapshotId);
+    if (!snapshot) return res.status(404).json({ error: 'Profiling snapshot not found.' });
+    return res.json(snapshot);
+  });
+
+  app.get('/internal/profiling/events', (req, res, next) => {
+    try {
+      const from = req.query.from === undefined ? 0 : intInRange(req.query.from, 0, Number.MAX_SAFE_INTEGER, 'from');
+      const to = req.query.to === undefined ? Number.MAX_SAFE_INTEGER : intInRange(req.query.to, 1, Number.MAX_SAFE_INTEGER, 'to');
+      const limit = req.query.limit === undefined ? 250 : intInRange(req.query.limit, 1, 1000, 'limit');
+      if (to <= from) throw new HttpError(400, 'to must be greater than from.');
+      res.json(db.profiling.listEvents({ from, to, limit }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/internal/profiling/threat-profile', (req, res, next) => {
+    try {
+      const from = req.query.from === undefined ? 0 : intInRange(req.query.from, 0, Number.MAX_SAFE_INTEGER, 'from');
+      const to = req.query.to === undefined ? Number.MAX_SAFE_INTEGER : intInRange(req.query.to, 1, Number.MAX_SAFE_INTEGER, 'to');
+      const minDistinctPlayers = req.query.minDistinctPlayers === undefined
+        ? 3 : intInRange(req.query.minDistinctPlayers, 1, 100_000, 'minDistinctPlayers');
+      if (to <= from) throw new HttpError(400, 'to must be greater than from.');
+      res.json(db.profiling.getThreatProfile({ from, to, minDistinctPlayers }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post('/internal/mobs/definitions', (req, res, next) => {
+    try {
+      res.status(201).json(db.profiling.upsertMobDefinition(payload(req)));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/internal/mobs/definitions/:mobId', (req, res) => {
+    const mob = db.profiling.getMobDefinition(req.params.mobId);
+    if (!mob) return res.status(404).json({ error: 'Mob definition not found.' });
+    return res.json(mob);
+  });
+
+  app.post('/internal/mobs/skills', (req, res, next) => {
+    try {
+      res.status(201).json(db.profiling.upsertMobSkill(payload(req)));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/internal/mobs/skills', (req, res, next) => {
+    try {
+      const mobId = req.query.mobId === undefined ? null : String(req.query.mobId);
+      let eligible = null;
+      if (req.query.eligibleForFloor100 !== undefined) {
+        const raw = String(req.query.eligibleForFloor100).toLowerCase();
+        if (raw !== 'true' && raw !== 'false') throw new HttpError(400, 'eligibleForFloor100 must be true or false.');
+        eligible = raw === 'true';
+      }
+      res.json(db.profiling.listMobSkills({ mobId, eligibleForFloor100: eligible }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.post('/internal/backup', (_req, res, next) => {
     try {
       saveAll();

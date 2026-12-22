@@ -183,13 +183,15 @@ class Item {
 }
 
 /**
- * Check if a given string is a proper MythicMob identifier
- * WORK IN PROGRESS
- * ONLY RETURNS TRUE
- * @param {string} identifier 
+ * Temporary MythicMobs existence check.
+ * TODO: pin the exact MythicMobs version, verify the plugin is enabled, validate the identifier,
+ * query the documented mob/template registry, return false for missing templates, distinguish
+ * missing definitions from API failures, and add integration tests against that exact version.
+ * This permissive placeholder is NOT proof that the external mob exists.
+ * @param {string} identifier
  */
 function checkIfMM(identifier) {
-  //...
+  void identifier;
   return true
 }
 
