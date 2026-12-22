@@ -235,8 +235,7 @@ function createCardinal({
     try {
       const body = payload(req);
       const events = Array.isArray(body.events) ? body.events : [body.event || body];
-      const sourced = events.map((event) => ({ ...event, sourceNode: event.sourceNode || source(req) }));
-      res.status(202).json(db.profiling.recordEvents(sourced));
+      res.status(202).json(db.advancedProfiling.recordEvents(events, source(req)));
     } catch (err) {
       next(err);
     }
@@ -282,6 +281,18 @@ function createCardinal({
       next(err);
     }
   });
+
+
+  app.get('/internal/profiling/struggle',(req,res,next)=>{try{const from=req.query.from===undefined?0:intInRange(req.query.from,0,Number.MAX_SAFE_INTEGER,'from');const to=req.query.to===undefined?Number.MAX_SAFE_INTEGER:intInRange(req.query.to,1,Number.MAX_SAFE_INTEGER,'to');const minDistinctPlayers=req.query.minDistinctPlayers===undefined?3:intInRange(req.query.minDistinctPlayers,1,100000,'minDistinctPlayers');res.json(db.advancedProfiling.getStruggleProfiles({from,to,minDistinctPlayers}));}catch(err){next(err);}});
+  app.get('/internal/profiling/series/:dimension/:id',(req,res,next)=>{try{const from=req.query.from===undefined?0:intInRange(req.query.from,0,Number.MAX_SAFE_INTEGER,'from');const to=req.query.to===undefined?Number.MAX_SAFE_INTEGER:intInRange(req.query.to,1,Number.MAX_SAFE_INTEGER,'to');const intervalMs=req.query.intervalMs===undefined?86400000:intInRange(req.query.intervalMs,60000,31*86400000,'intervalMs');res.json(db.advancedProfiling.getTimeSeries({dimension:req.params.dimension,id:req.params.id,from,to,intervalMs}));}catch(err){next(err);}});
+  app.post('/internal/profiling/hurdles',(req,res,next)=>{try{res.status(201).json(db.advancedProfiling.setHurdle(payload(req),source(req)));}catch(err){next(err);}});
+  app.get('/internal/profiling/hurdles',(_req,res)=>res.json(db.advancedProfiling.listHurdles()));
+  app.post('/internal/profiling/proposals',(req,res,next)=>{try{res.status(201).json(db.advancedProfiling.createAdjustmentProposal(payload(req),source(req)));}catch(err){next(err);}});
+  app.post('/internal/profiling/proposals/:proposalId/approve',(req,res,next)=>{try{res.json(db.advancedProfiling.approveAdjustmentProposal(req.params.proposalId,source(req)));}catch(err){next(err);}});
+  app.post('/internal/profiling/proposals/:proposalId/apply',(req,res,next)=>{try{res.json(db.advancedProfiling.applyApprovedProposal(req.params.proposalId,source(req)));}catch(err){next(err);}});
+  app.post('/internal/profiling/adaptive-balancing/kill-switch',(req,res,next)=>{try{res.json(db.advancedProfiling.setAdaptiveBalancingEnabled(payload(req).enabled===true,source(req)));}catch(err){next(err);}});
+  app.post('/internal/profiling/floor100/seal',(req,res,next)=>{try{const b=payload(req);res.status(201).json(db.advancedProfiling.sealFloor100Skills({topN:b.topN===undefined?10:intInRange(b.topN,1,100,'topN'),sealedAt:b.sealedAt===undefined?Date.now():intInRange(b.sealedAt,0,Number.MAX_SAFE_INTEGER,'sealedAt'),actorNode:source(req)}));}catch(err){next(err);}});
+  app.get('/internal/profiling/floor100/seal',(_req,res)=>res.json(db.advancedProfiling.getFloor100Seal()));
 
   app.post('/internal/mobs/definitions', (req, res, next) => {
     try {
