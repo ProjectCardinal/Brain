@@ -171,11 +171,14 @@ test('Brain validates encounter facts, attempt order, and owns hurdle classifica
 
 test('level normalization has a hard 35 percent base floor', () => {
   const low = calculateLevelAdjustedBase(100, 1000, 1);
-  const high = calculateLevelAdjustedBase(100, 1, 1000);
+  const high = calculateLevelAdjustedBase(100, 1, 1000, 0);
+  const geared = calculateLevelAdjustedBase(100, 20, 20, 100);
   assert.equal(low.value, 35);
   assert.equal(low.minimumValue, 35);
   assert.ok(high.value <= 250);
   assert.ok(high.value >= 35);
+  assert.equal(geared.value, 35);
+  assert.throws(() => calculateLevelAdjustedBase(100, 20, 20, 101), /Invalid base, levels, or gear tier/);
 });
 
 test('time series and deterministic Floor 100 sealing use observed eligible non-hurdle skills', () => {
