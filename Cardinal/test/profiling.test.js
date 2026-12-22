@@ -7,15 +7,17 @@ const os = require('node:os');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 const { createHistoricalProfiler } = require('../profiling');
+const { createAdvancedProfiling, calculateLevelAdjustedBase } = require('../profiling-advanced');
 
+const now = Date.UTC(2026, 0, 15, 12, 10, 0);
+const hourStart = Date.UTC(2026, 0, 15, 10, 0, 0);
+const clock = () => now;
 function setup() {
   const sqlite = new DatabaseSync(':memory:');
-  const profiler = createHistoricalProfiler(sqlite);
-  return { sqlite, profiler };
+  const profiler = createHistoricalProfiler(sqlite, undefined, clock);
+  const advanced = createAdvancedProfiling(sqlite, profiler, clock);
+  return { sqlite, profiler, advanced };
 }
-
-const now = Date.now();
-const hourStart = Math.floor(now / 3_600_000) * 3_600_000 - 3_600_000;
 const at = (offset) => hourStart + offset;
 
 test('records events idempotently and rejects invalid event payloads', () => {
@@ -109,7 +111,7 @@ test('mob and skill definitions are versioned and Floor 100 eligibility is expli
 test('previous completed hour uses UTC hour boundaries and snapshot is persistent', () => {
   const sqlite = new DatabaseSync(':memory:');
   try {
-    let profiler = createHistoricalProfiler(sqlite);
+    let profiler = createHistoricalProfiler(sqlite, undefined, clock);
     const currentHour = Math.floor(now / 3_600_000) * 3_600_000;
     const result = profiler.createPreviousCompletedHour(now);
     assert.equal(result.snapshot.windowStart, currentHour - 3_600_000);
@@ -151,9 +153,54 @@ test('telemetry and snapshots survive closing and reopening a file-backed databa
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('temporary Mythic plugin existence checks are permissive placeholders', () => {
+
+test('Brain validates encounter facts, attempt order, and owns hurdle classification', () => {
+  const { sqlite, advanced } = setup();
+  try {
+    advanced.setHurdle({ mobId: 'gate_guard', gateId: 'floor_3_gate', requiredLevel: 20 });
+    const base = { eventType: 'combat.encounter', playerUuid: 'p1', mobId: 'gate_guard', floor: 3,
+      context: 'farming', payload: { outcome: 'failure', playerLevel: 19, mobLevel: 22, attemptIndex: 1, partySize: 2, gearTier: 4, equippedWeaponId: 'weapon_1' } };
+    advanced.recordEvents([{ ...base, eventId: 'hurdle-1', sourceNode: 'forged-node' }], 'authenticated-node');
+    const stored = sqlite.prepare("SELECT source_node,payload_json FROM telemetry_events WHERE event_id='hurdle-1'").get();
+    assert.equal(stored.source_node, 'authenticated-node');
+    assert.deepEqual(JSON.parse(stored.payload_json).hurdleClassification, { isHurdle: true, gateId: 'floor_3_gate', requiredLevel: 20 });
+    assert.throws(() => advanced.recordEvents([{ ...base, eventId: 'hurdle-2', payload: { ...base.payload, attemptIndex: 1 } }], 'authenticated-node'), /attemptIndex must be 2/);
+    assert.throws(() => advanced.recordEvents([{ ...base, eventId: 'bad-facts', payload: { outcome: 'failure' } }], 'authenticated-node'), /Encounter requires integer/);
+  } finally { sqlite.close(); }
+});
+
+test('level normalization has a hard 35 percent base floor', () => {
+  const low = calculateLevelAdjustedBase(100, 1000, 1);
+  const high = calculateLevelAdjustedBase(100, 1, 1000);
+  assert.equal(low.value, 35);
+  assert.equal(low.minimumValue, 35);
+  assert.ok(high.value <= 250);
+  assert.ok(high.value >= 35);
+});
+
+test('time series and deterministic Floor 100 sealing use observed eligible non-hurdle skills', () => {
+  const { sqlite, advanced, profiler } = setup();
+  try {
+    profiler.upsertMobSkill({ skillId: 'skill_a', mobId: 'mob_a', version: 2, eligibleForFloor100: true, definition: { origin: 'immutable' } });
+    advanced.setHurdle({ mobId: 'gate_mob', gateId: 'gate', requiredLevel: 10 });
+    const event = (eventId, mobId, skillId, outcome, attemptIndex) => ({
+      eventId, eventType: 'combat.encounter', occurredAt: hourStart + attemptIndex * 1000,
+      playerUuid: 'p_' + attemptIndex, floor: 99, mobId,
+      payload: { outcome, playerLevel: 10, mobLevel: 10, attemptIndex: 1, partySize: 1, gearTier: 2, equippedWeaponId: null, skillIds: [skillId] },
+    });
+    advanced.recordEvents([event('skill-event-1','mob_a','skill_a','success',1)], 'node-a');
+    advanced.recordEvents([event('skill-event-2','gate_mob','skill_a','success',2)], 'node-a');
+    const series = advanced.getTimeSeries({ dimension: 'mob', id: 'mob_a', from: hourStart, to: hourStart + 3600000, intervalMs: 60000 });
+    assert.equal(series.distinctPlayers, 1);
+    const seal = advanced.sealFloor100Skills({ topN: 5, sealedAt: hourStart + 3600000 });
+    assert.deepEqual(seal.selected, [{ skillId: 'skill_a', version: 2, usageCount: 1 }]);
+    assert.equal(advanced.sealFloor100Skills({ topN: 1, sealedAt: hourStart + 7200000 }).alreadySealed, true);
+  } finally { sqlite.close(); }
+});
+
+test('temporary Mythic plugin existence checks report unverified', () => {
   const checks = require('../plugin-checks');
-  assert.equal(checks.checkMythicMobExists('mob_id'), true);
-  assert.equal(checks.checkMythicCrucibleItemExists('item_id'), true);
-  assert.equal(checks.checkMythicDungeonExists('dungeon_id'), true);
+  assert.equal(checks.checkMythicMobExists('mob_id'), 'unverified');
+  assert.equal(checks.checkMythicCrucibleItemExists('item_id'), 'unverified');
+  assert.equal(checks.checkMythicDungeonExists('dungeon_id'), 'unverified');
 });
