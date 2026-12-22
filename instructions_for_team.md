@@ -663,7 +663,7 @@ This list is a research starting point, not an endorsement or a guarantee of com
 - Brain repository: https://github.com/ProjectCardinal/Brain
 - ProjectCardinal organisation: https://github.com/ProjectCardinal
 - Subpar (requested content-authoring agent/tool reference): https://github.com/Enivzoy/subpar
-  - Intended team use: a Claude agent workflow for authoring MythicMobs, MythicCrucible and MythicDungeons YAML/content. Treat generated files as drafts. A human must validate syntax, API names, referenced IDs, plugin versions, permissions, balance and runtime behaviour before use.
+  - SubPar's README describes it as an agent/developer-facing engineering handbook (its SKILL.md is the main instruction source), not a standalone autonomous generator. It can be supplied as guidance to Claude or another coding agent when authoring MythicMobs, MythicCrucible and MythicDungeons content. Its README advertises a Minecraft 26.3+ target, which may not match Cardinal's eventual server matrix. Do not import its assumptions blindly. Treat generated files as drafts; a human must validate syntax, API names, referenced IDs, plugin versions, permissions, balance and runtime behaviour before use.
   - Do not give an agent server credentials, production secrets or unrestricted repository write access. Generate content in a review branch and test it in a disposable server.
 
 ### MythicCraft official products and documentation
