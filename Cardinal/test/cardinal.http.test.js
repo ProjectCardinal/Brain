@@ -50,7 +50,7 @@ test('unsigned and replayed requests are rejected; DEV=false does not bypass', a
     assert.equal((await fetch(`${t.baseUrl}/health`)).status, 403, 'unsigned request');
 
     const ts = String(Date.now());
-    const headers = { 'x-cardinal-timestamp': ts, 'x-cardinal-signature': sign(SECRET, ts, '') };
+    const headers = { 'x-cardinal-node': 'main', 'x-cardinal-timestamp': ts, 'x-cardinal-signature': sign(SECRET, ts, '', 'main') };
     assert.equal((await fetch(`${t.baseUrl}/health`, { headers })).status, 200);
     assert.equal((await fetch(`${t.baseUrl}/health`, { headers })).status, 403, 'replay');
 

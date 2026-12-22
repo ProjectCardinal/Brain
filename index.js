@@ -62,6 +62,19 @@ function main() {
 
   // ---- background jobs (unref'd: they never keep the process alive) ----
   const timers = [];
+  // Historical profiling is permanent and independent of any future balancing toggle.
+  const runHistoricalSnapshot = () => {
+    try {
+      const result = db.profiling.backfillCompletedHours();
+      if (result.created) log(`Historical profiling backfill created ${result.created} hourly snapshots.`);
+    } catch (err) {
+      log(`Historical profiling snapshot failed: ${err.message}`, 'error');
+    }
+  };
+  runHistoricalSnapshot();
+  // Poll each minute; the unique hourly window makes repeated calls idempotent.
+  timers.push(setInterval(runHistoricalSnapshot, 60_000));
+
   timers.push(
     setInterval(() => {
       try {

@@ -229,6 +229,116 @@ function createCardinal({
     });
   });
 
+  // ------------------------------------------------------------------ permanent historical profiling
+  // These routes inherit Cardinal's existing server-signature middleware above.
+  app.post('/internal/telemetry/events', (req, res, next) => {
+    try {
+      const body = payload(req);
+      const events = Array.isArray(body.events) ? body.events : [body.event || body];
+      res.status(202).json(db.advancedProfiling.recordEvents(events, source(req)));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/internal/profiling/snapshots', (req, res, next) => {
+    try {
+      const limit = req.query.limit === undefined ? 24 : intInRange(req.query.limit, 1, 500, 'limit');
+      const before = req.query.before === undefined ? null : intInRange(req.query.before, 0, Number.MAX_SAFE_INTEGER, 'before');
+      res.json(db.profiling.listSnapshots({ limit, before }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/internal/profiling/snapshots/:snapshotId', (req, res) => {
+    const snapshot = db.profiling.getSnapshot(req.params.snapshotId);
+    if (!snapshot) return res.status(404).json({ error: 'Profiling snapshot not found.' });
+    return res.json(snapshot);
+  });
+
+  app.get('/internal/profiling/events', (req, res, next) => {
+    try {
+      const from = req.query.from === undefined ? 0 : intInRange(req.query.from, 0, Number.MAX_SAFE_INTEGER, 'from');
+      const to = req.query.to === undefined ? Number.MAX_SAFE_INTEGER : intInRange(req.query.to, 1, Number.MAX_SAFE_INTEGER, 'to');
+      const limit = req.query.limit === undefined ? 250 : intInRange(req.query.limit, 1, 1000, 'limit');
+      if (to <= from) throw new HttpError(400, 'to must be greater than from.');
+      res.json(db.profiling.listEvents({ from, to, limit }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/internal/profiling/threat-profile', (req, res, next) => {
+    try {
+      const from = req.query.from === undefined ? 0 : intInRange(req.query.from, 0, Number.MAX_SAFE_INTEGER, 'from');
+      const to = req.query.to === undefined ? Number.MAX_SAFE_INTEGER : intInRange(req.query.to, 1, Number.MAX_SAFE_INTEGER, 'to');
+      const minDistinctPlayers = req.query.minDistinctPlayers === undefined
+        ? 3 : intInRange(req.query.minDistinctPlayers, 1, 100_000, 'minDistinctPlayers');
+      if (to <= from) throw new HttpError(400, 'to must be greater than from.');
+      const struggle = new Map(db.advancedProfiling.getStruggleProfiles({ from, to, minDistinctPlayers }).map((entry) => [entry.mobId, entry]));
+      const threats = db.profiling.getThreatProfile({ from, to, minDistinctPlayers });
+      res.json(threats.map((entry) => {
+        const evidence = struggle.get(entry.mobId);
+        return { ...entry, isHurdle: evidence?.isHurdle ?? false,
+          hurdleBuffCandidateEligible: evidence?.hurdleBuffCandidateEligible ?? false,
+          levelMatchedSampleSize: evidence?.levelMatchedSampleSize ?? 0,
+          levelMatchedFailureRate: evidence?.levelMatchedFailureRate ?? null };
+      }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+
+  app.get('/internal/profiling/struggle',(req,res,next)=>{try{const from=req.query.from===undefined?0:intInRange(req.query.from,0,Number.MAX_SAFE_INTEGER,'from');const to=req.query.to===undefined?Number.MAX_SAFE_INTEGER:intInRange(req.query.to,1,Number.MAX_SAFE_INTEGER,'to');const minDistinctPlayers=req.query.minDistinctPlayers===undefined?3:intInRange(req.query.minDistinctPlayers,1,100000,'minDistinctPlayers');res.json(db.advancedProfiling.getStruggleProfiles({from,to,minDistinctPlayers}));}catch(err){next(err);}});
+  app.get('/internal/profiling/series/:dimension/:id',(req,res,next)=>{try{const from=req.query.from===undefined?0:intInRange(req.query.from,0,Number.MAX_SAFE_INTEGER,'from');const to=req.query.to===undefined?Number.MAX_SAFE_INTEGER:intInRange(req.query.to,1,Number.MAX_SAFE_INTEGER,'to');const intervalMs=req.query.intervalMs===undefined?86400000:intInRange(req.query.intervalMs,60000,31*86400000,'intervalMs');res.json(db.advancedProfiling.getTimeSeries({dimension:req.params.dimension,id:req.params.id,from,to,intervalMs}));}catch(err){next(err);}});
+  app.post('/internal/profiling/hurdles',(req,res,next)=>{try{res.status(201).json(db.advancedProfiling.setHurdle(payload(req),source(req),req.get('x-cardinal-approval')));}catch(err){next(err);}});
+  app.get('/internal/profiling/hurdles',(_req,res)=>res.json(db.advancedProfiling.listHurdles()));
+  app.post('/internal/profiling/proposals',(req,res,next)=>{try{res.status(201).json(db.advancedProfiling.createAdjustmentProposal(payload(req),source(req)));}catch(err){next(err);}});
+  app.post('/internal/profiling/proposals/:proposalId/approve',(req,res,next)=>{try{res.json(db.advancedProfiling.approveAdjustmentProposal(req.params.proposalId,source(req),req.get('x-cardinal-approval')));}catch(err){next(err);}});
+  app.post('/internal/profiling/proposals/:proposalId/apply',(req,res,next)=>{try{res.json(db.advancedProfiling.applyApprovedProposal(req.params.proposalId,source(req)));}catch(err){next(err);}});
+  app.post('/internal/profiling/adaptive-balancing/kill-switch',(req,res,next)=>{try{res.json(db.advancedProfiling.setAdaptiveBalancingEnabled(payload(req).enabled===true,source(req),req.get('x-cardinal-approval')));}catch(err){next(err);}});
+  app.post('/internal/profiling/floor100/seal',(req,res,next)=>{try{const b=payload(req);res.status(201).json(db.advancedProfiling.sealFloor100Skills({topN:b.topN===undefined?10:intInRange(b.topN,1,100,'topN'),sealedAt:b.sealedAt===undefined?Date.now():intInRange(b.sealedAt,0,Number.MAX_SAFE_INTEGER,'sealedAt'),actorNode:source(req)}));}catch(err){next(err);}});
+  app.get('/internal/profiling/floor100/seal',(_req,res)=>res.json(db.advancedProfiling.getFloor100Seal()));
+
+  app.post('/internal/mobs/definitions', (req, res, next) => {
+    try {
+      res.status(201).json(db.profiling.upsertMobDefinition(payload(req)));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/internal/mobs/definitions/:mobId', (req, res) => {
+    const mob = db.profiling.getMobDefinition(req.params.mobId);
+    if (!mob) return res.status(404).json({ error: 'Mob definition not found.' });
+    return res.json(mob);
+  });
+
+  app.post('/internal/mobs/skills', (req, res, next) => {
+    try {
+      res.status(201).json(db.profiling.upsertMobSkill(payload(req)));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/internal/mobs/skills', (req, res, next) => {
+    try {
+      const mobId = req.query.mobId === undefined ? null : String(req.query.mobId);
+      let eligible = null;
+      if (req.query.eligibleForFloor100 !== undefined) {
+        const raw = String(req.query.eligibleForFloor100).toLowerCase();
+        if (raw !== 'true' && raw !== 'false') throw new HttpError(400, 'eligibleForFloor100 must be true or false.');
+        eligible = raw === 'true';
+      }
+      res.json(db.profiling.listMobSkills({ mobId, eligibleForFloor100: eligible }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.post('/internal/backup', (_req, res, next) => {
     try {
       saveAll();

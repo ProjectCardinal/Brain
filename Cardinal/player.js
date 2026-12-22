@@ -224,40 +224,4 @@ class Player {
     };
   }
 }
-/**
- * @param {Date} Date 
- */
-function parse(Date) {let IUX = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let date = Date.toUTCString().split(' ');date.shift();for (let i = 0; i < IUX.length; i++) if(date[1]==IUX[i])date[1]=i+1;date[4]=(Date.getUTCMilliseconds().toString());date=date.join(':');return date}
-
-class AnalyzedPlayer extends Player {
-  constructor(Player,{
-    floorData = {},
-    mobData = {},
-    Deaths = {Counter:0,Document:[]},
-    Quits = {Counter:0,Document:[]},
-    Skills = {}
-
-  } = {}) {
-    super(Player,Player.registry = new PlayerRegistry(defaultRegistry.size));
-    this.floorData = floorData
-    this.mobData = mobData
-    
-    this.DetailedDeaths = Deaths
-    this.Quits = Quits
-    this.DetailedSkills = Skills
-
-    this.doc = Deaths.Document;
-    this.doc2 = Quits.Document;
-  }
-  /**
-   * @param {Date} time 
-   */
-  registerDeath(time,reason,killedBy) {
-    const stamp = parse(time);
-    this.doc.push(stamp)
-    this.DetailedDeaths.Counter++;
-  }
-  
-}
-
-module.exports = { Player, AnalyzedPlayer, MAX_INVENTORY_SLOTS };
+module.exports = { Player, MAX_INVENTORY_SLOTS };

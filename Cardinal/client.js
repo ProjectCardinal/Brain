@@ -44,7 +44,7 @@ function createClient({
     if (secret) {
       const ts = nextTimestamp();
       headers['x-cardinal-timestamp'] = ts;
-      headers['x-cardinal-signature'] = sign(secret, ts, raw);
+      headers['x-cardinal-signature'] = sign(secret, ts, raw, node);
     }
     if (raw) headers['content-type'] = 'application/json';
 

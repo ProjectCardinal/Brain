@@ -3,5 +3,3 @@ data/
 .env
 *.log
 lat.js
-
-package-lock.json

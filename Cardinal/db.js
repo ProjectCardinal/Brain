@@ -17,6 +17,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
+const { createHistoricalProfiler } = require('./profiling');
+const { createAdvancedProfiling } = require('./profiling-advanced');
 
 const DEFAULT_DB_PATH = process.env.CARDINAL_DB_PATH || path.join(process.cwd(), 'data', 'cardinal.sqlite');
 
@@ -131,6 +133,13 @@ const MIGRATIONS = [
       `);
     },
   },
+  {
+    version: 3,
+    name: 'permanent historical profiling, mob definitions, and mob skill definitions',
+    up(db) {
+      createHistoricalProfiler(db);
+    },
+  },
 ];
 
 const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
@@ -179,6 +188,10 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
       db.exec(`PRAGMA user_version = ${Number(m.version)}`);
     });
   }
+
+  // Share Brain's existing SQLite connection and transaction boundary.
+  const profiling = createHistoricalProfiler(db, tx);
+  const advancedProfiling = createAdvancedProfiling(db, profiling);
 
   // ---- prepared statements ----
   const upsertItemStmt = db.prepare(`
@@ -302,6 +315,8 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
   return {
     dbPath,
     schemaVersion: SCHEMA_VERSION,
+    profiling,
+    advancedProfiling,
     /** Runs fn inside a single transaction (joins an outer one if already inside). */
     transaction: tx,
 

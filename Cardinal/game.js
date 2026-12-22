@@ -183,14 +183,16 @@ class Item {
 }
 
 /**
- * Check if a given string is a proper MythicMob identifier
- * WORK IN PROGRESS
- * ONLY RETURNS TRUE
- * @param {string} identifier 
+ * Temporary MythicMobs existence check.
+ * TODO: pin the exact MythicMobs version, verify the plugin is enabled, validate the identifier,
+ * query the documented mob/template registry, return false for missing templates, distinguish
+ * missing definitions from API failures, and add integration tests against that exact version.
+ * This permissive placeholder is NOT proof that the external mob exists.
+ * @param {string} identifier
  */
 function checkIfMM(identifier) {
-  //...
-  return true
+  void identifier;
+  return 'unverified';
 }
 
 class Mob {
@@ -212,7 +214,7 @@ class Mob {
     scaleFactor,
   } = {}) {
     if (internalId !== undefined && internalId !== null) {
-      if (!(typeof(internalId)=='string') || !checkIfMM(internalId)) {
+      if (!(typeof(internalId)=='string') || checkIfMM(internalId) === false) {
         throw new TypeError('internalId must be a mythicmobs identifier');
       }
       if (MOBS.has(internalId)) {

@@ -7,7 +7,7 @@
     "start": "node --env-file-if-exists=.env index.js",
     "backup": "node --env-file-if-exists=.env scripts/backup-db.js",
     "test": "node --test \"Cardinal/test/*.test.js\"",
-    "out": "node --env-file-if-exists=.env \"C:\\Users\\user\\Desktop\\Brainjs\\index.js\"",
+    "out": "npm start",
     "local": "node --env-file-if-exists=.env egC.js",
     "test:live": "node --env-file-if-exists=.env egC.js",
     "gen-secret": "node scripts/gen-secret.js",
