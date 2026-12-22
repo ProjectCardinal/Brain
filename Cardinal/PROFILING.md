@@ -135,4 +135,4 @@ MythicMobs, MythicCrucible, and MythicDungeons runtime integration is not implem
 - Adjustment proposals retain their evidence series, minimum distinct-player and observation-day thresholds, bounded step (maximum 5%), decay, cooldown, and audit trail. Approval is separate. The apply endpoint refuses to alter gameplay because no live adjustment consumer is integrated.
 - Floor 100 sealing deterministically selects observed, eligible skills from non-hurdle encounters, pins immutable skill versions, and cannot be resealed. The seal timestamp is explicit.
 - Hourly snapshots backfill missed windows. Floor-session durations use incremental SQLite session rows with a one-time legacy backfill.
-- The shared level-normalization function has a 35% minimum of base. This is analytics/proposal normalization, not an active gameplay damage formula.
+- The shared level-normalization function has a 35% minimum of base after both level and gear-tier scaling. Gear tier is bounded to 0-100. This is analytics/proposal normalization, not an active gameplay damage formula.
