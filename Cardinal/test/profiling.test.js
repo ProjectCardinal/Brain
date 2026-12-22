@@ -198,6 +198,64 @@ test('time series and deterministic Floor 100 sealing use observed eligible non-
   } finally { sqlite.close(); }
 });
 
+
+test('missed hourly windows are backfilled idempotently', () => {
+  const { sqlite, profiler } = setup();
+  try {
+    profiler.recordEvent({ eventId: 'backfill-event', eventType: 'exploration.discovered', occurredAt: at(1000), playerUuid: 'p-backfill', floor: 2 });
+    const first = profiler.backfillCompletedHours(now);
+    assert.equal(first.created, 2);
+    const second = profiler.backfillCompletedHours(now);
+    assert.equal(second.created, 0);
+    assert.equal(second.skipped, 2);
+    assert.equal(profiler.listSnapshots({ limit: 10 }).length, 2);
+  } finally { sqlite.close(); }
+});
+
+test('hurdle struggle is level matched and reports confidence and distinct-player sample', () => {
+  const { sqlite, advanced } = setup();
+  try {
+    advanced.setHurdle({ mobId: 'level_gate', gateId: 'floor_20_gate', requiredLevel: 20 });
+    const events = ['p-a', 'p-b'].map((playerUuid, i) => ({
+      eventId: 'struggle-' + i, eventType: 'combat.encounter', occurredAt: at(1000 + i * 1000),
+      playerUuid, floor: 20, mobId: 'level_gate',
+      payload: { outcome: 'failure', playerLevel: 20, mobLevel: 20, attemptIndex: 1, partySize: 1, gearTier: 3, equippedWeaponId: 'sword_a' },
+    }));
+    advanced.recordEvents(events, 'main-node');
+    const [profile] = advanced.getStruggleProfiles({ from: hourStart, to: hourStart + 3600000, minDistinctPlayers: 2 });
+    assert.equal(profile.sampleSize, 2);
+    assert.equal(profile.levelMatchedSampleSize, 2);
+    assert.equal(profile.levelMatchedFailureRate, 1);
+    assert.equal(profile.hurdleBuffCandidateEligible, true);
+    assert.equal(profile.confidence.level, 0.95);
+  } finally { sqlite.close(); }
+});
+
+test('adjustment proposals require evidence and approval plus kill switch; they never mutate gameplay', () => {
+  const { sqlite, advanced } = setup();
+  try {
+    const events = Array.from({ length: 30 }, (_, i) => ({
+      eventId: 'proposal-' + i, eventType: 'combat.encounter',
+      occurredAt: hourStart + i * 6 * 3600000, playerUuid: 'proposal-player-' + i,
+      floor: 5, mobId: 'proposal_mob',
+      payload: { outcome: 'failure', playerLevel: 10, mobLevel: 10, attemptIndex: 1, partySize: 1, gearTier: 1, equippedWeaponId: null },
+    }));
+    advanced.recordEvents(events, 'main-node');
+    const proposal = advanced.createAdjustmentProposal({
+      dimension: 'mob', targetId: 'proposal_mob', from: hourStart, to: hourStart + 8 * 86400000,
+      minDistinctPlayers: 30, minDays: 7, maxStepPct: 5, decayPerDay: 0.1, cooldownHours: 24,
+    }, 'admin-node');
+    assert.equal(proposal.status, 'proposed');
+    assert.ok(proposal.series.seriesId);
+    assert.ok(proposal.auditId > 0);
+    assert.throws(() => advanced.applyApprovedProposal(proposal.proposalId), /Explicit approval/);
+    advanced.approveAdjustmentProposal(proposal.proposalId, 'admin-node');
+    assert.throws(() => advanced.applyApprovedProposal(proposal.proposalId), /kill switch is disabled/);
+    advanced.setAdaptiveBalancingEnabled(true, 'admin-node');
+    assert.equal(advanced.applyApprovedProposal(proposal.proposalId).status, 'approved_not_applied');
+  } finally { sqlite.close(); }
+});
+
 test('temporary Mythic plugin existence checks report unverified', () => {
   const checks = require('../plugin-checks');
   assert.equal(checks.checkMythicMobExists('mob_id'), 'unverified');
