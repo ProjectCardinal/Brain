@@ -136,3 +136,8 @@ MythicMobs, MythicCrucible, and MythicDungeons runtime integration is not implem
 - Floor 100 sealing deterministically selects observed, eligible skills from non-hurdle encounters, pins immutable skill versions, and cannot be resealed. The seal timestamp is explicit.
 - Hourly snapshots backfill missed windows. Floor-session durations use incremental SQLite session rows with a one-time legacy backfill.
 - The shared level-normalization function has a 35% minimum of base after both level and gear-tier scaling. Gear tier is bounded to 0-100. This is analytics/proposal normalization, not an active gameplay damage formula.
+
+
+### Administrative protection
+
+Set `CARDINAL_PROFILING_APPROVAL_SECRET` in Brain's environment to a strong, independently generated secret. The hurdle registry, proposal approval, and enabling the adaptive-balancing kill switch require this value in the `x-cardinal-approval` header. Without it, these administrative actions fail closed. Disabling adaptive balancing remains available without the approval secret. Do not reuse or expose the server shared secret.
