@@ -17,8 +17,9 @@ const crypto = require('node:crypto');
 
 const MAX_CLOCK_SKEW_MS = 30_000;
 
-function sign(secret, timestamp, rawBody = '') {
-  return crypto.createHmac('sha256', secret).update(`${timestamp}.${rawBody}`).digest('hex');
+function sign(secret, timestamp, rawBody = '', node = 'unknown') {
+  const nodeId = String(node);
+  return crypto.createHmac('sha256', secret).update(`${timestamp}.${nodeId}.${rawBody}`).digest('hex');
 }
 
 function isLoopback(addr) {
@@ -66,13 +67,15 @@ function createVerifier({ secret = '', dev = false, now = Date.now, onReject = n
 
     const sig = req.headers['x-cardinal-signature'];
     const ts = req.headers['x-cardinal-timestamp'];
-    if (typeof sig !== 'string' || typeof ts !== 'string') return reject('missing-signature-headers');
+    const node = req.headers['x-cardinal-node'];
+    if (typeof sig !== 'string' || typeof ts !== 'string' || typeof node !== 'string') return reject('missing-signature-headers');
+    if (!/^[A-Za-z0-9_.:-]{1,32}$/.test(node)) return reject('invalid-node-identity');
 
     const tsNum = Number(ts);
     if (!Number.isFinite(tsNum) || Math.abs(now() - tsNum) > MAX_CLOCK_SKEW_MS) return reject('timestamp-outside-window');
 
     const sigBuf = Buffer.from(sig);
-    const expBuf = Buffer.from(sign(secret, ts, rawBody));
+    const expBuf = Buffer.from(sign(secret, ts, rawBody, node));
     if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) return reject('signature-mismatch');
 
     // Only a correctly signed request may enter the replay cache (unsigned junk can't fill it).
