@@ -48,7 +48,7 @@ function safeJson(value, label, maxBytes = MAX_EVENT_BYTES) {
   return json;
 }
 
-function normalizeEvent(input, now = Date.now()) {
+function normalizeEvent(input, now = clock()) {
   assertObject(input, 'event');
   if (!EVENT_TYPES.has(input.eventType)) throw new TypeError(`Unsupported eventType: ${String(input.eventType)}.`);
   const occurredAt = input.occurredAt === undefined ? now : Number(input.occurredAt);
@@ -82,7 +82,7 @@ function emptyFloor() {
   return { events: 0, distinctPlayers: 0, encounterCount: 0, successes: 0, failures: 0, deaths: 0, mandatoryEncounters: 0, optionalEncounters: 0, activeTimeMs: 0 };
 }
 
-function createHistoricalProfiler(sqlite, transaction = (fn) => fn()) {
+function createHistoricalProfiler(sqlite, transaction = (fn) => fn(), clock = () => Date.now()) {
   if (!sqlite || typeof sqlite.exec !== 'function' || typeof sqlite.prepare !== 'function') {
     throw new TypeError('createHistoricalProfiler requires a node:sqlite DatabaseSync connection.');
   }
@@ -138,8 +138,24 @@ function createHistoricalProfiler(sqlite, transaction = (fn) => fn()) {
       UNIQUE(window_start, window_end)
     );
     CREATE INDEX IF NOT EXISTS idx_profiling_snapshots_window ON profiling_snapshots(window_start DESC);
+    CREATE TABLE IF NOT EXISTS floor_sessions(session_id INTEGER PRIMARY KEY AUTOINCREMENT,player_uuid TEXT NOT NULL,floor INTEGER NOT NULL,started_at INTEGER NOT NULL,ended_at INTEGER,UNIQUE(player_uuid,floor,started_at));
+    CREATE INDEX IF NOT EXISTS idx_floor_sessions_window ON floor_sessions(started_at,ended_at,floor);
+    CREATE TABLE IF NOT EXISTS profiling_meta(meta_key TEXT PRIMARY KEY,meta_value TEXT NOT NULL);
+    CREATE TRIGGER IF NOT EXISTS trg_floor_enter AFTER INSERT ON telemetry_events WHEN NEW.event_type='floor.entered' AND NEW.player_uuid IS NOT NULL AND NEW.floor IS NOT NULL BEGIN
+      UPDATE floor_sessions SET ended_at=NEW.occurred_at WHERE player_uuid=NEW.player_uuid AND floor=NEW.floor AND ended_at IS NULL;
+      INSERT OR IGNORE INTO floor_sessions(player_uuid,floor,started_at,ended_at) VALUES(NEW.player_uuid,NEW.floor,NEW.occurred_at,NULL);
+    END;
+    CREATE TRIGGER IF NOT EXISTS trg_floor_exit AFTER INSERT ON telemetry_events WHEN NEW.event_type='floor.exited' AND NEW.player_uuid IS NOT NULL AND NEW.floor IS NOT NULL BEGIN
+      UPDATE floor_sessions SET ended_at=NEW.occurred_at WHERE player_uuid=NEW.player_uuid AND floor=NEW.floor AND ended_at IS NULL;
+    END;
   `));
 
+  if (!sqlite.prepare("SELECT 1 FROM profiling_meta WHERE meta_key='floor_sessions_backfilled'").get()) {
+    const history=sqlite.prepare("SELECT occurred_at,event_type,player_uuid,floor FROM telemetry_events WHERE event_type IN ('floor.entered','floor.exited') AND player_uuid IS NOT NULL AND floor IS NOT NULL ORDER BY occurred_at,event_id").all();
+    const open=new Map();
+    for(const e of history){const k=e.player_uuid+'\\0'+e.floor;if(e.event_type==='floor.entered'){const prior=open.get(k);if(prior!==undefined)sqlite.prepare('UPDATE floor_sessions SET ended_at=? WHERE player_uuid=? AND floor=? AND started_at=? AND ended_at IS NULL').run(e.occurred_at,e.player_uuid,e.floor,prior);sqlite.prepare('INSERT OR IGNORE INTO floor_sessions(player_uuid,floor,started_at,ended_at) VALUES(?,?,?,NULL)').run(e.player_uuid,e.floor,e.occurred_at);open.set(k,e.occurred_at);}else{const prior=open.get(k);if(prior!==undefined){sqlite.prepare('UPDATE floor_sessions SET ended_at=? WHERE player_uuid=? AND floor=? AND started_at=? AND ended_at IS NULL').run(e.occurred_at,e.player_uuid,e.floor,prior);open.delete(k);}}}
+    sqlite.prepare("INSERT INTO profiling_meta(meta_key,meta_value) VALUES('floor_sessions_backfilled','1')").run();
+  }
   const insertEvent = sqlite.prepare(`
     INSERT OR IGNORE INTO telemetry_events
       (event_id, occurred_at, received_at, event_type, player_uuid, floor, mob_id, item_id, dungeon_id, encounter_id, encounter_context, source_node, payload_json)
@@ -158,7 +174,7 @@ function createHistoricalProfiler(sqlite, transaction = (fn) => fn()) {
   const selectEventById = sqlite.prepare('SELECT * FROM telemetry_events WHERE event_id = ?');
 
   function insertNormalizedEvent(e) {
-    const result = insertEvent.run(e.eventId, e.occurredAt, Date.now(), e.eventType, e.playerUuid, e.floor,
+    const result = insertEvent.run(e.eventId, e.occurredAt, clock(), e.eventType, e.playerUuid, e.floor,
       e.mobId, e.itemId, e.dungeonId, e.encounterId, e.context, e.sourceNode, e.payloadJson);
     if (result.changes === 1) return { accepted: true, duplicate: false, eventId: e.eventId };
     const existing = selectEventById.get(e.eventId);
@@ -171,7 +187,7 @@ function createHistoricalProfiler(sqlite, transaction = (fn) => fn()) {
   }
 
   function recordEvent(input) {
-    const e = normalizeEvent(input);
+    const e = normalizeEvent(input, clock());
     return insertNormalizedEvent(e);
   }
 
@@ -180,7 +196,7 @@ function createHistoricalProfiler(sqlite, transaction = (fn) => fn()) {
       throw new RangeError(`events must contain 1-${MAX_BATCH_SIZE} entries.`);
     }
     // Validate the entire batch before writing any row.
-    const normalized = events.map((event) => normalizeEvent(event));
+    const normalized = events.map((event) => normalizeEvent(event, clock()));
     return transaction(() => {
       let accepted = 0;
       let duplicates = 0;
@@ -283,60 +299,8 @@ function createHistoricalProfiler(sqlite, transaction = (fn) => fn()) {
       }
     }
 
-    // Reconstruct floor sessions from the permanent lifecycle event log so a session
-    // spanning multiple hourly windows contributes its overlap to every relevant hour.
-    const lifecycle = sqlite.prepare(`SELECT occurred_at, event_type, player_uuid, floor FROM telemetry_events
-      WHERE event_type IN ('floor.entered', 'floor.exited') AND occurred_at < ? AND player_uuid IS NOT NULL AND floor IS NOT NULL
-      ORDER BY occurred_at ASC, event_id ASC`).all(end);
-    const openSessions = new Map();
-    for (const event of lifecycle) {
-      const key = `${event.player_uuid}\0${event.floor}`;
-      if (event.event_type === 'floor.entered') {
-        // A repeated enter closes the previous session at the new enter timestamp.
-        const previous = openSessions.get(key);
-        if (previous !== undefined) {
-          const overlap = Math.max(0, Math.min(event.occurred_at, end) - Math.max(previous, start));
-          if (overlap > 0) {
-            if (!floorMap.has(event.floor)) floorMap.set(event.floor, emptyFloor());
-            floorMap.get(event.floor).activeTimeMs += overlap;
-            if (!floorPlayers.has(event.floor)) floorPlayers.set(event.floor, new Set());
-            floorPlayers.get(event.floor).add(event.player_uuid);
-            const player = getPlayerProfile(event.player_uuid);
-            player.floorTimeMs[event.floor] = (player.floorTimeMs[event.floor] || 0) + overlap;
-          }
-        }
-        openSessions.set(key, event.occurred_at);
-      } else {
-        const entered = openSessions.get(key);
-        if (entered !== undefined) {
-          const overlap = Math.max(0, Math.min(event.occurred_at, end) - Math.max(entered, start));
-          if (overlap > 0) {
-            if (!floorMap.has(event.floor)) floorMap.set(event.floor, emptyFloor());
-            floorMap.get(event.floor).activeTimeMs += overlap;
-            if (!floorPlayers.has(event.floor)) floorPlayers.set(event.floor, new Set());
-            floorPlayers.get(event.floor).add(event.player_uuid);
-            const player = getPlayerProfile(event.player_uuid);
-            player.floorTimeMs[event.floor] = (player.floorTimeMs[event.floor] || 0) + overlap;
-          }
-          openSessions.delete(key);
-        }
-      }
-    }
-    // An open session remains active through the end of this completed window.
-    for (const [key, entered] of openSessions) {
-      const floor = Number(key.slice(key.lastIndexOf('\0') + 1));
-      const overlap = Math.max(0, end - Math.max(entered, start));
-      if (overlap > 0) {
-        if (!floorMap.has(floor)) floorMap.set(floor, emptyFloor());
-        floorMap.get(floor).activeTimeMs += overlap;
-        if (!floorPlayers.has(floor)) floorPlayers.set(floor, new Set());
-        floorPlayers.get(floor).add(key.slice(0, key.lastIndexOf('\0')));
-        const playerUuid = key.slice(0, key.lastIndexOf('\0'));
-        const player = getPlayerProfile(playerUuid);
-        player.floorTimeMs[floor] = (player.floorTimeMs[floor] || 0) + overlap;
-      }
-    }
-
+    const sessions=sqlite.prepare("SELECT player_uuid,floor,started_at,ended_at FROM floor_sessions WHERE started_at < ? AND (ended_at IS NULL OR ended_at > ?) ORDER BY started_at,session_id").all(end,start);
+    for(const session of sessions){const overlap=Math.max(0,Math.min(session.ended_at===null?end:session.ended_at,end)-Math.max(session.started_at,start));if(!overlap)continue;if(!floorMap.has(session.floor))floorMap.set(session.floor,emptyFloor());floorMap.get(session.floor).activeTimeMs+=overlap;if(!floorPlayers.has(session.floor))floorPlayers.set(session.floor,new Set());floorPlayers.get(session.floor).add(session.player_uuid);const player=getPlayerProfile(session.player_uuid);player.floorTimeMs[session.floor]=(player.floorTimeMs[session.floor]||0)+overlap;}
     const floors = Object.fromEntries([...floorMap.entries()].sort((a, b) => a[0] - b[0]).map(([floor, m]) => {
       m.distinctPlayers = floorPlayers.get(floor)?.size || 0;
       return [floor, m];
@@ -352,7 +316,7 @@ function createHistoricalProfiler(sqlite, transaction = (fn) => fn()) {
     return { eventCount: rows.length, distinctPlayers: globalPlayers.size, eventTypeCounts: typeCounts, floors, mobs, items, dungeons, players };
   }
 
-  function createSnapshot({ windowStart, windowEnd, generatedAt = Date.now() }) {
+  function createSnapshot({ windowStart, windowEnd, generatedAt = clock() }) {
     const start = Number(windowStart);
     const end = Number(windowEnd);
     if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start || end - start > 31 * 24 * 60 * 60_000) {
@@ -372,6 +336,18 @@ function createHistoricalProfiler(sqlite, transaction = (fn) => fn()) {
     if (!Number.isSafeInteger(now) || now < 0) throw new RangeError('now must be a valid timestamp.');
     const completedThrough = Math.floor((now - SNAPSHOT_LATE_EVENT_GRACE_MS) / 3_600_000) * 3_600_000;
     return createSnapshot({ windowStart: completedThrough - 3_600_000, windowEnd: completedThrough, generatedAt: now });
+  }
+
+  function backfillCompletedHours(now = clock(), { maxWindows = 100000 } = {}) {
+    if(!Number.isSafeInteger(now)||now<0)throw new RangeError('now must be a valid timestamp.');
+    const completedThrough=Math.floor((now-SNAPSHOT_LATE_EVENT_GRACE_MS)/3600000)*3600000;
+    const first=sqlite.prepare('SELECT MIN(occurred_at) first_at FROM telemetry_events').get().first_at;
+    if(first===null||first===undefined)return{created:0,skipped:0,last:null};
+    const firstHour=Math.floor(first/3600000)*3600000,latest=sqlite.prepare('SELECT MAX(window_start) latest FROM profiling_snapshots').get().latest;
+    const start=latest===null||latest===undefined?firstHour:Math.max(firstHour,latest+3600000);
+    let created=0,skipped=0,last=null;
+    for(let t=start,i=0;t<completedThrough;t+=3600000,i++){if(i>=maxWindows)throw new RangeError('Backfill exceeds maxWindows.');const r=createSnapshot({windowStart:t,windowEnd:t+3600000,generatedAt:now});if(r.created)created++;else skipped++;last=r.snapshot;}
+    return{created,skipped,last};
   }
 
   function mapSnapshot(row) {
@@ -431,7 +407,7 @@ function createHistoricalProfiler(sqlite, transaction = (fn) => fn()) {
       throw Object.assign(new Error(`Mob skill ${skillId}@${version} is immutable; create a new version.`), { status: 409 });
     }
     sqlite.prepare('INSERT OR IGNORE INTO mob_skill_definitions(skill_id, mob_id, version, eligible_floor100, definition_json, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
-      .run(skillId, mobId, version, eligibleForFloor100 ? 1 : 0, json, Date.now());
+      .run(skillId, mobId, version, eligibleForFloor100 ? 1 : 0, json, clock());
     const row = sqlite.prepare('SELECT * FROM mob_skill_definitions WHERE skill_id = ? AND version = ?').get(skillId, version);
     return { skillId: row.skill_id, mobId: row.mob_id, version: row.version, eligibleForFloor100: Boolean(row.eligible_floor100), definition: JSON.parse(row.definition_json), updatedAt: row.updated_at };
   }
@@ -472,7 +448,7 @@ function createHistoricalProfiler(sqlite, transaction = (fn) => fn()) {
   }
 
   return {
-    recordEvent, recordEvents, createSnapshot, createPreviousCompletedHour,
+    recordEvent, recordEvents, createSnapshot, createPreviousCompletedHour, backfillCompletedHours,
     listSnapshots, getSnapshot, listEvents,
     upsertMobDefinition, getMobDefinition, listMobDefinitions, upsertMobSkill, listMobSkills, getThreatProfile,
     constants: { EVENT_TYPES: [...EVENT_TYPES], ENCOUNTER_CONTEXTS: [...ENCOUNTER_CONTEXTS], ITEM_CLASSES: [...ITEM_CLASSES], MAX_BATCH_SIZE, SNAPSHOT_LATE_EVENT_GRACE_MS },
