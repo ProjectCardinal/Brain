@@ -11,7 +11,7 @@
  *
  * Notes on the wire format (handled by Cardinal/client.js):
  *   - auth headers go in the real HTTP headers (x-cardinal-timestamp / x-cardinal-signature), NOT in the body.
- *   - the signature covers `${timestamp}.${rawBodyText}`, and the timestamp sent is the timestamp signed.
+ *   - the signature covers `${timestamp}.${node}.${rawBodyText}`, including `x-cardinal-node`; the timestamp sent is the timestamp signed. Existing callers must use the updated Cardinal/client.js signer.
  *   - bodies are wrapped as {"data": {...}}; Cardinal also accepts flat bodies.
  */
 
