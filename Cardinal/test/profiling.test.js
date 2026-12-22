@@ -236,13 +236,13 @@ test('adjustment proposals require evidence and approval plus kill switch; they 
   try {
     const events = Array.from({ length: 30 }, (_, i) => ({
       eventId: 'proposal-' + i, eventType: 'combat.encounter',
-      occurredAt: hourStart + i * 6 * 3600000, playerUuid: 'proposal-player-' + i,
+      occurredAt: now - 8 * 86400000 + i * 6 * 3600000, playerUuid: 'proposal-player-' + i,
       floor: 5, mobId: 'proposal_mob',
       payload: { outcome: 'failure', playerLevel: 10, mobLevel: 10, attemptIndex: 1, partySize: 1, gearTier: 1, equippedWeaponId: null },
     }));
     advanced.recordEvents(events, 'main-node');
     const proposal = advanced.createAdjustmentProposal({
-      dimension: 'mob', targetId: 'proposal_mob', from: hourStart, to: hourStart + 8 * 86400000,
+      dimension: 'mob', targetId: 'proposal_mob', from: now - 9 * 86400000, to: now,
       minDistinctPlayers: 30, minDays: 7, maxStepPct: 5, decayPerDay: 0.1, cooldownHours: 24,
     }, 'admin-node');
     assert.equal(proposal.status, 'proposed');
