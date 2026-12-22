@@ -343,10 +343,10 @@ function createHistoricalProfiler(sqlite, transaction = (fn) => fn(), clock = ()
     const completedThrough=Math.floor((now-SNAPSHOT_LATE_EVENT_GRACE_MS)/3600000)*3600000;
     const first=sqlite.prepare('SELECT MIN(occurred_at) first_at FROM telemetry_events').get().first_at;
     if(first===null||first===undefined)return{created:0,skipped:0,last:null};
-    const firstHour=Math.floor(first/3600000)*3600000,latest=sqlite.prepare('SELECT MAX(window_start) latest FROM profiling_snapshots').get().latest;
-    const start=latest===null||latest===undefined?firstHour:Math.max(firstHour,latest+3600000);
+    const firstHour=Math.floor(first/3600000)*3600000;
+    const existing=new Set(sqlite.prepare('SELECT window_start FROM profiling_snapshots WHERE window_start>=? AND window_start<?').all(firstHour,completedThrough).map(r=>r.window_start));
     let created=0,skipped=0,last=null;
-    for(let t=start,i=0;t<completedThrough;t+=3600000,i++){if(i>=maxWindows)throw new RangeError('Backfill exceeds maxWindows.');const r=createSnapshot({windowStart:t,windowEnd:t+3600000,generatedAt:now});if(r.created)created++;else skipped++;last=r.snapshot;}
+    for(let t=firstHour,i=0;t<completedThrough;t+=3600000,i++){if(i>=maxWindows)throw new RangeError('Backfill exceeds maxWindows.');if(existing.has(t)){skipped++;continue;}const r=createSnapshot({windowStart:t,windowEnd:t+3600000,generatedAt:now});if(r.created)created++;else skipped++;last=r.snapshot;}
     return{created,skipped,last};
   }
 
