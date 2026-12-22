@@ -192,7 +192,7 @@ class Item {
  */
 function checkIfMM(identifier) {
   void identifier;
-  return true
+  return 'unverified';
 }
 
 class Mob {
@@ -214,7 +214,7 @@ class Mob {
     scaleFactor,
   } = {}) {
     if (internalId !== undefined && internalId !== null) {
-      if (!(typeof(internalId)=='string') || !checkIfMM(internalId)) {
+      if (!(typeof(internalId)=='string') || checkIfMM(internalId) === false) {
         throw new TypeError('internalId must be a mythicmobs identifier');
       }
       if (MOBS.has(internalId)) {
