@@ -259,6 +259,17 @@ test('adjustment proposals require evidence and approval plus kill switch; they 
   } finally { sqlite.close(); }
 });
 
+
+test('encounter facts reject unknown outcomes', () => {
+  const { sqlite, advanced } = setup();
+  try {
+    assert.throws(() => advanced.recordEvents([{
+      eventId: 'bad-outcome', eventType: 'combat.encounter', playerUuid: 'p-outcome', mobId: 'mob_outcome',
+      payload: { outcome: 'maybe', playerLevel: 10, mobLevel: 10, attemptIndex: 1, partySize: 1, gearTier: 0, equippedWeaponId: null },
+    }], 'main-node'), /outcome must be success or failure/);
+  } finally { sqlite.close(); }
+});
+
 test('temporary Mythic plugin existence checks report unverified', () => {
   const checks = require('../plugin-checks');
   assert.equal(checks.checkMythicMobExists('mob_id'), 'unverified');
