@@ -105,7 +105,7 @@ The project should use a small, intentional plugin set. Avoid installing plugins
 | **MythicMobs** | Custom mobs, mob skills, spawn rules, drops and encounter presentation | Core content tool for custom creatures and boss behaviours. Its Java API is the bridge integration point. |
 | **MythicCrucible** | Custom items, furniture, custom blocks and item-driven skills | Add only when the team needs its specific item/furniture systems. Use its published API artifact for code integrations. |
 | **MythicDungeons** | Scripted and instanced dungeons, triggers, functions, conditions and party flow | Candidate for SAODungeonServer. Prototype one representative instance before committing the entire dungeon pipeline. |
-| **ModelEngine** | Server-side custom mob models and animation | Optional visual layer. Add only after the baseline mob and resource-pack pipeline works. |
+| **BetterModel** | Server-side Blockbench model rendering, animation, model assets and entity presentation | **Required project choice** for custom 3D entity models. Do not add ModelEngine. Pin a BetterModel release compatible with the selected Paper/Minecraft/Java matrix. |
 | **Citizens** | NPC actors and town interactions | Candidate for persistent town NPCs; keep quest/progression authority in Cardinal or the Paper bridge. |
 | **Skript** | Small admin/content automation | Useful for simple operational scripts, but avoid making it the long-term core integration layer. Put durable logic in a tested Java plugin. |
 | **Quests** | Quest authoring, if the selected version fits the quest design | Candidate, not a required dependency. Avoid duplicating Cardinal progression state. |
@@ -113,6 +113,7 @@ The project should use a small, intentional plugin set. Avoid installing plugins
 ### Recommended ownership by plugin
 
 - MythicMobs owns the definition and execution of creature templates and skill scripts.
+- BetterModel owns the custom visual model/animation layer for supported entities. It complements MythicMobs; it does not replace mob AI, skill logic, encounter authority or Cardinal state.
 - MythicCrucible owns the definition and materialization of Crucible item/furniture content.
 - MythicDungeons owns dungeon instance lifecycle and its own triggers/functions.
 - The Paper bridge owns the boundary between those plugins and Cardinal.
@@ -214,7 +215,38 @@ For a first integration:
 
 Important API caveat: MythicDungeons' slim API and full plugin jar are not interchangeable. The official docs say custom dungeon elements are compiled against the full plugin jar because some editor/menu types are outside the published API. Custom elements are documented as a Mythic Dungeons 1.3.0+ feature. Do not compile against an assumed API surface. Use the service interface for ordinary integration; use the full plugin jar only for a deliberately version-locked custom-element module.
 
-### 4.7 Do not build one giant plugin
+### 4.7 BetterModel — required model and animation layer
+
+Project decision: **use [BetterModel](https://modrinth.com/plugin/bettermodel), not ModelEngine.** Remove ModelEngine from future plugin matrices, deployment manifests, documentation and content workflows. Do not install both as competing model engines.
+
+BetterModel describes itself as a server-based Blockbench model renderer/animation engine. Its published feature set includes Blockbench cubes, meshes, null objects and locators; animations, Molang expressions and IK rigging; custom hitboxes; resource-pack generation; entity syncing; and an extensible API. Its Modrinth listing advertises Paper support and MythicMobs integration. The source repository is MIT-licensed. These are upstream product claims; validate the specific features used by Cardinal on the exact pinned release and target server before treating them as verified in our environment.
+
+**Responsibilities:**
+
+- Blockbench is the authoring source for creature, NPC and visual prop models.
+- BetterModel loads and presents supported models and animations at runtime.
+- MythicMobs remains responsible for mob definitions, skills, target selection and encounter behaviour.
+- The Paper bridge coordinates the supported MythicMobs/BetterModel integration only where an actual API or documented compatibility path exists.
+- Cardinal remains authoritative for persistent player state, progression and rewards; it does not render models.
+
+**Integration approach:**
+
+1. Pin the BetterModel server plugin release alongside Paper, Minecraft and Java versions. Do not choose a release based only on the newest tag; the Modrinth version page lists compatibility per release.
+2. Install BetterModel on a disposable Paper test server and follow the upstream installation/resource-pack instructions. Confirm that clients receive and load the generated pack correctly.
+3. Author one representative Blockbench model and animation set. Test model visibility, animation playback, entity tracking, hitbox behaviour, reload and reconnect before authoring a large asset library.
+4. Test the documented MythicMobs integration with one controlled mob. Verify spawn, despawn, death, target changes, animation transitions and multiplayer tracking. Do not assume ModelEngine mechanics or configuration are drop-in compatible with BetterModel.
+5. If the bridge needs direct API access, use the official BetterModel Bukkit API for the exact release. The upstream README currently documents the release dependency as `io.github.toxicity188:bettermodel-bukkit-api:VERSION` with `compileOnly`/provided scope. Follow the current README for repository and dependency instructions; do not copy a stale version string or bundle the runtime plugin into the bridge.
+6. Keep BetterModel calls on the appropriate server thread/scheduler as required by its API. Avoid direct access to implementation internals.
+7. Keep model IDs and asset versions in a content manifest. Validate missing model IDs, missing textures, invalid animations and resource-pack hash changes during startup/content validation.
+8. Test performance with realistic entity counts and player tracking distances. Measure packet/network cost, CPU, memory and animation update load before enabling complex rigs globally.
+
+**Compatibility/version warning:** BetterModel has major-version changes. The upstream Modrinth release notes show version 2.0.0 introduced breaking API/module changes, and 3.0.0 introduced further breaking changes and a Java 25 requirement for that release line. The current listing also has newer 3.x releases with their own Minecraft compatibility. These facts make version pinning essential; they do not establish which release Cardinal should use. Select only after the Minecraft/Paper/Java target is decided and a clean integration test passes.
+
+References:
+- Modrinth project and release compatibility: https://modrinth.com/plugin/bettermodel
+- Upstream source, API dependency instructions and license: https://github.com/toxicity188/BetterModel
+
+### 4.8 Do not build one giant plugin
 
 Keep packages/modules separated:
 
@@ -597,7 +629,7 @@ These are proposed milestones, not an automatic change to the project phase.
 
 ### Milestone A — lock the platform matrix
 - Choose the Minecraft/Paper/Java target.
-- Choose exact MythicMobs, Crucible, Dungeons, ModelEngine, WorldEdit/FAWE and WorldGuard builds.
+- Choose exact MythicMobs, Crucible, Dungeons, BetterModel, WorldEdit/FAWE and WorldGuard builds.
 - Verify license, dependency and API details.
 - Produce a clean test server image and reproducible startup instructions.
 
@@ -680,7 +712,8 @@ This list is a research starting point, not an endorsement or a guarantee of com
 - MythicDungeons events: https://wiki.mythiccraft.io/mythicdungeons/Events
 - MythicDungeons custom elements: https://wiki.mythiccraft.io/mythicdungeons/Custom-Elements
 - MythicDungeons triggers: https://wiki.mythiccraft.io/mythicdungeons/Triggers
-- ModelEngine: https://mythiccraft.io/ (official product listing/documentation entry point)
+- BetterModel (required; replaces ModelEngine): https://modrinth.com/plugin/bettermodel
+- BetterModel upstream source, API and MIT license: https://github.com/toxicity188/BetterModel
 - MythicAchievements: https://mythiccraft.io/ (official product listing/documentation entry point)
 - MythicEnchantments: https://mythiccraft.io/ (official product listing/documentation entry point)
 - MythicArmors: https://mythiccraft.io/ (official product listing/documentation entry point)
