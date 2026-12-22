@@ -276,7 +276,15 @@ function createCardinal({
       const minDistinctPlayers = req.query.minDistinctPlayers === undefined
         ? 3 : intInRange(req.query.minDistinctPlayers, 1, 100_000, 'minDistinctPlayers');
       if (to <= from) throw new HttpError(400, 'to must be greater than from.');
-      res.json(db.profiling.getThreatProfile({ from, to, minDistinctPlayers }));
+      const struggle = new Map(db.advancedProfiling.getStruggleProfiles({ from, to, minDistinctPlayers }).map((entry) => [entry.mobId, entry]));
+      const threats = db.profiling.getThreatProfile({ from, to, minDistinctPlayers });
+      res.json(threats.map((entry) => {
+        const evidence = struggle.get(entry.mobId);
+        return { ...entry, isHurdle: evidence?.isHurdle ?? false,
+          hurdleBuffCandidateEligible: evidence?.hurdleBuffCandidateEligible ?? false,
+          levelMatchedSampleSize: evidence?.levelMatchedSampleSize ?? 0,
+          levelMatchedFailureRate: evidence?.levelMatchedFailureRate ?? null };
+      }));
     } catch (err) {
       next(err);
     }
