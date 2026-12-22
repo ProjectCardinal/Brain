@@ -1,0 +1,726 @@
+'use strict';
+
+/**
+ * Cardinal/app.js
+ * The Express bridge, built by a factory so it can be tested without touching the real database or a real port.
+ *
+ * SECURITY BOUNDARY: bind to 127.0.0.1 only. Only SAOMainServer / SAODungeonServer hold the shared secret.
+ * Cardinal NEVER talks to game clients; every payload below comes from a game server and is still validated.
+ *
+ * Request bodies may be flat ({"itemId": 1}) or wrapped ({"data": {"itemId": 1}}); see payload().
+ */
+
+const crypto = require('node:crypto');
+const express = require('express');
+const {
+  Item,
+  ITEMS,
+  findItem,
+  restoreItem,
+  resetItems,
+  enumerateDestroyedItems,
+  destroyItemById,
+} = require('./game');
+const { Player } = require('./player');
+const { PlayerRegistry, MAX_PLAYERS, NODES } = require('./server');
+const { getFloorSizeBlocks } = require('./anchors');
+const { SKILL_TREE } = require('./skills');
+const { createVerifier } = require('./auth');
+const { log } = require('./util');
+
+const TRANSFER_TTL_MS = 15_000;
+const RESERVED_VARS = new Set(['dualBladesHolderUuid']);
+const VAR_KEY_RE = /^[A-Za-z0-9_.-]{1,64}$/;
+const MAX_VAR_JSON_BYTES = 16 * 1024;
+const PLAYER_CREATE_FIELDS = ['uuid', 'username', 'displayname', 'currency', 'state', 'authority', 'floor'];
+const ITEM_CREATE_FIELDS = ['internalId', 'itemname', 'maxcount', 'unique', 'category', 'crucibleId', 'tags'];
+
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
+
+/** Unwraps the {"data": {...}} envelope used by the plugins; falls back to the flat body. */
+function payload(req) {
+  const b = req.body;
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return {};
+  if (b.data && typeof b.data === 'object' && !Array.isArray(b.data)) return b.data;
+  return b;
+}
+
+function intInRange(value, min, max, label) {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < min || n > max) throw new HttpError(400, `${label} must be an integer between ${min} and ${max}.`);
+  return n;
+}
+
+function createCardinal({
+  db,
+  registry = new PlayerRegistry(MAX_PLAYERS),
+  secret = '',
+  dev = false,
+  debugAuth = false,
+  dualBladesMinSamples = 5,
+  backupKeep = 14,
+  maxDungeonCol = 50_000,
+} = {}) {
+  if (!db) throw new TypeError('createCardinal requires a database (see openDatabase()).');
+
+  // ------------------------------------------------------------------ boot-time hydration
+  function seedDefaultItems() {
+    const elucidator = new Item({
+      itemname: 'Elucidator',
+      maxcount: 1,
+      unique: true,
+      category: '1H Sword',
+      crucibleId: 'sao_elucidator',
+      tags: ['sword', 'one-handed'],
+    });
+    const potion = new Item({
+      itemname: 'Healing Potion',
+      maxcount: 64,
+      category: 'Consumable',
+      crucibleId: 'sao_healing_potion',
+      tags: ['potion'],
+    });
+    db.upsertItem(elucidator);
+    db.upsertItem(potion);
+  }
+
+  /** Rebuilds items, players and server variables from the database (items registry is process-global). */
+  function hydrate() {
+    resetItems();
+    const savedItems = db.loadItems();
+    if (savedItems.length === 0) seedDefaultItems();
+    else savedItems.forEach(restoreItem);
+
+    for (const row of db.loadPlayers()) {
+      new Player({
+        id: row.id,
+        restoring: true,
+        uuid: row.uuid,
+        username: row.username,
+        displayname: row.displayname,
+        currency: row.currency,
+        state: row.state,
+        authority: row.authority,
+        floor: row.floor,
+        skills: new Map(row.skills.map((s) => [s.skill_id, { level: s.level, xp: s.xp }])),
+        inventory: new Map(row.inventory.map((i) => [i.item_id, i.quantity])),
+        reactionSamples: row.reactionSamples,
+        ownerNode: row.owner_node || 'main',
+        registry,
+      });
+    }
+
+    for (const [k, v] of Object.entries(db.loadServerVars())) registry.setServerVar(k, v);
+  }
+
+  function saveAll() {
+    return db.savePlayers(registry.listPlayers());
+  }
+
+  function saveActive() {
+    return db.savePlayers(registry.listActivePlayers());
+  }
+
+  // ------------------------------------------------------------------ dual blades (unique skill)
+  /** Awards the unique 'dual_blades' skill to the single player with the fastest median reaction time. */
+  function reconcileDualBladesHolder() {
+    let bestPlayer = null;
+    let bestMedian = Infinity;
+    for (const p of registry.listPlayers()) {
+      if ((p.reactionSamples || []).length < dualBladesMinSamples) continue;
+      const median = p.getMedianReactionMs();
+      if (median !== null && median < bestMedian) {
+        bestMedian = median;
+        bestPlayer = p;
+      }
+    }
+
+    const previousUuid = registry.getServerVar('dualBladesHolderUuid') || null;
+    const nextUuid = bestPlayer ? bestPlayer.uuid : null;
+
+    const changed = [];
+    for (const p of registry.listPlayers()) {
+      const shouldHold = bestPlayer !== null && p.uuid === bestPlayer.uuid;
+      const hadSkill = p.skills.has('dual_blades');
+      if (shouldHold && !hadSkill) {
+        p.skills.set('dual_blades', { level: 1, xp: 0 });
+        changed.push(p);
+      } else if (!shouldHold && hadSkill) {
+        p.skills.delete('dual_blades');
+        changed.push(p);
+      }
+    }
+    if (changed.length) db.savePlayers(changed);
+
+    if (nextUuid !== previousUuid) {
+      registry.setServerVar('dualBladesHolderUuid', nextUuid);
+      db.setServerVar('dualBladesHolderUuid', nextUuid);
+      db.logAudit({ action: 'dual_blades.holder_changed', detail: { from: previousUuid, to: nextUuid } });
+    }
+
+    return {
+      holderUuid: nextUuid,
+      holderUsername: bestPlayer ? bestPlayer.username : null,
+      medianReactionMs: bestPlayer ? bestMedian : null,
+      minSamplesRequired: dualBladesMinSamples,
+    };
+  }
+
+  // ------------------------------------------------------------------ express plumbing
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(
+    express.json({
+      limit: '1mb',
+      verify: (req, _res, buf) => {
+        req.rawBody = buf.toString('utf8');
+      },
+    }),
+  );
+
+  const verify = createVerifier({
+    secret,
+    dev,
+    onReject: debugAuth ? (reason) => log(`Auth rejected: ${reason}`, 'warn') : null,
+  });
+  app.use((req, res, next) => {
+    if (!verify(req, req.rawBody || '')) {
+      return res.status(403).json({ error: 'Forbidden: invalid server signature.' });
+    }
+    return next();
+  });
+
+  const source = (req) => String(req.get('x-cardinal-node') || 'unknown').slice(0, 32);
+
+  function requirePlayer(uuid) {
+    const player = registry.getByUuid(uuid);
+    if (!player) throw new HttpError(404, 'Player not found');
+    return player;
+  }
+
+  function requireLiveItem(rawId) {
+    const id = Number(rawId);
+    const rec = Number.isInteger(id) ? findItem(id) : undefined;
+    if (!rec) throw new HttpError(404, 'Item not found');
+    if (rec.Destroyed) throw new HttpError(410, 'Item has been destroyed');
+    return rec;
+  }
+
+  // ------------------------------------------------------------------ health & ops
+  app.get('/health', (_req, res) => {
+    res.json({
+      status: 'ok',
+      framework: 'express',
+      storage: 'node:sqlite',
+      schemaVersion: db.schemaVersion,
+      dbPath: db.dbPath,
+      players: registry.getRegisteredCount(),
+      activePlayers: registry.listActivePlayers().length,
+      items: ITEMS.size,
+      floor1Size: getFloorSizeBlocks(1),
+      floor100Size: getFloorSizeBlocks(100),
+    });
+  });
+
+  app.post('/internal/backup', (_req, res, next) => {
+    try {
+      saveAll();
+      const result = db.backup(undefined, backupKeep);
+      log(`A new snapshot was taken (${result.kept} kept).`);
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // ------------------------------------------------------------------ items
+  app.get('/items', (_req, res) => {
+    res.json(Array.from(ITEMS.values()));
+  });
+
+  app.post('/items', (req, res, next) => {
+    try {
+      const item = new Item(pick(payload(req), ITEM_CREATE_FIELDS));
+      db.upsertItem(item);
+      db.logAudit({ action: 'item.create', detail: { internalId: item.internalId, name: item.itemname }, source: source(req) });
+      log(`New item was created with id:${item.internalId}`);
+      res.status(201).json({
+        internalId: item.internalId,
+        name: item.itemname,
+        stackSize: item.maxcount,
+        unique: item.unique,
+        category: item.category,
+        crucibleId: item.crucibleId,
+        tags: item.tags,
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.delete('/items/:id', (req, res, next) => {
+    try {
+      const id = Number(req.params.id);
+      const rec = Number.isInteger(id) ? findItem(id) : undefined;
+      if (!rec) throw new HttpError(404, 'Item not found');
+      const reason = String(payload(req).reason || req.query?.reason || 'Deleted via Cardinal API');
+      const next_ = destroyItemById(id, reason);
+      db.upsertItem(next_);
+      db.logAudit({ action: 'item.destroy', detail: { internalId: id, reason }, source: source(req) });
+      log(`Delete for ${id} succeeded, with reason: ${reason}`);
+      res.json({ ok: true, internalId: id, destroyed: true, reason: next_.Reason });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** Permanently removes destroyed items AND strips them from every inventory (memory + database). */
+  app.post('/items/cleanup', (req, res, next) => {
+    try {
+      const removed = enumerateDestroyedItems();
+      if (removed.length) {
+        for (const p of registry.listPlayers()) removed.forEach((id) => p.inventory.delete(id));
+        db.transaction(() => {
+          db.eradicateItems(removed);
+          db.logAudit({ action: 'item.cleanup', detail: { removed }, source: source(req) });
+        });
+        log(`Destroyed items were purged. They can no longer be referenced. ids: ${removed}`, 'alert');
+      }
+      res.json({ ok: true, removed });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // ------------------------------------------------------------------ players & lifecycle
+  app.get('/players', (_req, res) => {
+    res.json(registry.listPlayers().map((p) => p.toJSON()));
+  });
+
+  app.post('/players', (req, res, next) => {
+    try {
+      const player = new Player({ ...pick(payload(req), PLAYER_CREATE_FIELDS), registry });
+      try {
+        db.savePlayer(player, player.ownerNode);
+      } catch (err) {
+        registry.removeByUuid(player.uuid); // never keep a player the database refused
+        throw err;
+      }
+      db.logAudit({ playerUuid: player.uuid, action: 'player.create', detail: { username: player.username }, source: source(req) });
+      log(`New player(${player.username}) with uuid:${player.uuid} has been registered/created.`);
+      res.status(201).json(player.toJSON());
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/players/:uuid', (req, res, next) => {
+    try {
+      res.json(requirePlayer(req.params.uuid).toJSON());
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.patch('/players/:uuid', (req, res, next) => {
+    try {
+      const player = requirePlayer(req.params.uuid);
+      const body = payload(req);
+
+      // Validate everything first, then apply, so a bad field can never leave a half-applied patch.
+      const next_ = {};
+      if (body.state !== undefined) next_.state = body.state;
+      if (body.displayname !== undefined) next_.displayname = String(body.displayname).trim() || player.username;
+      if (body.floor !== undefined) next_.floor = intInRange(body.floor, 1, 100, 'floor');
+      if (body.currency !== undefined) {
+        next_.currency = intInRange(body.currency, 0, Number.MAX_SAFE_INTEGER, 'currency');
+      }
+      if (body.currencyDelta !== undefined) {
+        const delta = Number(body.currencyDelta);
+        if (!Number.isFinite(delta)) throw new HttpError(400, 'currencyDelta must be numeric.');
+        const base = next_.currency ?? player.currency;
+        const target = base + Math.trunc(delta);
+        if (target < 0) throw new HttpError(400, 'Insufficient Col currency.');
+        next_.currency = target;
+      }
+
+      if (next_.state !== undefined) player.setState(next_.state);
+      if (next_.displayname !== undefined) player.displayname = next_.displayname;
+      if (next_.floor !== undefined) player.floor = next_.floor;
+      if (next_.currency !== undefined) {
+        db.logAudit({
+          playerUuid: player.uuid,
+          action: 'currency.set',
+          detail: { from: player.currency, to: next_.currency },
+          source: source(req),
+        });
+        player.currency = next_.currency;
+      }
+
+      db.savePlayer(player);
+      res.json(player.toJSON());
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /** Claims the player's session for a node. Refused while another node holds it (anti-dupe session lock). */
+  app.post('/players/:uuid/join', (req, res, next) => {
+    try {
+      const player = requirePlayer(req.params.uuid);
+      const node = String(payload(req).node || 'main');
+      if (!NODES.includes(node) || node === 'offline') throw new HttpError(400, `node must be one of: main, dungeon.`);
+      if (player.ownerNode !== 'offline' && player.ownerNode !== node) {
+        throw new HttpError(409, `Player is active on node "${player.ownerNode}". Use a transfer token to move them.`);
+      }
+      player.ownerNode = node;
+      db.savePlayer(player, node);
+      res.json(player.toJSON());
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post('/players/:uuid/quit', (req, res, next) => {
+    try {
+      const player = requirePlayer(req.params.uuid);
+      player.ownerNode = 'offline';
+      db.savePlayer(player, 'offline');
+      res.json({ ok: true, flushed: true, uuid: player.uuid });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.delete('/players/:uuid', (req, res, next) => {
+    try {
+      const uuid = req.params.uuid;
+      const removed = registry.removeByUuid(uuid);
+      const dbRemoved = db.deletePlayerByUuid(uuid);
+      if (!removed && !dbRemoved) throw new HttpError(404, 'Player not found');
+      db.logAudit({ playerUuid: uuid, action: 'player.delete', source: source(req) });
+      const dualBlades = reconcileDualBladesHolder();
+      log(`Player uuid:${uuid} was removed.`, 'warn');
+      res.json({ ok: true, deleted: true, uuid, dualBlades });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/players/:uuid/audit', (req, res, next) => {
+    try {
+      const player = requirePlayer(req.params.uuid);
+      res.json(db.listAudit({ playerUuid: player.uuid, limit: req.query.limit }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // ------------------------------------------------------------------ inventory
+  app.post('/players/:uuid/inventory/grant', (req, res, next) => {
+    try {
+      const player = requirePlayer(req.params.uuid);
+      const body = payload(req);
+      requireLiveItem(body.itemId);
+      const count = Number(body.count ?? 1);
+      player.addItemById(Number(body.itemId), count);
+      db.savePlayer(player);
+      db.logAudit({
+        playerUuid: player.uuid,
+        action: 'inventory.grant',
+        detail: { itemId: Number(body.itemId), count },
+        source: source(req),
+      });
+      res.json(player.toJSON());
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post('/players/:uuid/inventory/remove', (req, res, next) => {
+    try {
+      const player = requirePlayer(req.params.uuid);
+      const body = payload(req);
+      const count = Number(body.count ?? 1);
+      if (!player.removeItem(Number(body.itemId), count)) {
+        throw new HttpError(409, 'Player does not have enough of that item.');
+      }
+      db.savePlayer(player);
+      db.logAudit({
+        playerUuid: player.uuid,
+        action: 'inventory.remove',
+        detail: { itemId: Number(body.itemId), count },
+        source: source(req),
+      });
+      res.json(player.toJSON());
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // ------------------------------------------------------------------ status, skills, reactions
+  app.post('/players/:uuid/status/paralysis-struggle', (req, res, next) => {
+    try {
+      const player = requirePlayer(req.params.uuid);
+      const result = player.registerParalysisStruggle(payload(req).presses ?? 1);
+      db.savePlayer(player);
+      res.json({ state: player.state, ...result });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post('/players/:uuid/combat/reaction', (req, res, next) => {
+    try {
+      const player = requirePlayer(req.params.uuid);
+      const medianMs = player.recordReaction(Number(payload(req).reactionMs));
+      db.savePlayer(player);
+      const dualBlades = reconcileDualBladesHolder();
+      res.json({ uuid: player.uuid, samplesCount: player.reactionSamples.length, medianReactionMs: medianMs, dualBlades });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/skills/tree', (_req, res) => {
+    res.json(SKILL_TREE);
+  });
+
+  app.get('/skills/dual-blades-holder', (_req, res) => {
+    res.json(reconcileDualBladesHolder());
+  });
+
+  // ------------------------------------------------------------------ server variables
+  app.get('/server/vars', (_req, res) => {
+    res.json(registry.getAllServerVars());
+  });
+
+  app.put('/server/vars/:key', (req, res, next) => {
+    try {
+      const key = req.params.key;
+      if (!VAR_KEY_RE.test(key)) throw new HttpError(400, 'Invalid variable key (a-z, 0-9, _ . -, max 64 chars).');
+      if (RESERVED_VARS.has(key)) throw new HttpError(403, `"${key}" is managed by Cardinal.`);
+      const value = payload(req).value;
+      const json = JSON.stringify(value);
+      if (json === undefined) throw new HttpError(400, 'value is required.');
+      if (Buffer.byteLength(json) > MAX_VAR_JSON_BYTES) throw new HttpError(413, 'value is too large (16 KB max).');
+      db.setServerVar(key, value);
+      registry.setServerVar(key, value);
+      res.json({ key, value });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.delete('/server/vars/:key', (req, res, next) => {
+    try {
+      if (RESERVED_VARS.has(req.params.key)) throw new HttpError(403, `"${req.params.key}" is managed by Cardinal.`);
+      registry.deleteServerVar(req.params.key);
+      const removed = db.deleteServerVar(req.params.key);
+      res.json({ ok: true, deleted: removed, key: req.params.key });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // ------------------------------------------------------------------ transfers (Main <-> Dungeon)
+  app.post('/internal/transfer-token', (req, res, next) => {
+    try {
+      const body = payload(req);
+      const player = requirePlayer(String(body.uuid || ''));
+      const targetServer = String(body.targetServer || 'dungeon');
+      if (!NODES.includes(targetServer) || targetServer === 'offline') throw new HttpError(400, 'targetServer must be main or dungeon.');
+
+      // Flush first, so the destination node hydrates exactly what Cardinal holds.
+      db.savePlayer(player);
+      const token = crypto.randomBytes(24).toString('hex');
+      db.createTransferToken(token, player.uuid, targetServer, TRANSFER_TTL_MS);
+      log(`A new transfer token (${token.slice(0, 6)}...) was created for ${player.uuid} -> ${targetServer}`);
+
+      const timer = setTimeout(() => {
+        const t = db.peekTransferToken(token);
+        if (t && !t.consumed) log(`Transfer token ${token.slice(0, 6)}... for ${targetServer} expired unused.`);
+      }, TRANSFER_TTL_MS + 100);
+      timer.unref?.();
+
+      res.json({ token, targetServer, expiresInMs: TRANSFER_TTL_MS });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post('/internal/consume-transfer-token', (req, res, next) => {
+    try {
+      const token = String(payload(req).token || '');
+      if (!token) throw new HttpError(400, 'token is required');
+      const result = db.consumeTransferToken(token);
+      if (!result.ok) throw new HttpError(410, `Transfer token invalid: ${result.reason}`);
+      const player = registry.getByUuid(result.playerUuid);
+      if (player) player.ownerNode = result.targetServer;
+      db.logAudit({
+        playerUuid: result.playerUuid,
+        action: 'player.transfer',
+        detail: { to: result.targetServer },
+        source: source(req),
+      });
+      log(`Player ${result.playerUuid} has been transported to ${result.targetServer} (token ${token.slice(0, 6)}...)`);
+      res.json({ ok: true, targetServer: result.targetServer, player: player ? player.toJSON() : null });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // ------------------------------------------------------------------ bosses & dungeon results
+  function applyBossClear({ floor, bossId, lastAttackUuid, party }) {
+    const { firstClear } = db.recordBossClear({ floor, bossId, lastAttackUuid, party });
+    // Convention: bossId "floor_boss" is the labyrinth boss; the first clear opens the next floor.
+    if (bossId === 'floor_boss' && firstClear) {
+      const highest = Number(registry.getServerVar('highestUnlockedFloor')) || 1;
+      if (floor >= highest) {
+        const unlocked = Math.min(100, floor + 1);
+        db.setServerVar('highestUnlockedFloor', unlocked);
+        registry.setServerVar('highestUnlockedFloor', unlocked);
+      }
+    }
+    return { firstClear };
+  }
+
+  function parseClear(body, label = 'boss clear') {
+    const floor = intInRange(body.floor, 1, 100, 'floor');
+    const bossId = String(body.bossId || '');
+    if (!/^[A-Za-z0-9_.-]{1,64}$/.test(bossId)) throw new HttpError(400, `${label}: bossId is required (a-z, 0-9, _ . -).`);
+    const party = Array.isArray(body.party) ? body.party.map(String).slice(0, 50) : [];
+    const lastAttackUuid = body.lastAttackUuid ? String(body.lastAttackUuid) : null;
+    return { floor, bossId, party, lastAttackUuid };
+  }
+
+  app.post('/bosses/clear', (req, res, next) => {
+    try {
+      const clear = parseClear(payload(req));
+      const result = db.transaction(() => {
+        const r = applyBossClear(clear);
+        db.logAudit({ action: 'boss.clear', detail: { ...clear, firstClear: r.firstClear }, source: source(req) });
+        return r;
+      });
+      res.json({ ok: true, ...result, highestUnlockedFloor: registry.getServerVar('highestUnlockedFloor') });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/bosses/clears', (req, res) => {
+    const floor = req.query.floor === undefined ? null : Number(req.query.floor);
+    res.json(db.listBossClears({ floor: Number.isInteger(floor) ? floor : null, limit: req.query.limit }));
+  });
+
+  /**
+   * SAODungeonServer reports a finished run. Idempotent on `idempotencyKey`: a retry (network blip, dungeon
+   * server restart) returns {duplicate:true} and never pays twice. Rewards are validated and capped here
+   * because a dungeon node is trusted, not infallible. All-or-nothing: one bad participant rolls back everyone.
+   */
+  app.post('/internal/dungeon/complete', (req, res, next) => {
+    const touched = [];
+    try {
+      const body = payload(req);
+      const key = String(body.idempotencyKey || '');
+      if (key.length < 8 || key.length > 128) throw new HttpError(400, 'idempotencyKey (8-128 chars) is required.');
+      const floor = intInRange(body.floor, 1, 100, 'floor');
+      const dungeonId = String(body.dungeonId || '');
+      if (!/^[A-Za-z0-9_.-]{1,64}$/.test(dungeonId)) throw new HttpError(400, 'dungeonId is required (a-z, 0-9, _ . -).');
+      const success = body.success === true;
+      if (!Array.isArray(body.participants) || body.participants.length < 1 || body.participants.length > 20) {
+        throw new HttpError(400, 'participants must hold 1-20 entries.');
+      }
+
+      const seen = new Set();
+      const plan = body.participants.map((p) => {
+        const uuid = String(p?.uuid || '');
+        if (seen.has(uuid)) throw new HttpError(400, `Duplicate participant ${uuid}.`);
+        seen.add(uuid);
+        const player = requirePlayer(uuid);
+        if (player.ownerNode !== 'dungeon') {
+          throw new HttpError(409, `Player ${uuid} is not owned by the dungeon node (owner: ${player.ownerNode}).`);
+        }
+        const col = intInRange(p.col ?? 0, 0, maxDungeonCol, `col for ${uuid}`);
+        const items = (Array.isArray(p.items) ? p.items : []).slice(0, 20).map((it) => {
+          requireLiveItem(it?.itemId);
+          return { itemId: Number(it.itemId), count: intInRange(it.count ?? 1, 1, 64, 'item count') };
+        });
+        return { player, col, items };
+      });
+
+      const lastAttackUuid = body.lastAttackUuid ? String(body.lastAttackUuid) : null;
+      if (lastAttackUuid && !seen.has(lastAttackUuid)) throw new HttpError(400, 'lastAttackUuid must be a participant.');
+      const clear = body.bossId ? parseClear({ floor, bossId: body.bossId, party: [...seen], lastAttackUuid }) : null;
+
+      // In-memory snapshot: if anything throws mid-way, memory is restored and the DB transaction rolls back.
+      for (const x of plan) {
+        touched.push({ player: x.player, currency: x.player.currency, inventory: new Map(x.player.inventory) });
+      }
+
+      const outcome = db.transaction(() => {
+        if (!db.claimReward(`dungeon:${key}`, { floor, dungeonId, success })) return { duplicate: true };
+        let boss = null;
+        if (success) {
+          for (const x of plan) {
+            x.player.currency += x.col;
+            for (const it of x.items) x.player.addItemById(it.itemId, it.count);
+          }
+          if (clear) boss = applyBossClear(clear);
+        }
+        db.savePlayers(plan.map((x) => x.player));
+        db.logAudit({
+          action: 'dungeon.complete',
+          detail: {
+            key,
+            floor,
+            dungeonId,
+            success,
+            participants: plan.map((x) => ({ uuid: x.player.uuid, col: success ? x.col : 0, items: success ? x.items : [] })),
+          },
+          source: source(req),
+        });
+        return { duplicate: false, boss };
+      });
+
+      res.json({
+        ok: true,
+        duplicate: outcome.duplicate,
+        success,
+        firstClear: outcome.boss?.firstClear ?? null,
+        players: outcome.duplicate ? [] : plan.map((x) => x.player.toJSON()),
+      });
+    } catch (err) {
+      for (const t of touched) {
+        t.player.currency = t.currency;
+        t.player.inventory = t.inventory;
+      }
+      next(err);
+    }
+  });
+
+  // ------------------------------------------------------------------ fallbacks
+  app.use((_req, res) => {
+    res.status(404).json({ error: 'Route not found' });
+  });
+
+  app.use((err, _req, res, _next) => {
+    const status = err.status || (err instanceof RangeError || err instanceof TypeError ? 400 : 500);
+    if (status >= 500) {
+      log(`Unhandled error: ${err.stack || err}`, 'error');
+      return res.status(500).json({ error: 'Internal Cardinal error' });
+    }
+    return res.status(status).json({ error: err.message || 'Bad request' });
+  });
+
+  return { app, db, registry, hydrate, saveAll, saveActive, reconcileDualBladesHolder };
+}
+
+module.exports = { createCardinal, HttpError, payload };

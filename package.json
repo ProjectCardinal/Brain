@@ -1,0 +1,26 @@
+{
+  "name": "projectsao-cardinal",
+  "version": "0.1.0",
+  "description": "Authoritative Cardinal Express.js brain and multi-server framework for ProjectSAO (Minecraft)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env index.js",
+    "backup": "node --env-file-if-exists=.env scripts/backup-db.js",
+    "test": "node --test \"Cardinal/test/*.test.js\"",
+    "out": "node --env-file-if-exists=.env \"C:\\Users\\user\\Desktop\\Brainjs\\index.js\"",
+    "local": "node --env-file-if-exists=.env egC.js",
+    "test:live": "node --env-file-if-exists=.env egC.js",
+    "gen-secret": "node scripts/gen-secret.js",
+    "check:anchors": "node scripts/validate-anchors.js",
+    "apply:floor-names": "node scripts/apply-floor-names.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6"
+  }
+}

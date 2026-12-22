@@ -1,0 +1,78 @@
+'use strict';
+
+/**
+ * Cardinal/client.js
+ * Reference signed client for Cardinal's HTTP bridge. This is what SAOMainServer / SAODungeonServer
+ * (a Paper plugin, Skript bridge, etc.) must do on every request. Uses Node's built-in fetch.
+ *
+ *   const { createClient } = require('./Cardinal/client');
+ *   const cardinal = createClient();                       // reads CARDINAL_SHARED_SECRET
+ *   await cardinal.post('/players', { uuid, username });   // sent on the wire as {"data": {...}}
+ *
+ * NEVER give this secret to the Fabric client mod.
+ */
+
+const { sign } = require('./auth');
+
+class CardinalError extends Error {
+  constructor(status, message, body) {
+    super(message);
+    this.name = 'CardinalError';
+    this.status = status;
+    this.body = body;
+  }
+}
+
+function createClient({
+  baseUrl = process.env.CARDINAL_URL || 'http://127.0.0.1:4928',
+  secret = process.env.CARDINAL_SHARED_SECRET || '',
+  node = 'main',
+  envelope = true,
+  timeoutMs = 5000,
+  fetchImpl = globalThis.fetch,
+} = {}) {
+  let lastTs = 0;
+  // Strictly increasing timestamps, so two identical requests in the same millisecond still sign differently.
+  const nextTimestamp = () => {
+    lastTs = Math.max(Date.now(), lastTs + 1);
+    return String(lastTs);
+  };
+
+  async function request(method, path, body) {
+    const raw = body === undefined ? '' : JSON.stringify(envelope ? { data: body } : body);
+    const headers = { 'x-cardinal-node': node };
+    if (secret) {
+      const ts = nextTimestamp();
+      headers['x-cardinal-timestamp'] = ts;
+      headers['x-cardinal-signature'] = sign(secret, ts, raw);
+    }
+    if (raw) headers['content-type'] = 'application/json';
+
+    const res = await fetchImpl(baseUrl + path, {
+      method,
+      headers,
+      body: raw || undefined,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    const text = await res.text();
+    let data = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = { raw: text };
+    }
+    if (!res.ok) throw new CardinalError(res.status, data?.error || `HTTP ${res.status}`, data);
+    return data;
+  }
+
+  return {
+    request,
+    get: (path) => request('GET', path),
+    post: (path, body = {}) => request('POST', path, body),
+    patch: (path, body = {}) => request('PATCH', path, body),
+    put: (path, body = {}) => request('PUT', path, body),
+    del: (path, body) => request('DELETE', path, body),
+  };
+}
+
+module.exports = { createClient, CardinalError };

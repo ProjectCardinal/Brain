@@ -1,0 +1,2906 @@
+{
+  "schemaVersion": 1,
+  "description": "Worldbuilding and anchor display names. Only facts explicitly marked CANON_* should be read as canon. All other themes and names are ProjectCardinal original design proposals.",
+  "floors": [
+    {
+      "floor": 1,
+      "title": "The First Meadows",
+      "biome": "Rolling meadows, cultivated fields and mixed forests",
+      "nameSeed": "Green",
+      "mainTown": "Town of Beginnings",
+      "settlementNames": [
+        "Town of Beginnings",
+        "GreenHaven",
+        "GreenCrossing",
+        "GreenMarket",
+        "GreenWatch",
+        "GreenRest",
+        "GreenQuay"
+      ],
+      "questSites": [
+        "Green Waystone",
+        "Green Archive",
+        "Green Hollow",
+        "Green Overlook",
+        "Green Sanctum",
+        "Green Spring",
+        "Green Reliquary",
+        "Green Watch"
+      ],
+      "labyrinthName": "Green Labyrinth",
+      "status": "CANON_DETAIL",
+      "sourceNote": "Town of Beginnings and Tolbana are established locations; the exact extra village names are ProjectCardinal additions."
+    },
+    {
+      "floor": 2,
+      "title": "The Terraced Uplands",
+      "biome": "Terraced mesa pastures, mountain cliffs and stone corridors",
+      "nameSeed": "Stone",
+      "mainTown": "Urbus",
+      "settlementNames": [
+        "Urbus",
+        "StoneHaven",
+        "StoneCrossing",
+        "StoneMarket",
+        "StoneWatch",
+        "StoneRest",
+        "StoneQuay"
+      ],
+      "questSites": [
+        "Stone Waystone",
+        "Stone Archive",
+        "Stone Hollow",
+        "Stone Overlook",
+        "Stone Sanctum",
+        "Stone Spring",
+        "Stone Reliquary",
+        "Stone Watch"
+      ],
+      "labyrinthName": "Stone Maze",
+      "status": "CANON_DETAIL",
+      "sourceNote": "Urbus and the broad landscape are described in Progressive."
+    },
+    {
+      "floor": 3,
+      "title": "The Great Canopy",
+      "biome": "Dense forest canopy, immense trees and subterranean roots",
+      "nameSeed": "Elder",
+      "mainTown": "Zumfut",
+      "settlementNames": [
+        "Zumfut",
+        "ElderHaven",
+        "ElderCrossing",
+        "ElderMarket",
+        "ElderWatch",
+        "ElderRest",
+        "ElderQuay"
+      ],
+      "questSites": [
+        "Elder Waystone",
+        "Elder Archive",
+        "Elder Hollow",
+        "Elder Overlook",
+        "Elder Sanctum",
+        "Elder Spring",
+        "Elder Reliquary",
+        "Elder Watch"
+      ],
+      "labyrinthName": "Elder Vault",
+      "status": "CANON_DETAIL",
+      "sourceNote": "Zumfut and the Elf War campaign are established in Progressive; added settlements are original."
+    },
+    {
+      "floor": 4,
+      "title": "The Canal Realm",
+      "biome": "Waterways, flooded canals, islands and river transport",
+      "nameSeed": "Canal",
+      "mainTown": "Rovia",
+      "settlementNames": [
+        "Rovia",
+        "CanalHaven",
+        "CanalCrossing",
+        "CanalMarket",
+        "CanalWatch",
+        "CanalRest",
+        "CanalQuay"
+      ],
+      "questSites": [
+        "Canal Waystone",
+        "Canal Archive",
+        "Canal Hollow",
+        "Canal Overlook",
+        "Canal Sanctum",
+        "Canal Spring",
+        "Canal Reliquary",
+        "Canal Watch"
+      ],
+      "labyrinthName": "Canal Underkeep",
+      "status": "CANON_DETAIL",
+      "sourceNote": "Rovia and the waterway identity are established in Progressive."
+    },
+    {
+      "floor": 5,
+      "title": "The Buried Halls",
+      "biome": "Ancient stone ruins, catacombs and relic chambers",
+      "nameSeed": "Crypt",
+      "mainTown": "Karluin",
+      "settlementNames": [
+        "Karluin",
+        "CryptHaven",
+        "CryptCrossing",
+        "CryptMarket",
+        "CryptWatch",
+        "CryptRest",
+        "CryptQuay"
+      ],
+      "questSites": [
+        "Crypt Waystone",
+        "Crypt Archive",
+        "Crypt Hollow",
+        "Crypt Overlook",
+        "Crypt Sanctum",
+        "Crypt Spring",
+        "Crypt Reliquary",
+        "Crypt Watch"
+      ],
+      "labyrinthName": "Crypt Labyrinth",
+      "status": "CANON_DETAIL",
+      "sourceNote": "Progressive Vol. 4 identifies Karluin as the main city of Floor 5; generated companion settlement, quest-site and labyrinth labels are original project names."
+    },
+    {
+      "floor": 6,
+      "title": "The Gilded Mechanism",
+      "biome": "Puzzle-oriented labyrinth spaces and a gold-and-mechanics city",
+      "nameSeed": "Gilt",
+      "mainTown": "Gildspire",
+      "settlementNames": [
+        "Gildspire",
+        "GiltHaven",
+        "GiltCrossing",
+        "GiltMarket",
+        "GiltWatch",
+        "GiltRest",
+        "GiltQuay"
+      ],
+      "questSites": [
+        "Gilt Waystone",
+        "Gilt Archive",
+        "Gilt Hollow",
+        "Gilt Overlook",
+        "Gilt Sanctum",
+        "Gilt Spring",
+        "Gilt Reliquary",
+        "Gilt Watch"
+      ],
+      "labyrinthName": "Gilt Maze",
+      "status": "CANON_DETAIL",
+      "sourceNote": "The broad theme is referenced in the supplied canon notes; Gildspire is a ProjectCardinal placeholder name."
+    },
+    {
+      "floor": 7,
+      "title": "The Volupta Quarter",
+      "biome": "Casino city, arena district and elaborate urban interiors",
+      "nameSeed": "Velvet",
+      "mainTown": "Volupta Gate",
+      "settlementNames": [
+        "Volupta Gate",
+        "VelvetHaven",
+        "VelvetCrossing",
+        "VelvetMarket",
+        "VelvetWatch",
+        "VelvetRest",
+        "VelvetQuay"
+      ],
+      "questSites": [
+        "Velvet Waystone",
+        "Velvet Archive",
+        "Velvet Hollow",
+        "Velvet Overlook",
+        "Velvet Sanctum",
+        "Velvet Spring",
+        "Velvet Reliquary",
+        "Velvet Watch"
+      ],
+      "labyrinthName": "Velvet Vault",
+      "status": "CANON_DETAIL",
+      "sourceNote": "The Volupta Grand Casino and arena theme are established in Progressive; Volupta Gate is a ProjectCardinal hub label."
+    },
+    {
+      "floor": 8,
+      "title": "The Forest-Elf Marches",
+      "biome": "Woodland roads, forest-elf settlements and the Kares-O kingdom",
+      "nameSeed": "Silver",
+      "mainTown": "Frieben",
+      "settlementNames": [
+        "Frieben",
+        "SilverHaven",
+        "SilverCrossing",
+        "SilverMarket",
+        "SilverWatch",
+        "SilverRest",
+        "SilverQuay"
+      ],
+      "questSites": [
+        "Silver Waystone",
+        "Silver Archive",
+        "Silver Hollow",
+        "Silver Overlook",
+        "Silver Sanctum",
+        "Silver Spring",
+        "Silver Reliquary",
+        "Silver Watch"
+      ],
+      "labyrinthName": "Silver Underkeep",
+      "status": "CANON_DETAIL",
+      "sourceNote": "Floor 8 is newly documented in Progressive Vol. 10: Frieben is the main town; the Kares-O kingdom and capital Suruva are named. Other floor details remain original."
+    },
+    {
+      "floor": 9,
+      "title": "The Orchard Reach",
+      "biome": "Orchard valleys, braided rivers and hedgerow villages",
+      "nameSeed": "Orchard",
+      "mainTown": "Alderreach",
+      "settlementNames": [
+        "Alderreach",
+        "OrchardHaven",
+        "OrchardCrossing",
+        "OrchardMarket",
+        "OrchardWatch",
+        "OrchardRest",
+        "OrchardQuay"
+      ],
+      "questSites": [
+        "Orchard Waystone",
+        "Orchard Archive",
+        "Orchard Hollow",
+        "Orchard Overlook",
+        "Orchard Sanctum",
+        "Orchard Spring",
+        "Orchard Reliquary",
+        "Orchard Watch"
+      ],
+      "labyrinthName": "Orchard Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept; no author-canon floor description claimed."
+    },
+    {
+      "floor": 10,
+      "title": "The Whitecliff Plateau",
+      "biome": "Limestone shelves, wind-carved arches and highland springs",
+      "nameSeed": "Whitecliff",
+      "mainTown": "Cairnwatch",
+      "settlementNames": [
+        "Cairnwatch",
+        "WhitecliffHaven",
+        "WhitecliffCrossing",
+        "WhitecliffMarket",
+        "WhitecliffWatch",
+        "WhitecliffRest",
+        "WhitecliffQuay"
+      ],
+      "questSites": [
+        "Whitecliff Waystone",
+        "Whitecliff Archive",
+        "Whitecliff Hollow",
+        "Whitecliff Overlook",
+        "Whitecliff Sanctum",
+        "Whitecliff Spring",
+        "Whitecliff Reliquary",
+        "Whitecliff Watch"
+      ],
+      "labyrinthName": "Whitecliff Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 11,
+      "title": "The Taft Highlands",
+      "biome": "Forested highlands, river paths and old timber roads",
+      "nameSeed": "Taft",
+      "mainTown": "Taft",
+      "settlementNames": [
+        "Taft",
+        "TaftHaven",
+        "TaftCrossing",
+        "TaftMarket",
+        "TaftWatch",
+        "TaftRest",
+        "TaftQuay"
+      ],
+      "questSites": [
+        "Taft Waystone",
+        "Taft Archive",
+        "Taft Hollow",
+        "Taft Overlook",
+        "Taft Sanctum",
+        "Taft Spring",
+        "Taft Reliquary",
+        "Taft Watch"
+      ],
+      "labyrinthName": "Taft Vault",
+      "status": "CANON_MENTION",
+      "sourceNote": "Taft is a named location in supplied references; the surrounding biome proposal is original."
+    },
+    {
+      "floor": 12,
+      "title": "The Reedwater Fen",
+      "biome": "Reed marshes, raised boardwalks and shallow mirror pools",
+      "nameSeed": "Reed",
+      "mainTown": "Fenmere",
+      "settlementNames": [
+        "Fenmere",
+        "ReedHaven",
+        "ReedCrossing",
+        "ReedMarket",
+        "ReedWatch",
+        "ReedRest",
+        "ReedQuay"
+      ],
+      "questSites": [
+        "Reed Waystone",
+        "Reed Archive",
+        "Reed Hollow",
+        "Reed Overlook",
+        "Reed Sanctum",
+        "Reed Spring",
+        "Reed Reliquary",
+        "Reed Watch"
+      ],
+      "labyrinthName": "Reed Underkeep",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 13,
+      "title": "The Basalt Steps",
+      "biome": "Basalt terraces, warm springs and dark volcanic stone",
+      "nameSeed": "Basalt",
+      "mainTown": "Steamward",
+      "settlementNames": [
+        "Steamward",
+        "BasaltHaven",
+        "BasaltCrossing",
+        "BasaltMarket",
+        "BasaltWatch",
+        "BasaltRest",
+        "BasaltQuay"
+      ],
+      "questSites": [
+        "Basalt Waystone",
+        "Basalt Archive",
+        "Basalt Hollow",
+        "Basalt Overlook",
+        "Basalt Sanctum",
+        "Basalt Spring",
+        "Basalt Reliquary",
+        "Basalt Watch"
+      ],
+      "labyrinthName": "Basalt Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 14,
+      "title": "The Aqueduct Orchards",
+      "biome": "Citrus terraces, aqueducts and hillside gardens",
+      "nameSeed": "Citrus",
+      "mainTown": "Lemonford",
+      "settlementNames": [
+        "Lemonford",
+        "CitrusHaven",
+        "CitrusCrossing",
+        "CitrusMarket",
+        "CitrusWatch",
+        "CitrusRest",
+        "CitrusQuay"
+      ],
+      "questSites": [
+        "Citrus Waystone",
+        "Citrus Archive",
+        "Citrus Hollow",
+        "Citrus Overlook",
+        "Citrus Sanctum",
+        "Citrus Spring",
+        "Citrus Reliquary",
+        "Citrus Watch"
+      ],
+      "labyrinthName": "Citrus Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 15,
+      "title": "The Amber Expanse",
+      "biome": "Amber dunes, salt pans and caravan wells",
+      "nameSeed": "Amber",
+      "mainTown": "Saffron Wells",
+      "settlementNames": [
+        "Saffron Wells",
+        "AmberHaven",
+        "AmberCrossing",
+        "AmberMarket",
+        "AmberWatch",
+        "AmberRest",
+        "AmberQuay"
+      ],
+      "questSites": [
+        "Amber Waystone",
+        "Amber Archive",
+        "Amber Hollow",
+        "Amber Overlook",
+        "Amber Sanctum",
+        "Amber Spring",
+        "Amber Reliquary",
+        "Amber Watch"
+      ],
+      "labyrinthName": "Amber Vault",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 16,
+      "title": "The Pineglass North",
+      "biome": "Pine taiga, snowfields and frozen lakes",
+      "nameSeed": "Pineglass",
+      "mainTown": "Frostmere",
+      "settlementNames": [
+        "Frostmere",
+        "PineglassHaven",
+        "PineglassCrossing",
+        "PineglassMarket",
+        "PineglassWatch",
+        "PineglassRest",
+        "PineglassQuay"
+      ],
+      "questSites": [
+        "Pineglass Waystone",
+        "Pineglass Archive",
+        "Pineglass Hollow",
+        "Pineglass Overlook",
+        "Pineglass Sanctum",
+        "Pineglass Spring",
+        "Pineglass Reliquary",
+        "Pineglass Watch"
+      ],
+      "labyrinthName": "Pineglass Underkeep",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 17,
+      "title": "The Luminous Hollows",
+      "biome": "Fungal ravines, glow-caves and underground streams",
+      "nameSeed": "Glow",
+      "mainTown": "Myrrow",
+      "settlementNames": [
+        "Myrrow",
+        "GlowHaven",
+        "GlowCrossing",
+        "GlowMarket",
+        "GlowWatch",
+        "GlowRest",
+        "GlowQuay"
+      ],
+      "questSites": [
+        "Glow Waystone",
+        "Glow Archive",
+        "Glow Hollow",
+        "Glow Overlook",
+        "Glow Sanctum",
+        "Glow Spring",
+        "Glow Reliquary",
+        "Glow Watch"
+      ],
+      "labyrinthName": "Glow Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 18,
+      "title": "The Windmill Downs",
+      "biome": "Alpine pasture, windmills and terraced grazing land",
+      "nameSeed": "Windmill",
+      "mainTown": "Highmead",
+      "settlementNames": [
+        "Highmead",
+        "WindmillHaven",
+        "WindmillCrossing",
+        "WindmillMarket",
+        "WindmillWatch",
+        "WindmillRest",
+        "WindmillQuay"
+      ],
+      "questSites": [
+        "Windmill Waystone",
+        "Windmill Archive",
+        "Windmill Hollow",
+        "Windmill Overlook",
+        "Windmill Sanctum",
+        "Windmill Spring",
+        "Windmill Reliquary",
+        "Windmill Watch"
+      ],
+      "labyrinthName": "Windmill Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 19,
+      "title": "The Longgrass March",
+      "biome": "Open plains and a buried dungeon complex",
+      "nameSeed": "Longgrass",
+      "mainTown": "Rillhaven",
+      "settlementNames": [
+        "Rillhaven",
+        "LonggrassHaven",
+        "LonggrassCrossing",
+        "LonggrassMarket",
+        "LonggrassWatch",
+        "LonggrassRest",
+        "LonggrassQuay"
+      ],
+      "questSites": [
+        "Longgrass Waystone",
+        "Longgrass Archive",
+        "Longgrass Hollow",
+        "Longgrass Overlook",
+        "Longgrass Sanctum",
+        "Longgrass Spring",
+        "Longgrass Reliquary",
+        "Longgrass Watch"
+      ],
+      "labyrinthName": "Longgrass Vault",
+      "status": "CANON_MENTION",
+      "sourceNote": "A plains-and-dungeon area is referenced in the supplied side-story notes; the town and detailed terrain are original."
+    },
+    {
+      "floor": 20,
+      "title": "The Golden Solen",
+      "biome": "Sunlit meadows, golden grain and warm orchard lanes",
+      "nameSeed": "Golden",
+      "mainTown": "Solen",
+      "settlementNames": [
+        "Solen",
+        "GoldenHaven",
+        "GoldenCrossing",
+        "GoldenMarket",
+        "GoldenWatch",
+        "GoldenRest",
+        "GoldenQuay"
+      ],
+      "questSites": [
+        "Golden Waystone",
+        "Golden Archive",
+        "Golden Hollow",
+        "Golden Overlook",
+        "Golden Sanctum",
+        "Golden Spring",
+        "Golden Reliquary",
+        "Golden Watch"
+      ],
+      "labyrinthName": "Golden Underkeep",
+      "status": "CANON_MENTION",
+      "sourceNote": "Solen is a named floor/location in supplied side-story notes; the wider biome proposal is original."
+    },
+    {
+      "floor": 21,
+      "title": "The Rainstep Terraces",
+      "biome": "Rain-fed terraces, stepped farms and clouded hills",
+      "nameSeed": "Rainstep",
+      "mainTown": "Monsoon Rest",
+      "settlementNames": [
+        "Monsoon Rest",
+        "RainstepHaven",
+        "RainstepCrossing",
+        "RainstepMarket",
+        "RainstepWatch",
+        "RainstepRest",
+        "RainstepQuay"
+      ],
+      "questSites": [
+        "Rainstep Waystone",
+        "Rainstep Archive",
+        "Rainstep Hollow",
+        "Rainstep Overlook",
+        "Rainstep Sanctum",
+        "Rainstep Spring",
+        "Rainstep Reliquary",
+        "Rainstep Watch"
+      ],
+      "labyrinthName": "Rainstep Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 22,
+      "title": "The Quiet Lakes",
+      "biome": "Pine forests, clear lakes and a peaceful lakeside settlement",
+      "nameSeed": "Lake",
+      "mainTown": "Coral",
+      "settlementNames": [
+        "Coral",
+        "LakeHaven",
+        "LakeCrossing",
+        "LakeMarket",
+        "LakeWatch",
+        "LakeRest",
+        "LakeQuay"
+      ],
+      "questSites": [
+        "Lake Waystone",
+        "Lake Archive",
+        "Lake Hollow",
+        "Lake Overlook",
+        "Lake Sanctum",
+        "Lake Spring",
+        "Lake Reliquary",
+        "Lake Watch"
+      ],
+      "labyrinthName": "Lake Maze",
+      "status": "CANON_DETAIL",
+      "sourceNote": "Coral, the lake setting and the log-cabin area are established locations."
+    },
+    {
+      "floor": 23,
+      "title": "The Vinecliff Roads",
+      "biome": "Cliffside vineyards, hanging paths and sunlit ravines",
+      "nameSeed": "Vinecliff",
+      "mainTown": "Vinecross",
+      "settlementNames": [
+        "Vinecross",
+        "VinecliffHaven",
+        "VinecliffCrossing",
+        "VinecliffMarket",
+        "VinecliffWatch",
+        "VinecliffRest",
+        "VinecliffQuay"
+      ],
+      "questSites": [
+        "Vinecliff Waystone",
+        "Vinecliff Archive",
+        "Vinecliff Hollow",
+        "Vinecliff Overlook",
+        "Vinecliff Sanctum",
+        "Vinecliff Spring",
+        "Vinecliff Reliquary",
+        "Vinecliff Watch"
+      ],
+      "labyrinthName": "Vinecliff Vault",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 24,
+      "title": "The Panareze Delta",
+      "biome": "River delta, market village and low stone bridges",
+      "nameSeed": "Delta",
+      "mainTown": "Panareze",
+      "settlementNames": [
+        "Panareze",
+        "DeltaHaven",
+        "DeltaCrossing",
+        "DeltaMarket",
+        "DeltaWatch",
+        "DeltaRest",
+        "DeltaQuay"
+      ],
+      "questSites": [
+        "Delta Waystone",
+        "Delta Archive",
+        "Delta Hollow",
+        "Delta Overlook",
+        "Delta Sanctum",
+        "Delta Spring",
+        "Delta Reliquary",
+        "Delta Watch"
+      ],
+      "labyrinthName": "Delta Underkeep",
+      "status": "CANON_MENTION",
+      "sourceNote": "Panareze is a named village in supplied references; the delta layout is original."
+    },
+    {
+      "floor": 25,
+      "title": "The Broken Ramparts",
+      "biome": "Fortified pass and a multi-stage raid-site landscape",
+      "nameSeed": "Rampart",
+      "mainTown": "Stonewake",
+      "settlementNames": [
+        "Stonewake",
+        "RampartHaven",
+        "RampartCrossing",
+        "RampartMarket",
+        "RampartWatch",
+        "RampartRest",
+        "RampartQuay"
+      ],
+      "questSites": [
+        "Rampart Waystone",
+        "Rampart Archive",
+        "Rampart Hollow",
+        "Rampart Overlook",
+        "Rampart Sanctum",
+        "Rampart Spring",
+        "Rampart Reliquary",
+        "Rampart Watch"
+      ],
+      "labyrinthName": "Rampart Labyrinth",
+      "status": "CANON_MENTION",
+      "sourceNote": "The disastrous Floor 25 boss event is established; exact town/biome layout is deliberately treated as a ProjectCardinal interpretation."
+    },
+    {
+      "floor": 26,
+      "title": "The Obsidian Shelf",
+      "biome": "Volcanic shelf, obsidian outcrops and warm ravines",
+      "nameSeed": "Obsidian",
+      "mainTown": "Cinderwatch",
+      "settlementNames": [
+        "Cinderwatch",
+        "ObsidianHaven",
+        "ObsidianCrossing",
+        "ObsidianMarket",
+        "ObsidianWatch",
+        "ObsidianRest",
+        "ObsidianQuay"
+      ],
+      "questSites": [
+        "Obsidian Waystone",
+        "Obsidian Archive",
+        "Obsidian Hollow",
+        "Obsidian Overlook",
+        "Obsidian Sanctum",
+        "Obsidian Spring",
+        "Obsidian Reliquary",
+        "Obsidian Watch"
+      ],
+      "labyrinthName": "Obsidian Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 27,
+      "title": "The Ronsbire Basin",
+      "biome": "Rugged woodland basin, ravine paths and hidden clearings",
+      "nameSeed": "Ronsbire",
+      "mainTown": "Ronsbire",
+      "settlementNames": [
+        "Ronsbire",
+        "RonsbireHaven",
+        "RonsbireCrossing",
+        "RonsbireMarket",
+        "RonsbireWatch",
+        "RonsbireRest",
+        "RonsbireQuay"
+      ],
+      "questSites": [
+        "Ronsbire Waystone",
+        "Ronsbire Archive",
+        "Ronsbire Hollow",
+        "Ronsbire Overlook",
+        "Ronsbire Sanctum",
+        "Ronsbire Spring",
+        "Ronsbire Reliquary",
+        "Ronsbire Watch"
+      ],
+      "labyrinthName": "Ronsbire Vault",
+      "status": "CANON_MENTION",
+      "sourceNote": "Ronsbire is a named ambush location in supplied references; the wider biome design is original."
+    },
+    {
+      "floor": 28,
+      "title": "The Winter Lanternwood",
+      "biome": "Evergreen winter forest and a seasonal event clearing",
+      "nameSeed": "Lanternwood",
+      "mainTown": "Snowbell",
+      "settlementNames": [
+        "Snowbell",
+        "LanternwoodHaven",
+        "LanternwoodCrossing",
+        "LanternwoodMarket",
+        "LanternwoodWatch",
+        "LanternwoodRest",
+        "LanternwoodQuay"
+      ],
+      "questSites": [
+        "Lanternwood Waystone",
+        "Lanternwood Archive",
+        "Lanternwood Hollow",
+        "Lanternwood Overlook",
+        "Lanternwood Sanctum",
+        "Lanternwood Spring",
+        "Lanternwood Reliquary",
+        "Lanternwood Watch"
+      ],
+      "labyrinthName": "Lanternwood Underkeep",
+      "status": "CANON_MENTION",
+      "sourceNote": "The Nicholas the Renegade seasonal event is associated with Floor 28 in the supplied reference; the wider forest layout is original."
+    },
+    {
+      "floor": 29,
+      "title": "The Mistfen",
+      "biome": "Fog marshes, peat islands and willow causeways",
+      "nameSeed": "Mistfen",
+      "mainTown": "Greyfen",
+      "settlementNames": [
+        "Greyfen",
+        "MistfenHaven",
+        "MistfenCrossing",
+        "MistfenMarket",
+        "MistfenWatch",
+        "MistfenRest",
+        "MistfenQuay"
+      ],
+      "questSites": [
+        "Mistfen Waystone",
+        "Mistfen Archive",
+        "Mistfen Hollow",
+        "Mistfen Overlook",
+        "Mistfen Sanctum",
+        "Mistfen Spring",
+        "Mistfen Reliquary",
+        "Mistfen Watch"
+      ],
+      "labyrinthName": "Mistfen Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 30,
+      "title": "The Waterstair Gardens",
+      "biome": "Terraced gardens, water stairs and sheltered courtyards",
+      "nameSeed": "Waterstair",
+      "mainTown": "Aquavale",
+      "settlementNames": [
+        "Aquavale",
+        "WaterstairHaven",
+        "WaterstairCrossing",
+        "WaterstairMarket",
+        "WaterstairWatch",
+        "WaterstairRest",
+        "WaterstairQuay"
+      ],
+      "questSites": [
+        "Waterstair Waystone",
+        "Waterstair Archive",
+        "Waterstair Hollow",
+        "Waterstair Overlook",
+        "Waterstair Sanctum",
+        "Waterstair Spring",
+        "Waterstair Reliquary",
+        "Waterstair Watch"
+      ],
+      "labyrinthName": "Waterstair Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 31,
+      "title": "The Brine Coast",
+      "biome": "Salt coast, tidal flats and sea-cliff villages",
+      "nameSeed": "Brine",
+      "mainTown": "Saltmere",
+      "settlementNames": [
+        "Saltmere",
+        "BrineHaven",
+        "BrineCrossing",
+        "BrineMarket",
+        "BrineWatch",
+        "BrineRest",
+        "BrineQuay"
+      ],
+      "questSites": [
+        "Brine Waystone",
+        "Brine Archive",
+        "Brine Hollow",
+        "Brine Overlook",
+        "Brine Sanctum",
+        "Brine Spring",
+        "Brine Reliquary",
+        "Brine Watch"
+      ],
+      "labyrinthName": "Brine Vault",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 32,
+      "title": "The Redstone Labyrinth",
+      "biome": "Red sandstone canyons, slot valleys and natural arches",
+      "nameSeed": "Redstone",
+      "mainTown": "Redpass",
+      "settlementNames": [
+        "Redpass",
+        "RedstoneHaven",
+        "RedstoneCrossing",
+        "RedstoneMarket",
+        "RedstoneWatch",
+        "RedstoneRest",
+        "RedstoneQuay"
+      ],
+      "questSites": [
+        "Redstone Waystone",
+        "Redstone Archive",
+        "Redstone Hollow",
+        "Redstone Overlook",
+        "Redstone Sanctum",
+        "Redstone Spring",
+        "Redstone Reliquary",
+        "Redstone Watch"
+      ],
+      "labyrinthName": "Redstone Underkeep",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 33,
+      "title": "The Redwood Basin",
+      "biome": "Redwood groves, mist canopy and fern valleys",
+      "nameSeed": "Redwood",
+      "mainTown": "Redgrove",
+      "settlementNames": [
+        "Redgrove",
+        "RedwoodHaven",
+        "RedwoodCrossing",
+        "RedwoodMarket",
+        "RedwoodWatch",
+        "RedwoodRest",
+        "RedwoodQuay"
+      ],
+      "questSites": [
+        "Redwood Waystone",
+        "Redwood Archive",
+        "Redwood Hollow",
+        "Redwood Overlook",
+        "Redwood Sanctum",
+        "Redwood Spring",
+        "Redwood Reliquary",
+        "Redwood Watch"
+      ],
+      "labyrinthName": "Redwood Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 34,
+      "title": "The Harvest Vale",
+      "biome": "Farmland, stone bridges and orchard lanes",
+      "nameSeed": "Harvest",
+      "mainTown": "Millhaven",
+      "settlementNames": [
+        "Millhaven",
+        "HarvestHaven",
+        "HarvestCrossing",
+        "HarvestMarket",
+        "HarvestWatch",
+        "HarvestRest",
+        "HarvestQuay"
+      ],
+      "questSites": [
+        "Harvest Waystone",
+        "Harvest Archive",
+        "Harvest Hollow",
+        "Harvest Overlook",
+        "Harvest Sanctum",
+        "Harvest Spring",
+        "Harvest Reliquary",
+        "Harvest Watch"
+      ],
+      "labyrinthName": "Harvest Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 35,
+      "title": "The Wandering Autumn",
+      "biome": "Deep autumn forest and paths that appear to shift",
+      "nameSeed": "Autumn",
+      "mainTown": "Mishe",
+      "settlementNames": [
+        "Mishe",
+        "AutumnHaven",
+        "AutumnCrossing",
+        "AutumnMarket",
+        "AutumnWatch",
+        "AutumnRest",
+        "AutumnQuay"
+      ],
+      "questSites": [
+        "Autumn Waystone",
+        "Autumn Archive",
+        "Autumn Hollow",
+        "Autumn Overlook",
+        "Autumn Sanctum",
+        "Autumn Spring",
+        "Autumn Reliquary",
+        "Autumn Watch"
+      ],
+      "labyrinthName": "Autumn Vault",
+      "status": "CANON_DETAIL",
+      "sourceNote": "Mishe and the Forest of Wandering / Hill of Memories are established; added settlements and side areas are original."
+    },
+    {
+      "floor": 36,
+      "title": "The Cloud Terraces",
+      "biome": "High cloud terraces, hanging gardens and narrow ridges",
+      "nameSeed": "Cloud",
+      "mainTown": "Cloudrest",
+      "settlementNames": [
+        "Cloudrest",
+        "CloudHaven",
+        "CloudCrossing",
+        "CloudMarket",
+        "CloudWatch",
+        "CloudRest",
+        "CloudQuay"
+      ],
+      "questSites": [
+        "Cloud Waystone",
+        "Cloud Archive",
+        "Cloud Hollow",
+        "Cloud Overlook",
+        "Cloud Sanctum",
+        "Cloud Spring",
+        "Cloud Reliquary",
+        "Cloud Watch"
+      ],
+      "labyrinthName": "Cloud Underkeep",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 37,
+      "title": "The Tundra Springs",
+      "biome": "Tundra valley, hot springs and snowmelt channels",
+      "nameSeed": "Tundra",
+      "mainTown": "Warmfrost",
+      "settlementNames": [
+        "Warmfrost",
+        "TundraHaven",
+        "TundraCrossing",
+        "TundraMarket",
+        "TundraWatch",
+        "TundraRest",
+        "TundraQuay"
+      ],
+      "questSites": [
+        "Tundra Waystone",
+        "Tundra Archive",
+        "Tundra Hollow",
+        "Tundra Overlook",
+        "Tundra Sanctum",
+        "Tundra Spring",
+        "Tundra Reliquary",
+        "Tundra Watch"
+      ],
+      "labyrinthName": "Tundra Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 38,
+      "title": "The Crystal Karst",
+      "biome": "Crystal caves, karst towers and underground pools",
+      "nameSeed": "Crystal",
+      "mainTown": "Prismfall",
+      "settlementNames": [
+        "Prismfall",
+        "CrystalHaven",
+        "CrystalCrossing",
+        "CrystalMarket",
+        "CrystalWatch",
+        "CrystalRest",
+        "CrystalQuay"
+      ],
+      "questSites": [
+        "Crystal Waystone",
+        "Crystal Archive",
+        "Crystal Hollow",
+        "Crystal Overlook",
+        "Crystal Sanctum",
+        "Crystal Spring",
+        "Crystal Reliquary",
+        "Crystal Watch"
+      ],
+      "labyrinthName": "Crystal Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 39,
+      "title": "The Old Observatory",
+      "biome": "Ruined steppe and buried observatories",
+      "nameSeed": "Observatory",
+      "mainTown": "Starwell",
+      "settlementNames": [
+        "Starwell",
+        "ObservatoryHaven",
+        "ObservatoryCrossing",
+        "ObservatoryMarket",
+        "ObservatoryWatch",
+        "ObservatoryRest",
+        "ObservatoryQuay"
+      ],
+      "questSites": [
+        "Observatory Waystone",
+        "Observatory Archive",
+        "Observatory Hollow",
+        "Observatory Overlook",
+        "Observatory Sanctum",
+        "Observatory Spring",
+        "Observatory Reliquary",
+        "Observatory Watch"
+      ],
+      "labyrinthName": "Observatory Vault",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 40,
+      "title": "The Sunbaked Arches",
+      "biome": "Sun-baked basin and wind-carved stone arches",
+      "nameSeed": "Sunbaked",
+      "mainTown": "Dunewatch",
+      "settlementNames": [
+        "Dunewatch",
+        "SunbakedHaven",
+        "SunbakedCrossing",
+        "SunbakedMarket",
+        "SunbakedWatch",
+        "SunbakedRest",
+        "SunbakedQuay"
+      ],
+      "questSites": [
+        "Sunbaked Waystone",
+        "Sunbaked Archive",
+        "Sunbaked Hollow",
+        "Sunbaked Overlook",
+        "Sunbaked Sanctum",
+        "Sunbaked Spring",
+        "Sunbaked Reliquary",
+        "Sunbaked Watch"
+      ],
+      "labyrinthName": "Sunbaked Underkeep",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 41,
+      "title": "The Falling Water",
+      "biome": "Waterfall basin, river caves and mossy cliffs",
+      "nameSeed": "Waterfall",
+      "mainTown": "Fallsend",
+      "settlementNames": [
+        "Fallsend",
+        "WaterfallHaven",
+        "WaterfallCrossing",
+        "WaterfallMarket",
+        "WaterfallWatch",
+        "WaterfallRest",
+        "WaterfallQuay"
+      ],
+      "questSites": [
+        "Waterfall Waystone",
+        "Waterfall Archive",
+        "Waterfall Hollow",
+        "Waterfall Overlook",
+        "Waterfall Sanctum",
+        "Waterfall Spring",
+        "Waterfall Reliquary",
+        "Waterfall Watch"
+      ],
+      "labyrinthName": "Waterfall Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 42,
+      "title": "The Mangrove Reach",
+      "biome": "Mangrove labyrinth, tidal villages and brackish channels",
+      "nameSeed": "Mangrove",
+      "mainTown": "Tidehollow",
+      "settlementNames": [
+        "Tidehollow",
+        "MangroveHaven",
+        "MangroveCrossing",
+        "MangroveMarket",
+        "MangroveWatch",
+        "MangroveRest",
+        "MangroveQuay"
+      ],
+      "questSites": [
+        "Mangrove Waystone",
+        "Mangrove Archive",
+        "Mangrove Hollow",
+        "Mangrove Overlook",
+        "Mangrove Sanctum",
+        "Mangrove Spring",
+        "Mangrove Reliquary",
+        "Mangrove Watch"
+      ],
+      "labyrinthName": "Mangrove Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 43,
+      "title": "The Cedar Crown",
+      "biome": "Cedar highlands, mist ridges and deep valleys",
+      "nameSeed": "Cedar",
+      "mainTown": "Cedarwatch",
+      "settlementNames": [
+        "Cedarwatch",
+        "CedarHaven",
+        "CedarCrossing",
+        "CedarMarket",
+        "CedarWatch",
+        "CedarRest",
+        "CedarQuay"
+      ],
+      "questSites": [
+        "Cedar Waystone",
+        "Cedar Archive",
+        "Cedar Hollow",
+        "Cedar Overlook",
+        "Cedar Sanctum",
+        "Cedar Spring",
+        "Cedar Reliquary",
+        "Cedar Watch"
+      ],
+      "labyrinthName": "Cedar Vault",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 44,
+      "title": "The Wildflower Basin",
+      "biome": "Wildflower valley, pollinator meadows and garden paths",
+      "nameSeed": "Wildflower",
+      "mainTown": "Bloomfield",
+      "settlementNames": [
+        "Bloomfield",
+        "WildflowerHaven",
+        "WildflowerCrossing",
+        "WildflowerMarket",
+        "WildflowerWatch",
+        "WildflowerRest",
+        "WildflowerQuay"
+      ],
+      "questSites": [
+        "Wildflower Waystone",
+        "Wildflower Archive",
+        "Wildflower Hollow",
+        "Wildflower Overlook",
+        "Wildflower Sanctum",
+        "Wildflower Spring",
+        "Wildflower Reliquary",
+        "Wildflower Watch"
+      ],
+      "labyrinthName": "Wildflower Underkeep",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 45,
+      "title": "The Saffron Gorge",
+      "biome": "Saffron-coloured gorge, dry ravines and hidden springs",
+      "nameSeed": "Saffron",
+      "mainTown": "Ochreford",
+      "settlementNames": [
+        "Ochreford",
+        "SaffronHaven",
+        "SaffronCrossing",
+        "SaffronMarket",
+        "SaffronWatch",
+        "SaffronRest",
+        "SaffronQuay"
+      ],
+      "questSites": [
+        "Saffron Waystone",
+        "Saffron Archive",
+        "Saffron Hollow",
+        "Saffron Overlook",
+        "Saffron Sanctum",
+        "Saffron Spring",
+        "Saffron Reliquary",
+        "Saffron Watch"
+      ],
+      "labyrinthName": "Saffron Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 46,
+      "title": "The Hunter’s Plain",
+      "biome": "Open grasslands and broad field routes",
+      "nameSeed": "Hunter",
+      "mainTown": "Westwatch",
+      "settlementNames": [
+        "Westwatch",
+        "HunterHaven",
+        "HunterCrossing",
+        "HunterMarket",
+        "HunterWatch",
+        "HunterRest",
+        "HunterQuay"
+      ],
+      "questSites": [
+        "Hunter Waystone",
+        "Hunter Archive",
+        "Hunter Hollow",
+        "Hunter Overlook",
+        "Hunter Sanctum",
+        "Hunter Spring",
+        "Hunter Reliquary",
+        "Hunter Watch"
+      ],
+      "labyrinthName": "Hunter Maze",
+      "status": "CANON_MENTION",
+      "sourceNote": "A mid-game hunting area is mentioned in supplied notes; the detailed landscape is original."
+    },
+    {
+      "floor": 47,
+      "title": "The Flower Parks",
+      "biome": "Endless flower gardens, parks and landscaped paths",
+      "nameSeed": "Floria",
+      "mainTown": "Floria",
+      "settlementNames": [
+        "Floria",
+        "FloriaHaven",
+        "FloriaCrossing",
+        "FloriaMarket",
+        "FloriaWatch",
+        "FloriaRest",
+        "FloriaQuay"
+      ],
+      "questSites": [
+        "Floria Waystone",
+        "Floria Archive",
+        "Floria Hollow",
+        "Floria Overlook",
+        "Floria Sanctum",
+        "Floria Spring",
+        "Floria Reliquary",
+        "Floria Watch"
+      ],
+      "labyrinthName": "Floria Vault",
+      "status": "CANON_MENTION",
+      "sourceNote": "Floria is a named floor known for gardens and parks; added districts are original."
+    },
+    {
+      "floor": 48,
+      "title": "The Smithing Highlands",
+      "biome": "Rocky highlands and an artisan marketplace",
+      "nameSeed": "Smith",
+      "mainTown": "Lindarth",
+      "settlementNames": [
+        "Lindarth",
+        "SmithHaven",
+        "SmithCrossing",
+        "SmithMarket",
+        "SmithWatch",
+        "SmithRest",
+        "SmithQuay"
+      ],
+      "questSites": [
+        "Smith Waystone",
+        "Smith Archive",
+        "Smith Hollow",
+        "Smith Overlook",
+        "Smith Sanctum",
+        "Smith Spring",
+        "Smith Reliquary",
+        "Smith Watch"
+      ],
+      "labyrinthName": "Smith Underkeep",
+      "status": "CANON_DETAIL",
+      "sourceNote": "Lindarth and Lisbeth’s smithy are established; the supporting districts are ProjectCardinal labels."
+    },
+    {
+      "floor": 49,
+      "title": "The Myujen Crossroads",
+      "biome": "Trading crossroads, orchard roads and merchant courtyards",
+      "nameSeed": "Myujen",
+      "mainTown": "Myujen",
+      "settlementNames": [
+        "Myujen",
+        "MyujenHaven",
+        "MyujenCrossing",
+        "MyujenMarket",
+        "MyujenWatch",
+        "MyujenRest",
+        "MyujenQuay"
+      ],
+      "questSites": [
+        "Myujen Waystone",
+        "Myujen Archive",
+        "Myujen Hollow",
+        "Myujen Overlook",
+        "Myujen Sanctum",
+        "Myujen Spring",
+        "Myujen Reliquary",
+        "Myujen Watch"
+      ],
+      "labyrinthName": "Myujen Labyrinth",
+      "status": "CANON_MENTION",
+      "sourceNote": "Myujen is a named trading/transition town in supplied notes; the surrounding map is original."
+    },
+    {
+      "floor": 50,
+      "title": "The Algade Market Ring",
+      "biome": "Major commercial city, market plazas and stone terraces",
+      "nameSeed": "Algade",
+      "mainTown": "Algade",
+      "settlementNames": [
+        "Algade",
+        "AlgadeHaven",
+        "AlgadeCrossing",
+        "AlgadeMarket",
+        "AlgadeWatch",
+        "AlgadeRest",
+        "AlgadeQuay"
+      ],
+      "questSites": [
+        "Algade Waystone",
+        "Algade Archive",
+        "Algade Hollow",
+        "Algade Overlook",
+        "Algade Sanctum",
+        "Algade Spring",
+        "Algade Reliquary",
+        "Algade Watch"
+      ],
+      "labyrinthName": "Algade Maze",
+      "status": "CANON_DETAIL",
+      "sourceNote": "Algade is established as a major commercial hub; the surrounding districts in the anchor map are original."
+    },
+    {
+      "floor": 51,
+      "title": "The Windscoured Steppe",
+      "biome": "Wind-scoured grassland and long ridge roads",
+      "nameSeed": "Windscour",
+      "mainTown": "Galehaven",
+      "settlementNames": [
+        "Galehaven",
+        "WindscourHaven",
+        "WindscourCrossing",
+        "WindscourMarket",
+        "WindscourWatch",
+        "WindscourRest",
+        "WindscourQuay"
+      ],
+      "questSites": [
+        "Windscour Waystone",
+        "Windscour Archive",
+        "Windscour Hollow",
+        "Windscour Overlook",
+        "Windscour Sanctum",
+        "Windscour Spring",
+        "Windscour Reliquary",
+        "Windscour Watch"
+      ],
+      "labyrinthName": "Windscour Vault",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 52,
+      "title": "The Slowwater Bog",
+      "biome": "Misted wetlands, slow rivers and peat gardens",
+      "nameSeed": "Slowwater",
+      "mainTown": "Stillfen",
+      "settlementNames": [
+        "Stillfen",
+        "SlowwaterHaven",
+        "SlowwaterCrossing",
+        "SlowwaterMarket",
+        "SlowwaterWatch",
+        "SlowwaterRest",
+        "SlowwaterQuay"
+      ],
+      "questSites": [
+        "Slowwater Waystone",
+        "Slowwater Archive",
+        "Slowwater Hollow",
+        "Slowwater Overlook",
+        "Slowwater Sanctum",
+        "Slowwater Spring",
+        "Slowwater Reliquary",
+        "Slowwater Watch"
+      ],
+      "labyrinthName": "Slowwater Underkeep",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 53,
+      "title": "The Ironred Canyon",
+      "biome": "Iron-red canyon, dry falls and terraced stone",
+      "nameSeed": "Ironred",
+      "mainTown": "Rustfall",
+      "settlementNames": [
+        "Rustfall",
+        "IronredHaven",
+        "IronredCrossing",
+        "IronredMarket",
+        "IronredWatch",
+        "IronredRest",
+        "IronredQuay"
+      ],
+      "questSites": [
+        "Ironred Waystone",
+        "Ironred Archive",
+        "Ironred Hollow",
+        "Ironred Overlook",
+        "Ironred Sanctum",
+        "Ironred Spring",
+        "Ironred Reliquary",
+        "Ironred Watch"
+      ],
+      "labyrinthName": "Ironred Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 54,
+      "title": "The Snowline",
+      "biome": "High snowline plateau, glacier valleys and sheltered pines",
+      "nameSeed": "Snowline",
+      "mainTown": "Glacier Rest",
+      "settlementNames": [
+        "Glacier Rest",
+        "SnowlineHaven",
+        "SnowlineCrossing",
+        "SnowlineMarket",
+        "SnowlineWatch",
+        "SnowlineRest",
+        "SnowlineQuay"
+      ],
+      "questSites": [
+        "Snowline Waystone",
+        "Snowline Archive",
+        "Snowline Hollow",
+        "Snowline Overlook",
+        "Snowline Sanctum",
+        "Snowline Spring",
+        "Snowline Reliquary",
+        "Snowline Watch"
+      ],
+      "labyrinthName": "Snowline Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 55,
+      "title": "The Western Mountain",
+      "biome": "Snowy western mountains and a high dragon basin",
+      "nameSeed": "Western",
+      "mainTown": "Granzam",
+      "settlementNames": [
+        "Granzam",
+        "WesternHaven",
+        "WesternCrossing",
+        "WesternMarket",
+        "WesternWatch",
+        "WesternRest",
+        "WesternQuay"
+      ],
+      "questSites": [
+        "Western Waystone",
+        "Western Archive",
+        "Western Hollow",
+        "Western Overlook",
+        "Western Sanctum",
+        "Western Spring",
+        "Western Reliquary",
+        "Western Watch"
+      ],
+      "labyrinthName": "Western Vault",
+      "status": "CANON_DETAIL",
+      "sourceNote": "Granzam, the Western Mountain and X’rphan the White Wyrm location are established in supplied references."
+    },
+    {
+      "floor": 56,
+      "title": "The Pani Meadow",
+      "biome": "Open meadow and a public strategy-duel site",
+      "nameSeed": "Pani",
+      "mainTown": "Pani",
+      "settlementNames": [
+        "Pani",
+        "PaniHaven",
+        "PaniCrossing",
+        "PaniMarket",
+        "PaniWatch",
+        "PaniRest",
+        "PaniQuay"
+      ],
+      "questSites": [
+        "Pani Waystone",
+        "Pani Archive",
+        "Pani Hollow",
+        "Pani Overlook",
+        "Pani Sanctum",
+        "Pani Spring",
+        "Pani Reliquary",
+        "Pani Watch"
+      ],
+      "labyrinthName": "Pani Underkeep",
+      "status": "CANON_MENTION",
+      "sourceNote": "Pani is named in the supplied side-story/anime flashback notes; the meadow setting is an original placeholder."
+    },
+    {
+      "floor": 57,
+      "title": "The Marten Ward",
+      "biome": "Teleport plaza town and a quiet outer district",
+      "nameSeed": "Marten",
+      "mainTown": "Marten",
+      "settlementNames": [
+        "Marten",
+        "MartenHaven",
+        "MartenCrossing",
+        "MartenMarket",
+        "MartenWatch",
+        "MartenRest",
+        "MartenQuay"
+      ],
+      "questSites": [
+        "Marten Waystone",
+        "Marten Archive",
+        "Marten Hollow",
+        "Marten Overlook",
+        "Marten Sanctum",
+        "Marten Spring",
+        "Marten Reliquary",
+        "Marten Watch"
+      ],
+      "labyrinthName": "Marten Labyrinth",
+      "status": "CANON_MENTION",
+      "sourceNote": "Marten is a named town associated with the Murder Case side story; the surrounding terrain is original."
+    },
+    {
+      "floor": 58,
+      "title": "The Reed Lakes",
+      "biome": "Lake district, reed coast and low-lying villages",
+      "nameSeed": "Reedlake",
+      "mainTown": "Reedhaven",
+      "settlementNames": [
+        "Reedhaven",
+        "ReedlakeHaven",
+        "ReedlakeCrossing",
+        "ReedlakeMarket",
+        "ReedlakeWatch",
+        "ReedlakeRest",
+        "ReedlakeQuay"
+      ],
+      "questSites": [
+        "Reedlake Waystone",
+        "Reedlake Archive",
+        "Reedlake Hollow",
+        "Reedlake Overlook",
+        "Reedlake Sanctum",
+        "Reedlake Spring",
+        "Reedlake Reliquary",
+        "Reedlake Watch"
+      ],
+      "labyrinthName": "Reedlake Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 59,
+      "title": "The Danac Valley",
+      "biome": "Quiet village valley, orchards and sheltered lanes",
+      "nameSeed": "Danac",
+      "mainTown": "Danac",
+      "settlementNames": [
+        "Danac",
+        "DanacHaven",
+        "DanacCrossing",
+        "DanacMarket",
+        "DanacWatch",
+        "DanacRest",
+        "DanacQuay"
+      ],
+      "questSites": [
+        "Danac Waystone",
+        "Danac Archive",
+        "Danac Hollow",
+        "Danac Overlook",
+        "Danac Sanctum",
+        "Danac Spring",
+        "Danac Reliquary",
+        "Danac Watch"
+      ],
+      "labyrinthName": "Danac Vault",
+      "status": "CANON_MENTION",
+      "sourceNote": "Danac is a named village in the Golden Apple background; the surrounding biome is original."
+    },
+    {
+      "floor": 60,
+      "title": "The Echoing Vale",
+      "biome": "Bell towers, echoing stone arches and quiet grasslands",
+      "nameSeed": "Echo",
+      "mainTown": "Bellhaven",
+      "settlementNames": [
+        "Bellhaven",
+        "EchoHaven",
+        "EchoCrossing",
+        "EchoMarket",
+        "EchoWatch",
+        "EchoRest",
+        "EchoQuay"
+      ],
+      "questSites": [
+        "Echo Waystone",
+        "Echo Archive",
+        "Echo Hollow",
+        "Echo Overlook",
+        "Echo Sanctum",
+        "Echo Spring",
+        "Echo Reliquary",
+        "Echo Watch"
+      ],
+      "labyrinthName": "Echo Underkeep",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 61,
+      "title": "The Selmburg Lake-Castle",
+      "biome": "Lake island castle, causeways and formal gardens",
+      "nameSeed": "Selmburg",
+      "mainTown": "Selmburg",
+      "settlementNames": [
+        "Selmburg",
+        "SelmburgHaven",
+        "SelmburgCrossing",
+        "SelmburgMarket",
+        "SelmburgWatch",
+        "SelmburgRest",
+        "SelmburgQuay"
+      ],
+      "questSites": [
+        "Selmburg Waystone",
+        "Selmburg Archive",
+        "Selmburg Hollow",
+        "Selmburg Overlook",
+        "Selmburg Sanctum",
+        "Selmburg Spring",
+        "Selmburg Reliquary",
+        "Selmburg Watch"
+      ],
+      "labyrinthName": "Selmburg Labyrinth",
+      "status": "CANON_DETAIL",
+      "sourceNote": "Selmburg and its lake-island castle setting are established in the supplied reference."
+    },
+    {
+      "floor": 62,
+      "title": "The Mossback Uplands",
+      "biome": "Mossy uplands, waterfall gullies and fern terraces",
+      "nameSeed": "Mossback",
+      "mainTown": "Fernwatch",
+      "settlementNames": [
+        "Fernwatch",
+        "MossbackHaven",
+        "MossbackCrossing",
+        "MossbackMarket",
+        "MossbackWatch",
+        "MossbackRest",
+        "MossbackQuay"
+      ],
+      "questSites": [
+        "Mossback Waystone",
+        "Mossback Archive",
+        "Mossback Hollow",
+        "Mossback Overlook",
+        "Mossback Sanctum",
+        "Mossback Spring",
+        "Mossback Reliquary",
+        "Mossback Watch"
+      ],
+      "labyrinthName": "Mossback Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 63,
+      "title": "The Blue Glacier",
+      "biome": "Blue glacier fields, snow bridges and crevasse plains",
+      "nameSeed": "Blueglacier",
+      "mainTown": "Bluehaven",
+      "settlementNames": [
+        "Bluehaven",
+        "BlueglacierHaven",
+        "BlueglacierCrossing",
+        "BlueglacierMarket",
+        "BlueglacierWatch",
+        "BlueglacierRest",
+        "BlueglacierQuay"
+      ],
+      "questSites": [
+        "Blueglacier Waystone",
+        "Blueglacier Archive",
+        "Blueglacier Hollow",
+        "Blueglacier Overlook",
+        "Blueglacier Sanctum",
+        "Blueglacier Spring",
+        "Blueglacier Reliquary",
+        "Blueglacier Watch"
+      ],
+      "labyrinthName": "Blueglacier Vault",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 64,
+      "title": "The Twilight Pines",
+      "biome": "Pine canopy, twilight glades and root bridges",
+      "nameSeed": "Twilight",
+      "mainTown": "Duskwood",
+      "settlementNames": [
+        "Duskwood",
+        "TwilightHaven",
+        "TwilightCrossing",
+        "TwilightMarket",
+        "TwilightWatch",
+        "TwilightRest",
+        "TwilightQuay"
+      ],
+      "questSites": [
+        "Twilight Waystone",
+        "Twilight Archive",
+        "Twilight Hollow",
+        "Twilight Overlook",
+        "Twilight Sanctum",
+        "Twilight Spring",
+        "Twilight Reliquary",
+        "Twilight Watch"
+      ],
+      "labyrinthName": "Twilight Underkeep",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 65,
+      "title": "The Karst Gardens",
+      "biome": "Limestone karsts, sinkhole gardens and hidden streams",
+      "nameSeed": "Karst",
+      "mainTown": "Stonebloom",
+      "settlementNames": [
+        "Stonebloom",
+        "KarstHaven",
+        "KarstCrossing",
+        "KarstMarket",
+        "KarstWatch",
+        "KarstRest",
+        "KarstQuay"
+      ],
+      "questSites": [
+        "Karst Waystone",
+        "Karst Archive",
+        "Karst Hollow",
+        "Karst Overlook",
+        "Karst Sanctum",
+        "Karst Spring",
+        "Karst Reliquary",
+        "Karst Watch"
+      ],
+      "labyrinthName": "Karst Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 66,
+      "title": "The Open Steppe",
+      "biome": "Wide steppe, wind grass and old watch roads",
+      "nameSeed": "Opensteppe",
+      "mainTown": "Farwatch",
+      "settlementNames": [
+        "Farwatch",
+        "OpensteppeHaven",
+        "OpensteppeCrossing",
+        "OpensteppeMarket",
+        "OpensteppeWatch",
+        "OpensteppeRest",
+        "OpensteppeQuay"
+      ],
+      "questSites": [
+        "Opensteppe Waystone",
+        "Opensteppe Archive",
+        "Opensteppe Hollow",
+        "Opensteppe Overlook",
+        "Opensteppe Sanctum",
+        "Opensteppe Spring",
+        "Opensteppe Reliquary",
+        "Opensteppe Watch"
+      ],
+      "labyrinthName": "Opensteppe Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 67,
+      "title": "The High Grass Downs",
+      "biome": "Upland grasslands, quarry villages and broad ridges",
+      "nameSeed": "Highgrass",
+      "mainTown": "Highmead",
+      "settlementNames": [
+        "Highmead",
+        "HighgrassHaven",
+        "HighgrassCrossing",
+        "HighgrassMarket",
+        "HighgrassWatch",
+        "HighgrassRest",
+        "HighgrassQuay"
+      ],
+      "questSites": [
+        "Highgrass Waystone",
+        "Highgrass Archive",
+        "Highgrass Hollow",
+        "Highgrass Overlook",
+        "Highgrass Sanctum",
+        "Highgrass Spring",
+        "Highgrass Reliquary",
+        "Highgrass Watch"
+      ],
+      "labyrinthName": "Highgrass Vault",
+      "status": "ORIGINAL",
+      "sourceNote": "The supplied reference explicitly corrects the Kamdet attribution: Kamdet belongs to Floor 74. Floor 67 details here are original."
+    },
+    {
+      "floor": 68,
+      "title": "The Slatewood",
+      "biome": "Dark forest, slate ravines and mist pools",
+      "nameSeed": "Slatewood",
+      "mainTown": "Slatehaven",
+      "settlementNames": [
+        "Slatehaven",
+        "SlatewoodHaven",
+        "SlatewoodCrossing",
+        "SlatewoodMarket",
+        "SlatewoodWatch",
+        "SlatewoodRest",
+        "SlatewoodQuay"
+      ],
+      "questSites": [
+        "Slatewood Waystone",
+        "Slatewood Archive",
+        "Slatewood Hollow",
+        "Slatewood Overlook",
+        "Slatewood Sanctum",
+        "Slatewood Spring",
+        "Slatewood Reliquary",
+        "Slatewood Watch"
+      ],
+      "labyrinthName": "Slatewood Underkeep",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 69,
+      "title": "The Stormfen",
+      "biome": "Storm-bent coastal marsh and lighthouse paths",
+      "nameSeed": "Stormfen",
+      "mainTown": "Breakwater",
+      "settlementNames": [
+        "Breakwater",
+        "StormfenHaven",
+        "StormfenCrossing",
+        "StormfenMarket",
+        "StormfenWatch",
+        "StormfenRest",
+        "StormfenQuay"
+      ],
+      "questSites": [
+        "Stormfen Waystone",
+        "Stormfen Archive",
+        "Stormfen Hollow",
+        "Stormfen Overlook",
+        "Stormfen Sanctum",
+        "Stormfen Spring",
+        "Stormfen Reliquary",
+        "Stormfen Watch"
+      ],
+      "labyrinthName": "Stormfen Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 70,
+      "title": "The Copper Plateau",
+      "biome": "Copper-coloured plateau and abandoned mining terraces",
+      "nameSeed": "Copper",
+      "mainTown": "Copperfall",
+      "settlementNames": [
+        "Copperfall",
+        "CopperHaven",
+        "CopperCrossing",
+        "CopperMarket",
+        "CopperWatch",
+        "CopperRest",
+        "CopperQuay"
+      ],
+      "questSites": [
+        "Copper Waystone",
+        "Copper Archive",
+        "Copper Hollow",
+        "Copper Overlook",
+        "Copper Sanctum",
+        "Copper Spring",
+        "Copper Reliquary",
+        "Copper Watch"
+      ],
+      "labyrinthName": "Copper Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 71,
+      "title": "The Fog Coast",
+      "biome": "Fog coast, beacon cliffs and hidden coves",
+      "nameSeed": "Fogcoast",
+      "mainTown": "Beacon Rest",
+      "settlementNames": [
+        "Beacon Rest",
+        "FogcoastHaven",
+        "FogcoastCrossing",
+        "FogcoastMarket",
+        "FogcoastWatch",
+        "FogcoastRest",
+        "FogcoastQuay"
+      ],
+      "questSites": [
+        "Fogcoast Waystone",
+        "Fogcoast Archive",
+        "Fogcoast Hollow",
+        "Fogcoast Overlook",
+        "Fogcoast Sanctum",
+        "Fogcoast Spring",
+        "Fogcoast Reliquary",
+        "Fogcoast Watch"
+      ],
+      "labyrinthName": "Fogcoast Vault",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 72,
+      "title": "The Sunken Gardens",
+      "biome": "Sunken gardens, flooded courtyards and lily channels",
+      "nameSeed": "Sunken",
+      "mainTown": "Lilygate",
+      "settlementNames": [
+        "Lilygate",
+        "SunkenHaven",
+        "SunkenCrossing",
+        "SunkenMarket",
+        "SunkenWatch",
+        "SunkenRest",
+        "SunkenQuay"
+      ],
+      "questSites": [
+        "Sunken Waystone",
+        "Sunken Archive",
+        "Sunken Hollow",
+        "Sunken Overlook",
+        "Sunken Sanctum",
+        "Sunken Spring",
+        "Sunken Reliquary",
+        "Sunken Watch"
+      ],
+      "labyrinthName": "Sunken Underkeep",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 73,
+      "title": "The Ashen Wood",
+      "biome": "Ashwood forests, obsidian ridges and pale clearings",
+      "nameSeed": "Ashen",
+      "mainTown": "Ashgrove",
+      "settlementNames": [
+        "Ashgrove",
+        "AshenHaven",
+        "AshenCrossing",
+        "AshenMarket",
+        "AshenWatch",
+        "AshenRest",
+        "AshenQuay"
+      ],
+      "questSites": [
+        "Ashen Waystone",
+        "Ashen Archive",
+        "Ashen Hollow",
+        "Ashen Overlook",
+        "Ashen Sanctum",
+        "Ashen Spring",
+        "Ashen Reliquary",
+        "Ashen Watch"
+      ],
+      "labyrinthName": "Ashen Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 74,
+      "title": "The Dark Labyrinth",
+      "biome": "Dark castle labyrinth and a sealed anti-crystal boss chamber",
+      "nameSeed": "Labyrinth",
+      "mainTown": "Kamdet",
+      "settlementNames": [
+        "Kamdet",
+        "LabyrinthHaven",
+        "LabyrinthCrossing",
+        "LabyrinthMarket",
+        "LabyrinthWatch",
+        "LabyrinthRest",
+        "LabyrinthQuay"
+      ],
+      "questSites": [
+        "Labyrinth Waystone",
+        "Labyrinth Archive",
+        "Labyrinth Hollow",
+        "Labyrinth Overlook",
+        "Labyrinth Sanctum",
+        "Labyrinth Spring",
+        "Labyrinth Reliquary",
+        "Labyrinth Watch"
+      ],
+      "labyrinthName": "Labyrinth Maze",
+      "status": "CANON_DETAIL",
+      "sourceNote": "Kamdet, the Gleam Eyes encounter and the Dual Blades reveal are established in the original reference; the expanded town districts remain project labels."
+    },
+    {
+      "floor": 75,
+      "title": "The Gothic Citadel",
+      "biome": "Gothic citadel and fortified final raid district",
+      "nameSeed": "Gothic",
+      "mainTown": "Collinia",
+      "settlementNames": [
+        "Collinia",
+        "GothicHaven",
+        "GothicCrossing",
+        "GothicMarket",
+        "GothicWatch",
+        "GothicRest",
+        "GothicQuay"
+      ],
+      "questSites": [
+        "Gothic Waystone",
+        "Gothic Archive",
+        "Gothic Hollow",
+        "Gothic Overlook",
+        "Gothic Sanctum",
+        "Gothic Spring",
+        "Gothic Reliquary",
+        "Gothic Watch"
+      ],
+      "labyrinthName": "Gothic Vault",
+      "status": "CANON_DETAIL",
+      "sourceNote": "Collinia, the Skull Reaper event and the original story’s early clear are established."
+    },
+    {
+      "floor": 76,
+      "title": "The Ark Sophia Branch",
+      "biome": "Upper-floor hub and a broad highland frontier",
+      "nameSeed": "Ark",
+      "mainTown": "Ark Sophia",
+      "settlementNames": [
+        "Ark Sophia",
+        "ArkHaven",
+        "ArkCrossing",
+        "ArkMarket",
+        "ArkWatch",
+        "ArkRest",
+        "ArkQuay"
+      ],
+      "questSites": [
+        "Ark Waystone",
+        "Ark Archive",
+        "Ark Hollow",
+        "Ark Overlook",
+        "Ark Sanctum",
+        "Ark Spring",
+        "Ark Reliquary",
+        "Ark Watch"
+      ],
+      "labyrinthName": "Ark Underkeep",
+      "status": "LICENSED_GAME_BRANCH",
+      "sourceNote": "Ark Sophia is the starting hub named by the licensed Hollow Fragment game on Floor 76; this is a game-continuity reference, not author-canon."
+    },
+    {
+      "floor": 77,
+      "title": "The Verdigris Gardens",
+      "biome": "Verdigris orchard, clock gardens and greenstone terraces",
+      "nameSeed": "Verdigris",
+      "mainTown": "Verdant Rise",
+      "settlementNames": [
+        "Verdant Rise",
+        "VerdigrisHaven",
+        "VerdigrisCrossing",
+        "VerdigrisMarket",
+        "VerdigrisWatch",
+        "VerdigrisRest",
+        "VerdigrisQuay"
+      ],
+      "questSites": [
+        "Verdigris Waystone",
+        "Verdigris Archive",
+        "Verdigris Hollow",
+        "Verdigris Overlook",
+        "Verdigris Sanctum",
+        "Verdigris Spring",
+        "Verdigris Reliquary",
+        "Verdigris Watch"
+      ],
+      "labyrinthName": "Verdigris Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 78,
+      "title": "The Aurora Rifts",
+      "biome": "Frosted ravines, aurora lakes and snow bridges",
+      "nameSeed": "Aurora",
+      "mainTown": "Aurora Rest",
+      "settlementNames": [
+        "Aurora Rest",
+        "AuroraHaven",
+        "AuroraCrossing",
+        "AuroraMarket",
+        "AuroraWatch",
+        "AuroraRest",
+        "AuroraQuay"
+      ],
+      "questSites": [
+        "Aurora Waystone",
+        "Aurora Archive",
+        "Aurora Hollow",
+        "Aurora Overlook",
+        "Aurora Sanctum",
+        "Aurora Spring",
+        "Aurora Reliquary",
+        "Aurora Watch"
+      ],
+      "labyrinthName": "Aurora Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 79,
+      "title": "The Saffron Quays",
+      "biome": "Saffron harbour, tidal stairways and warm coastal hills",
+      "nameSeed": "Saffronquay",
+      "mainTown": "Saffron Quay",
+      "settlementNames": [
+        "Saffron Quay",
+        "SaffronquayHaven",
+        "SaffronquayCrossing",
+        "SaffronquayMarket",
+        "SaffronquayWatch",
+        "SaffronquayRest",
+        "SaffronquayQuay"
+      ],
+      "questSites": [
+        "Saffronquay Waystone",
+        "Saffronquay Archive",
+        "Saffronquay Hollow",
+        "Saffronquay Overlook",
+        "Saffronquay Sanctum",
+        "Saffronquay Spring",
+        "Saffronquay Reliquary",
+        "Saffronquay Watch"
+      ],
+      "labyrinthName": "Saffronquay Vault",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 80,
+      "title": "The Stormbreak Coast",
+      "biome": "Storm cliffs, sea stacks and wind-sheltered villages",
+      "nameSeed": "Stormbreak",
+      "mainTown": "Stormhaven",
+      "settlementNames": [
+        "Stormhaven",
+        "StormbreakHaven",
+        "StormbreakCrossing",
+        "StormbreakMarket",
+        "StormbreakWatch",
+        "StormbreakRest",
+        "StormbreakQuay"
+      ],
+      "questSites": [
+        "Stormbreak Waystone",
+        "Stormbreak Archive",
+        "Stormbreak Hollow",
+        "Stormbreak Overlook",
+        "Stormbreak Sanctum",
+        "Stormbreak Spring",
+        "Stormbreak Reliquary",
+        "Stormbreak Watch"
+      ],
+      "labyrinthName": "Stormbreak Underkeep",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 81,
+      "title": "The Gloamreach",
+      "biome": "Gloam cedar forests and low rolling fog",
+      "nameSeed": "Gloam",
+      "mainTown": "Gloamreach",
+      "settlementNames": [
+        "Gloamreach",
+        "GloamHaven",
+        "GloamCrossing",
+        "GloamMarket",
+        "GloamWatch",
+        "GloamRest",
+        "GloamQuay"
+      ],
+      "questSites": [
+        "Gloam Waystone",
+        "Gloam Archive",
+        "Gloam Hollow",
+        "Gloam Overlook",
+        "Gloam Sanctum",
+        "Gloam Spring",
+        "Gloam Reliquary",
+        "Gloam Watch"
+      ],
+      "labyrinthName": "Gloam Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 82,
+      "title": "The Sapphire Hollows",
+      "biome": "Sapphire caverns and underground lakes",
+      "nameSeed": "Sapphire",
+      "mainTown": "Sapphire Rest",
+      "settlementNames": [
+        "Sapphire Rest",
+        "SapphireHaven",
+        "SapphireCrossing",
+        "SapphireMarket",
+        "SapphireWatch",
+        "SapphireRest",
+        "SapphireQuay"
+      ],
+      "questSites": [
+        "Sapphire Waystone",
+        "Sapphire Archive",
+        "Sapphire Hollow",
+        "Sapphire Overlook",
+        "Sapphire Sanctum",
+        "Sapphire Spring",
+        "Sapphire Reliquary",
+        "Sapphire Watch"
+      ],
+      "labyrinthName": "Sapphire Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 83,
+      "title": "The Crestfall Range",
+      "biome": "Alpine ridges and waterfall terraces",
+      "nameSeed": "Crestfall",
+      "mainTown": "Crestfall",
+      "settlementNames": [
+        "Crestfall",
+        "CrestfallHaven",
+        "CrestfallCrossing",
+        "CrestfallMarket",
+        "CrestfallWatch",
+        "CrestfallRest",
+        "CrestfallQuay"
+      ],
+      "questSites": [
+        "Crestfall Waystone",
+        "Crestfall Archive",
+        "Crestfall Hollow",
+        "Crestfall Overlook",
+        "Crestfall Sanctum",
+        "Crestfall Spring",
+        "Crestfall Reliquary",
+        "Crestfall Watch"
+      ],
+      "labyrinthName": "Crestfall Vault",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 84,
+      "title": "The Moonspire Heights",
+      "biome": "Moonlit highlands and night-blooming gardens",
+      "nameSeed": "Moonspire",
+      "mainTown": "Moonspire",
+      "settlementNames": [
+        "Moonspire",
+        "MoonspireHaven",
+        "MoonspireCrossing",
+        "MoonspireMarket",
+        "MoonspireWatch",
+        "MoonspireRest",
+        "MoonspireQuay"
+      ],
+      "questSites": [
+        "Moonspire Waystone",
+        "Moonspire Archive",
+        "Moonspire Hollow",
+        "Moonspire Overlook",
+        "Moonspire Sanctum",
+        "Moonspire Spring",
+        "Moonspire Reliquary",
+        "Moonspire Watch"
+      ],
+      "labyrinthName": "Moonspire Underkeep",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 85,
+      "title": "The Starfall Basin",
+      "biome": "Meteoric glass fields and observatory ridges",
+      "nameSeed": "Starfall",
+      "mainTown": "Starfall",
+      "settlementNames": [
+        "Starfall",
+        "StarfallHaven",
+        "StarfallCrossing",
+        "StarfallMarket",
+        "StarfallWatch",
+        "StarfallRest",
+        "StarfallQuay"
+      ],
+      "questSites": [
+        "Starfall Waystone",
+        "Starfall Archive",
+        "Starfall Hollow",
+        "Starfall Overlook",
+        "Starfall Sanctum",
+        "Starfall Spring",
+        "Starfall Reliquary",
+        "Starfall Watch"
+      ],
+      "labyrinthName": "Starfall Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 86,
+      "title": "The Ironwood Expanse",
+      "biome": "Ironwood forest and root bridges",
+      "nameSeed": "Ironwood",
+      "mainTown": "Ironwood",
+      "settlementNames": [
+        "Ironwood",
+        "IronwoodHaven",
+        "IronwoodCrossing",
+        "IronwoodMarket",
+        "IronwoodWatch",
+        "IronwoodRest",
+        "IronwoodQuay"
+      ],
+      "questSites": [
+        "Ironwood Waystone",
+        "Ironwood Archive",
+        "Ironwood Hollow",
+        "Ironwood Overlook",
+        "Ironwood Sanctum",
+        "Ironwood Spring",
+        "Ironwood Reliquary",
+        "Ironwood Watch"
+      ],
+      "labyrinthName": "Ironwood Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 87,
+      "title": "The Dawn Harbour",
+      "biome": "Sunlit islands, sheltered harbour and salt gardens",
+      "nameSeed": "Dawn",
+      "mainTown": "Dawnharbour",
+      "settlementNames": [
+        "Dawnharbour",
+        "DawnHaven",
+        "DawnCrossing",
+        "DawnMarket",
+        "DawnWatch",
+        "DawnRest",
+        "DawnQuay"
+      ],
+      "questSites": [
+        "Dawn Waystone",
+        "Dawn Archive",
+        "Dawn Hollow",
+        "Dawn Overlook",
+        "Dawn Sanctum",
+        "Dawn Spring",
+        "Dawn Reliquary",
+        "Dawn Watch"
+      ],
+      "labyrinthName": "Dawn Vault",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 88,
+      "title": "The Whispering Summit",
+      "biome": "Echo canyons, high passes and wind-carved stone",
+      "nameSeed": "Whisper",
+      "mainTown": "Whispering Summit",
+      "settlementNames": [
+        "Whispering Summit",
+        "WhisperHaven",
+        "WhisperCrossing",
+        "WhisperMarket",
+        "WhisperWatch",
+        "WhisperRest",
+        "WhisperQuay"
+      ],
+      "questSites": [
+        "Whisper Waystone",
+        "Whisper Archive",
+        "Whisper Hollow",
+        "Whisper Overlook",
+        "Whisper Sanctum",
+        "Whisper Spring",
+        "Whisper Reliquary",
+        "Whisper Watch"
+      ],
+      "labyrinthName": "Whisper Underkeep",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 89,
+      "title": "The Glassmere",
+      "biome": "Mirror lakes, wetlands and pale reed beds",
+      "nameSeed": "Glassmere",
+      "mainTown": "Glassmere",
+      "settlementNames": [
+        "Glassmere",
+        "GlassmereHaven",
+        "GlassmereCrossing",
+        "GlassmereMarket",
+        "GlassmereWatch",
+        "GlassmereRest",
+        "GlassmereQuay"
+      ],
+      "questSites": [
+        "Glassmere Waystone",
+        "Glassmere Archive",
+        "Glassmere Hollow",
+        "Glassmere Overlook",
+        "Glassmere Sanctum",
+        "Glassmere Spring",
+        "Glassmere Reliquary",
+        "Glassmere Watch"
+      ],
+      "labyrinthName": "Glassmere Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 90,
+      "title": "The Aurora Bastion",
+      "biome": "Snowbound plateau and high aurora observatory",
+      "nameSeed": "Bastion",
+      "mainTown": "Aurora Bastion",
+      "settlementNames": [
+        "Aurora Bastion",
+        "BastionHaven",
+        "BastionCrossing",
+        "BastionMarket",
+        "BastionWatch",
+        "BastionRest",
+        "BastionQuay"
+      ],
+      "questSites": [
+        "Bastion Waystone",
+        "Bastion Archive",
+        "Bastion Hollow",
+        "Bastion Overlook",
+        "Bastion Sanctum",
+        "Bastion Spring",
+        "Bastion Reliquary",
+        "Bastion Watch"
+      ],
+      "labyrinthName": "Bastion Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 91,
+      "title": "The Everbloom Terraces",
+      "biome": "Perpetual spring terraces and overgrown courtyards",
+      "nameSeed": "Everbloom",
+      "mainTown": "Everbloom",
+      "settlementNames": [
+        "Everbloom",
+        "EverbloomHaven",
+        "EverbloomCrossing",
+        "EverbloomMarket",
+        "EverbloomWatch",
+        "EverbloomRest",
+        "EverbloomQuay"
+      ],
+      "questSites": [
+        "Everbloom Waystone",
+        "Everbloom Archive",
+        "Everbloom Hollow",
+        "Everbloom Overlook",
+        "Everbloom Sanctum",
+        "Everbloom Spring",
+        "Everbloom Reliquary",
+        "Everbloom Watch"
+      ],
+      "labyrinthName": "Everbloom Vault",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 92,
+      "title": "The Redstone Coast",
+      "biome": "Basalt beaches, red cliffs and tide caves",
+      "nameSeed": "Redcoast",
+      "mainTown": "Redstone Haven",
+      "settlementNames": [
+        "Redstone Haven",
+        "RedcoastHaven",
+        "RedcoastCrossing",
+        "RedcoastMarket",
+        "RedcoastWatch",
+        "RedcoastRest",
+        "RedcoastQuay"
+      ],
+      "questSites": [
+        "Redcoast Waystone",
+        "Redcoast Archive",
+        "Redcoast Hollow",
+        "Redcoast Overlook",
+        "Redcoast Sanctum",
+        "Redcoast Spring",
+        "Redcoast Reliquary",
+        "Redcoast Watch"
+      ],
+      "labyrinthName": "Redcoast Underkeep",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 93,
+      "title": "The Skyreach",
+      "biome": "High plateaus, cloud fields and suspended stone bridges",
+      "nameSeed": "Skyreach",
+      "mainTown": "Skyreach",
+      "settlementNames": [
+        "Skyreach",
+        "SkyreachHaven",
+        "SkyreachCrossing",
+        "SkyreachMarket",
+        "SkyreachWatch",
+        "SkyreachRest",
+        "SkyreachQuay"
+      ],
+      "questSites": [
+        "Skyreach Waystone",
+        "Skyreach Archive",
+        "Skyreach Hollow",
+        "Skyreach Overlook",
+        "Skyreach Sanctum",
+        "Skyreach Spring",
+        "Skyreach Reliquary",
+        "Skyreach Watch"
+      ],
+      "labyrinthName": "Skyreach Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 94,
+      "title": "The Obsidian Verge",
+      "biome": "Obsidian ridges and geothermal fissures",
+      "nameSeed": "Verge",
+      "mainTown": "Vergehold",
+      "settlementNames": [
+        "Vergehold",
+        "VergeHaven",
+        "VergeCrossing",
+        "VergeMarket",
+        "VergeWatch",
+        "VergeRest",
+        "VergeQuay"
+      ],
+      "questSites": [
+        "Verge Waystone",
+        "Verge Archive",
+        "Verge Hollow",
+        "Verge Overlook",
+        "Verge Sanctum",
+        "Verge Spring",
+        "Verge Reliquary",
+        "Verge Watch"
+      ],
+      "labyrinthName": "Verge Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 95,
+      "title": "The Solstice Gardens",
+      "biome": "Four-season garden precinct and long-shadow ruins",
+      "nameSeed": "Solstice",
+      "mainTown": "Solstice",
+      "settlementNames": [
+        "Solstice",
+        "SolsticeHaven",
+        "SolsticeCrossing",
+        "SolsticeMarket",
+        "SolsticeWatch",
+        "SolsticeRest",
+        "SolsticeQuay"
+      ],
+      "questSites": [
+        "Solstice Waystone",
+        "Solstice Archive",
+        "Solstice Hollow",
+        "Solstice Overlook",
+        "Solstice Sanctum",
+        "Solstice Spring",
+        "Solstice Reliquary",
+        "Solstice Watch"
+      ],
+      "labyrinthName": "Solstice Vault",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 96,
+      "title": "The Crownfall Escarpment",
+      "biome": "Escarpments, mist bridges and terraced cliffs",
+      "nameSeed": "Crownfall",
+      "mainTown": "Crownfall",
+      "settlementNames": [
+        "Crownfall",
+        "CrownfallHaven",
+        "CrownfallCrossing",
+        "CrownfallMarket",
+        "CrownfallWatch",
+        "CrownfallRest",
+        "CrownfallQuay"
+      ],
+      "questSites": [
+        "Crownfall Waystone",
+        "Crownfall Archive",
+        "Crownfall Hollow",
+        "Crownfall Overlook",
+        "Crownfall Sanctum",
+        "Crownfall Spring",
+        "Crownfall Reliquary",
+        "Crownfall Watch"
+      ],
+      "labyrinthName": "Crownfall Underkeep",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 97,
+      "title": "The Celestial Causeway",
+      "biome": "High cloud fields and long elevated causeways",
+      "nameSeed": "Celestial",
+      "mainTown": "Celestial Gate",
+      "settlementNames": [
+        "Celestial Gate",
+        "CelestialHaven",
+        "CelestialCrossing",
+        "CelestialMarket",
+        "CelestialWatch",
+        "CelestialRest",
+        "CelestialQuay"
+      ],
+      "questSites": [
+        "Celestial Waystone",
+        "Celestial Archive",
+        "Celestial Hollow",
+        "Celestial Overlook",
+        "Celestial Sanctum",
+        "Celestial Spring",
+        "Celestial Reliquary",
+        "Celestial Watch"
+      ],
+      "labyrinthName": "Celestial Labyrinth",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 98,
+      "title": "The Eclipse Bastion",
+      "biome": "Shadowed ravines and a monumental dark fortress",
+      "nameSeed": "Eclipse",
+      "mainTown": "Eclipse Bastion",
+      "settlementNames": [
+        "Eclipse Bastion",
+        "EclipseHaven",
+        "EclipseCrossing",
+        "EclipseMarket",
+        "EclipseWatch",
+        "EclipseRest",
+        "EclipseQuay"
+      ],
+      "questSites": [
+        "Eclipse Waystone",
+        "Eclipse Archive",
+        "Eclipse Hollow",
+        "Eclipse Overlook",
+        "Eclipse Sanctum",
+        "Eclipse Spring",
+        "Eclipse Reliquary",
+        "Eclipse Watch"
+      ],
+      "labyrinthName": "Eclipse Maze",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 99,
+      "title": "The Aether Keep",
+      "biome": "Floating crags, high bridges and the final approach",
+      "nameSeed": "Aether",
+      "mainTown": "Aether Keep",
+      "settlementNames": [
+        "Aether Keep",
+        "AetherHaven",
+        "AetherCrossing",
+        "AetherMarket",
+        "AetherWatch",
+        "AetherRest",
+        "AetherQuay"
+      ],
+      "questSites": [
+        "Aether Waystone",
+        "Aether Archive",
+        "Aether Hollow",
+        "Aether Overlook",
+        "Aether Sanctum",
+        "Aether Spring",
+        "Aether Reliquary",
+        "Aether Watch"
+      ],
+      "labyrinthName": "Aether Vault",
+      "status": "ORIGINAL",
+      "sourceNote": "Original ProjectCardinal concept."
+    },
+    {
+      "floor": 100,
+      "title": "The Ruby Palace",
+      "biome": "ProjectCardinal-created final palace and Cardinal spire",
+      "nameSeed": "Ruby",
+      "mainTown": "Ruby Palace Outer",
+      "settlementNames": [
+        "Ruby Palace Outer",
+        "RubyHaven",
+        "RubyCrossing",
+        "RubyMarket",
+        "RubyWatch",
+        "RubyRest",
+        "RubyQuay"
+      ],
+      "questSites": [
+        "Ruby Waystone",
+        "Ruby Archive",
+        "Ruby Hollow",
+        "Ruby Overlook",
+        "Ruby Sanctum",
+        "Ruby Spring",
+        "Ruby Reliquary",
+        "Ruby Watch"
+      ],
+      "labyrinthName": "Ruby Underkeep",
+      "status": "PROJECTCARDINAL_FINALE",
+      "sourceNote": "Ruby Palace is retained as the project’s working finale name; this file does not claim it is a verified author-canon location."
+    }
+  ]
+}
