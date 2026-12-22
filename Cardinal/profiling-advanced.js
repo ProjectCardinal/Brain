@@ -31,7 +31,7 @@ function createAdvancedProfiling(db,base,clock=()=>Date.now()){
    const old=input.eventId?existing.get(String(input.eventId)):null;if(old)return{...input,sourceNode:old.source_node,payload:JSON.parse(old.payload_json)};
    const e={...input,sourceNode:String(sourceNode||'unknown').slice(0,32)};if(e.eventType!=='combat.encounter')return e;
    if(!e.playerUuid||!e.mobId)throw new TypeError('combat.encounter requires playerUuid and mobId.');
-   const p={...(e.payload||{})};for(const k of ['playerLevel','mobLevel','attemptIndex','partySize','gearTier'])if(!Number.isInteger(p[k])||p[k]<0||p[k]>1000)throw new RangeError('Encounter requires integer '+k+'.');
+   const p={...(e.payload||{})};if(p.outcome!=='success'&&p.outcome!=='failure')throw new TypeError('combat.encounter outcome must be success or failure.');for(const k of ['playerLevel','mobLevel','attemptIndex','partySize','gearTier'])if(!Number.isInteger(p[k])||p[k]<0||p[k]>1000)throw new RangeError('Encounter requires integer '+k+'.');
    if(p.playerLevel<1||p.mobLevel<1||p.partySize<1||p.partySize>100||p.gearTier>100)throw new RangeError('Encounter fact out of range.');
    if(p.equippedWeaponId!=null)assertId(String(p.equippedWeaponId),'equippedWeaponId');
    const key=e.playerUuid+'\\0'+e.mobId;if(!next.has(key))next.set(key,count.get(e.playerUuid,e.mobId).n);
