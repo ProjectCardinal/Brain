@@ -171,14 +171,11 @@ test('Brain validates encounter facts, attempt order, and owns hurdle classifica
 
 test('level normalization has a hard 35 percent base floor', () => {
   const low = calculateLevelAdjustedBase(100, 1000, 1);
-  const high = calculateLevelAdjustedBase(100, 1, 1000, 0);
-  const geared = calculateLevelAdjustedBase(100, 20, 20, 100);
+  const high = calculateLevelAdjustedBase(100, 1, 1000);
   assert.equal(low.value, 35);
   assert.equal(low.minimumValue, 35);
   assert.ok(high.value <= 250);
   assert.ok(high.value >= 35);
-  assert.equal(geared.value, 35);
-  assert.throws(() => calculateLevelAdjustedBase(100, 20, 20, 101), /Invalid base, levels, or gear tier/);
 });
 
 test('time series and deterministic Floor 100 sealing use observed eligible non-hurdle skills', () => {
@@ -218,7 +215,7 @@ test('missed hourly windows are backfilled idempotently', () => {
 test('hurdle struggle is level matched and reports confidence and distinct-player sample', () => {
   const { sqlite, advanced } = setup();
   try {
-    advanced.setHurdle({ mobId: 'level_gate', gateId: 'floor_20_gate', requiredLevel: 20 }, 'test-node', 'test-approval-secret');
+    advanced.setHurdle({ mobId: 'level_gate', gateId: 'floor_20_gate', requiredLevel: 20 });
     const events = ['p-a', 'p-b'].map((playerUuid, i) => ({
       eventId: 'struggle-' + i, eventType: 'combat.encounter', occurredAt: at(1000 + i * 1000),
       playerUuid, floor: 20, mobId: 'level_gate',
