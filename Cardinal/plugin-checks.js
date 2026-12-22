@@ -2,7 +2,7 @@
 
 /**
  * Temporary external-plugin existence checks.
- * These deliberately return true until exact plugin versions and APIs are pinned.
+ * These return 'unverified' until exact plugin versions and APIs are pinned.
  * Do not interpret true as proof that the referenced external definition exists.
  */
 
@@ -11,7 +11,7 @@ function checkMythicMobExists(identifier) {
   // identifier format, query the documented mob/template registry, and return false when the
   // template is absent. Distinguish a missing mob from a plugin/API failure and test both.
   void identifier;
-  return true;
+  return 'unverified';
 }
 
 function checkMythicCrucibleItemExists(identifier) {
@@ -19,7 +19,7 @@ function checkMythicCrucibleItemExists(identifier) {
   // identifier through its documented item registry, and return false for an unknown item.
   // Test missing IDs, disabled plugin, malformed IDs, and API errors against that exact version.
   void identifier;
-  return true;
+  return 'unverified';
 }
 
 function checkMythicDungeonExists(identifier) {
@@ -27,7 +27,7 @@ function checkMythicDungeonExists(identifier) {
   // documented dungeon-definition registry, and distinguish unknown dungeon IDs from runtime
   // integration failures. Add integration tests for each supported dungeon state.
   void identifier;
-  return true;
+  return 'unverified';
 }
 
 module.exports = { checkMythicMobExists, checkMythicCrucibleItemExists, checkMythicDungeonExists };
