@@ -115,7 +115,7 @@ Floor 100 eligibility is explicit metadata, not inferred from observed usage. Th
 
 ## Deferred plugin checks
 
-MythicMobs, MythicCrucible, and MythicDungeons runtime integration is not implemented. Temporary existence-check functions return `unverified`; they do not claim that a plugin definition exists. Each function documents the exact future work: pin compatible plugin versions, verify the plugin is loaded, call its documented registry/API for the requested identifier, distinguish missing entries from API failures, and add integration tests against those exact versions. Do not treat the temporary `true` result as proof that an external mob/item/dungeon exists.
+MythicMobs, MythicCrucible, and MythicDungeons runtime integration is not implemented. Temporary existence-check functions return `unverified`; they do not claim that a plugin definition exists. Each function documents the exact future work: pin compatible plugin versions, verify the plugin is loaded, call its documented registry/API for the requested identifier, distinguish missing entries from API failures, and add integration tests against those exact versions. Do not treat the `unverified` result as proof that an external mob/item/dungeon exists.
 
 ## Operational notes
 
