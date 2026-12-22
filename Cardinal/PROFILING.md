@@ -115,12 +115,24 @@ Floor 100 eligibility is explicit metadata, not inferred from observed usage. Th
 
 ## Deferred plugin checks
 
-MythicMobs, MythicCrucible, and MythicDungeons runtime integration is not implemented. Temporary existence-check functions intentionally return `true` so the research/architecture path is not blocked. Each function documents the exact future work: pin compatible plugin versions, verify the plugin is loaded, call its documented registry/API for the requested identifier, distinguish missing entries from API failures, and add integration tests against those exact versions. Do not treat the temporary `true` result as proof that an external mob/item/dungeon exists.
+MythicMobs, MythicCrucible, and MythicDungeons runtime integration is not implemented. Temporary existence-check functions return `unverified`; they do not claim that a plugin definition exists. Each function documents the exact future work: pin compatible plugin versions, verify the plugin is loaded, call its documented registry/API for the requested identifier, distinguish missing entries from API failures, and add integration tests against those exact versions. Do not treat the temporary `true` result as proof that an external mob/item/dungeon exists.
 
 ## Operational notes
 
-- Keep Cardinal private behind its existing server authentication boundary.+- Source servers should send stable event IDs and batch events where practical.
+- Keep Cardinal private behind its existing server authentication boundary.\n- Source servers should send stable event IDs and batch events where practical.
 - Never accept client-authored telemetry as authoritative; the Paper server must validate and report events.
 - Keep event timestamps, source node, and encounter context consistent across main and dungeon servers.
 - Back up the SQLite database. Raw events are permanent by default, so monitor database growth and WAL/checkpoint behaviour.
 - Profiling continues even if a future `adaptiveBalancingEnabled` setting is false. That setting must only gate proposal/application code, never this event pipeline.
+
+
+## Advanced profiling controls
+
+- Encounter events carry player and mob levels, a Brain-validated per-player/per-mob attempt index, party size, gear tier, and equipped weapon ID. Consumable use remains a separate `item.used` event.
+- Hurdle status is assigned from Brain's `hurdle_registry`; sources cannot set or clear this classification.
+- Struggle profiles report attempts and time to first clear, deaths before first clear, level-normalized metrics, a Wilson 95% confidence interval, and distinct-player sample size. Hurdles are excluded from buff candidacy unless level-matched players still show a high failure rate.
+- Time-series data is available for mob, item, floor, and dungeon dimensions.
+- Adjustment proposals retain their evidence series, minimum distinct-player and observation-day thresholds, bounded step (maximum 5%), decay, cooldown, and audit trail. Approval is separate. The apply endpoint refuses to alter gameplay because no live adjustment consumer is integrated.
+- Floor 100 sealing deterministically selects observed, eligible skills from non-hurdle encounters, pins immutable skill versions, and cannot be resealed. The seal timestamp is explicit.
+- Hourly snapshots backfill missed windows. Floor-session durations use incremental SQLite session rows with a one-time legacy backfill.
+- The shared level-normalization function has a 35% minimum of base. This is analytics/proposal normalization, not an active gameplay damage formula.
