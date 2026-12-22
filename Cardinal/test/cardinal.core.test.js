@@ -40,19 +40,21 @@ test('auth: valid signature passes once, replay and tampering fail', () => {
   const verify = createVerifier({ secret: SECRET });
   const ts = String(Date.now());
   const body = '{"data":{"x":1}}';
-  const headers = { 'x-cardinal-timestamp': ts, 'x-cardinal-signature': sign(SECRET, ts, body) };
+  const headers = { 'x-cardinal-node': 'main', 'x-cardinal-timestamp': ts, 'x-cardinal-signature': sign(SECRET, ts, body, 'main') };
   assert.equal(verify(fakeReq(headers), body), true);
   assert.equal(verify(fakeReq(headers), body), false, 'replayed request must fail');
+  const forgedNode = { ...headers, 'x-cardinal-node': 'dungeon' };
+  assert.equal(verify(fakeReq(forgedNode), body), false, 'node identity must be covered by the signature');
 
   const ts2 = String(Date.now() + 1);
-  const h2 = { 'x-cardinal-timestamp': ts2, 'x-cardinal-signature': sign(SECRET, ts2, body) };
+  const h2 = { 'x-cardinal-node': 'main', 'x-cardinal-timestamp': ts2, 'x-cardinal-signature': sign(SECRET, ts2, body, 'main') };
   assert.equal(verify(fakeReq(h2), body + ' '), false, 'tampered body must fail');
 });
 
 test('auth: stale timestamps, missing headers and dev mode on non-loopback', () => {
   const verify = createVerifier({ secret: SECRET, dev: true });
   const old = String(Date.now() - 120_000);
-  assert.equal(verify(fakeReq({ 'x-cardinal-timestamp': old, 'x-cardinal-signature': sign(SECRET, old, '') }, '10.0.0.5'), ''), false);
+  assert.equal(verify(fakeReq({ 'x-cardinal-node': 'main', 'x-cardinal-timestamp': old, 'x-cardinal-signature': sign(SECRET, old, '', 'main') }, '10.0.0.5'), ''), false);
   assert.equal(verify(fakeReq({}, '10.0.0.5'), ''), false, 'dev bypass must not apply to remote callers');
   assert.equal(verify(fakeReq({}, '127.0.0.1'), ''), true, 'dev bypass applies to loopback only');
   assert.equal(createVerifier({ secret: '' })(fakeReq({}, '8.8.8.8'), ''), false, 'no secret: loopback only');
