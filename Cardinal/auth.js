@@ -6,8 +6,8 @@
  *
  * Wire format:
  *   x-cardinal-timestamp : milliseconds since epoch, exactly as signed
- *   x-cardinal-signature : hex HMAC-SHA256(secret, `${timestamp}.${rawBody}`)
- *   rawBody is the exact request body text ('' for GET/DELETE without a body).
+ *   x-cardinal-signature : hex HMAC-SHA256(secret, `${timestamp}.${node}.${rawBody}`)
+ *   x-cardinal-node is validated and included in the HMAC; rawBody is the exact request body text ('' for GET/DELETE without a body).
  *
  * Protections: constant-time compare, +/-30 s clock window, replay cache
  * (a captured request cannot be sent twice inside the window).
