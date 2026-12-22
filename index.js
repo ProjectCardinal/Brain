@@ -65,8 +65,8 @@ function main() {
   // Historical profiling is permanent and independent of any future balancing toggle.
   const runHistoricalSnapshot = () => {
     try {
-      const result = db.profiling.createPreviousCompletedHour();
-      if (result.created) log(`Historical profiling snapshot stored: ${result.snapshot.snapshotId}`);
+      const result = db.profiling.backfillCompletedHours();
+      if (result.created) log(`Historical profiling backfill created ${result.created} hourly snapshots.`);
     } catch (err) {
       log(`Historical profiling snapshot failed: ${err.message}`, 'error');
     }
