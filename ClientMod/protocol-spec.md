@@ -1,5 +1,9 @@
 # Neuron (Fabric) — Client Protocol & Lightweight GUI
 
+The [26.4 blueprint](README.md) implements the configuration-phase `projectcardinal:link` exchange.
+See [the bridge handoff](HANDOFF.md) for the byte layout, session lifecycle and native pack flow.
+The gameplay features below remain planned.
+
 ## Remember
 The Fabric mod **ONLY** talks to **SAOMainServer** / **SAODungeonServer** over standard Minecraft Plugin Messaging Channels.
 It has **zero** knowledge of Cardinal's IP, port, or shared secret.

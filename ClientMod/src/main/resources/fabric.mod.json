@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "neuron",
+  "version": "26.4",
+  "name": "Neuron",
+  "description": "ProjectCardinal client and verified server directory.",
+  "environment": "client",
+  "entrypoints": { "client": ["org.projectcardinal.neuron.Neuron"] },
+  "mixins": ["neuron.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "=26.4",
+    "java": ">=25",
+    "fabric-api": ">=0.169.4"
+  }
+}

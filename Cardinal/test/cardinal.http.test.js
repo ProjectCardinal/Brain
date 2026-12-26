@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const crypto = require('node:crypto');
 
 const { openDatabase } = require('../db');
 const { createCardinal } = require('../app');
@@ -14,9 +15,9 @@ const { findItem } = require('../game');
 
 const SECRET = 'http-test-secret-http-test-secret';
 
-async function boot({ dbPath = ':memory:', dev = false, secret = SECRET } = {}) {
+async function boot({ dbPath = ':memory:', dev = false, secret = SECRET, neuronKey } = {}) {
   const db = openDatabase(dbPath);
-  const cardinal = createCardinal({ db, secret, dev, maxDungeonCol: 1000 });
+  const cardinal = createCardinal({ db, secret, dev, neuronKey, maxDungeonCol: 1000 });
   cardinal.hydrate();
   const server = await new Promise((resolve) => {
     const s = cardinal.app.listen(0, '127.0.0.1', () => resolve(s));
@@ -59,6 +60,53 @@ test('unsigned and replayed requests are rejected; DEV=false does not bypass', a
     assert.equal((await t.client.get('/health')).status, 'ok');
   } finally {
     await t.close();
+  }
+});
+
+test('Neuron proof requires a signed, owning node and only attests a v1 challenge', async () => {
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
+  const t = await boot({ neuronKey: privateKey });
+  const uuid = crypto.randomUUID();
+  const nonce = crypto.randomBytes(32).toString('hex');
+  const challenge = { uuid, nonce, version: '26.4', protocol: 1 };
+  const route = '/internal/neuron/link';
+  try {
+    const dungeon = createClient({ baseUrl: t.baseUrl, node: 'dungeon', secret: SECRET });
+    assert.equal((await fetch(t.baseUrl + route, { method: 'POST' })).status, 403);
+    assert.equal(await status(t.client.post(route, challenge)), 404);
+    await t.client.post('/players', { uuid, username: 'TestLink' });
+    await t.client.post(`/players/${uuid}/join`, { node: 'main' });
+    assert.equal(await status(dungeon.post(route, challenge)), 409);
+    for (const bad of [{ nonce: 'ff' }, { protocol: 2 }, { version: '26.3' }, { authority: 99 }]) {
+      assert.equal(await status(t.client.post(route, { ...challenge, ...bad })), 400);
+    }
+    const frame = Buffer.from('01' + nonce, 'hex');
+    await assert.rejects(t.client.neuronLink(uuid, frame.subarray(1)), /Invalid Neuron/);
+    await assert.rejects(t.client.neuronLink(uuid, Buffer.alloc(33)), /Invalid Neuron/);
+    const proof = await t.client.neuronLink(uuid, frame);
+    assert.equal(proof.length, 65);
+    assert.equal(proof[0], 1);
+    const message = Buffer.from(`projectcardinal:link/v1/26.4/${uuid}/${nonce}`);
+    assert.ok(crypto.verify(null, message, publicKey, proof.subarray(1)));
+    const audit = await t.client.get(`/players/${uuid}/audit`);
+    assert.equal(audit.filter(row => row.action === 'neuron.link_issued').length, 1);
+    assert.ok(!JSON.stringify(audit).includes(nonce));
+    await t.client.post(`/players/${uuid}/quit`);
+    assert.equal(await status(t.client.post(route, challenge)), 409);
+  } finally {
+    await t.close();
+  }
+});
+
+test('Neuron signing stays disabled without a key or in unsigned loopback mode', async () => {
+  const { privateKey } = crypto.generateKeyPairSync('ed25519');
+  for (const options of [{}, { dev: true, neuronKey: privateKey }, { secret: '', neuronKey: privateKey }]) {
+    const t = await boot(options);
+    try {
+      assert.equal(await status(t.client.post('/internal/neuron/link', {})), 503);
+    } finally {
+      await t.close();
+    }
   }
 });
 

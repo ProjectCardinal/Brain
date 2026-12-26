@@ -11,6 +11,8 @@
  * All routes live in Cardinal/app.js (a factory, so tests can run them against an in-memory database).
  */
 
+const { readFileSync } = require('node:fs');
+const { createPrivateKey } = require('node:crypto');
 const { openDatabase } = require('./Cardinal/db');
 const { createCardinal } = require('./Cardinal/app');
 const { playIntro } = require('./Cardinal/intro');
@@ -31,6 +33,9 @@ function main() {
   const cardinal = createCardinal({
     db,
     secret: SHARED_SECRET,
+    neuronKey: process.env.NEURON_KEY_FILE
+      ? createPrivateKey(readFileSync(process.env.NEURON_KEY_FILE))
+      : null,
     dev: DEV,
     debugAuth: parseBool(process.env.CARDINAL_DEBUG_AUTH, false),
     dualBladesMinSamples: Number(process.env.DUAL_BLADES_MIN_SAMPLES) || 5,

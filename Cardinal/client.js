@@ -67,6 +67,19 @@ function createClient({
 
   return {
     request,
+    // Reference adapter for the server bridge. UUID comes from the authenticated
+    // Minecraft connection, never the bytes supplied by the mod.
+    async neuronLink(uuid, frame) {
+      if (!Buffer.isBuffer(frame) || frame.length !== 33 || frame[0] !== 1) {
+        throw new TypeError('Invalid Neuron challenge frame.');
+      }
+      const proof = await request('POST', '/internal/neuron/link', {
+        uuid, nonce: frame.subarray(1).toString('hex'), protocol: 1, version: '26.4',
+      });
+      const signature = Buffer.from(proof.signature, 'base64');
+      if (signature.length !== 64) throw new TypeError('Invalid Neuron link proof.');
+      return Buffer.concat([Buffer.from([1]), signature]);
+    },
     get: (path) => request('GET', path),
     post: (path, body = {}) => request('POST', path, body),
     patch: (path, body = {}) => request('PATCH', path, body),
