@@ -62,6 +62,7 @@ function createCardinal({
   db,
   registry = new PlayerRegistry(MAX_PLAYERS),
   secret = '',
+  neuronKey = null,
   dev = false,
   debugAuth = false,
   dualBladesMinSamples = 5,
@@ -69,6 +70,9 @@ function createCardinal({
   maxDungeonCol = 50_000,
 } = {}) {
   if (!db) throw new TypeError('createCardinal requires a database (see openDatabase()).');
+  if (neuronKey && (neuronKey.type !== 'private' || neuronKey.asymmetricKeyType !== 'ed25519')) {
+    throw new TypeError('NEURON_KEY_FILE must contain an Ed25519 private key.');
+  }
 
   // ------------------------------------------------------------------ boot-time hydration
   function seedDefaultItems() {
@@ -493,6 +497,30 @@ function createCardinal({
       player.ownerNode = node;
       db.savePlayer(player, node);
       res.json(player.toJSON());
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Only a signed Paper request for an already claimed player may attest a link.
+  // This records compatibility, never a permission grant or evidence of client integrity.
+  app.post('/internal/neuron/link', (req, res, next) => {
+    try {
+      if (!neuronKey || !secret || dev) return res.status(503).json({ error: 'Neuron signing is disabled.' });
+      const node = source(req);
+      if (node !== 'main' && node !== 'dungeon') throw new HttpError(403, 'Invalid game node.');
+      const data = payload(req);
+      const { uuid, nonce, version, protocol } = data;
+      if (Object.keys(data).length !== 4 || version !== '26.4' || protocol !== 1 ||
+          typeof uuid !== 'string' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(uuid) ||
+          typeof nonce !== 'string' || !/^[a-f0-9]{64}$/.test(nonce)) {
+        throw new HttpError(400, 'Invalid Neuron challenge.');
+      }
+      if (requirePlayer(uuid).ownerNode !== node) throw new HttpError(409, 'Inactive session for node.');
+      const message = Buffer.from(`projectcardinal:link/v1/26.4/${uuid}/${nonce}`, 'ascii');
+      const signature = crypto.sign(null, message, neuronKey).toString('base64');
+      db.logAudit({ playerUuid: uuid, action: 'neuron.link_issued', source: node, detail: { protocol, version } });
+      res.json({ signature });
     } catch (err) {
       next(err);
     }

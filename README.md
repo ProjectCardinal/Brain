@@ -63,6 +63,12 @@ npm run check:anchors
 ```
 
 
+## Neuron 26.4 blueprint
+
+The [Fabric client](ClientMod/README.md) opens a linking animation, Multiplayer and Settings.
+The [server handoff](ClientMod/HANDOFF.md) covers the private Brain signer, approved server directory and native resource packs.
+Joining requires a configuration-phase Paper bridge that is still pending.
+
 ## Neuron System Panel (planned)
 
 Neuron may show an SAO-inspired **System** panel on the right side of the HUD, using the scoreboard area as a collapsible menu and quick-action surface. It is not a universal admin panel: users see only the command groups and actions granted to their current authenticated session. See [`ClientMod/NEURON_SYSTEM_PANEL.md`](ClientMod/NEURON_SYSTEM_PANEL.md) for the full design and protocol flow.

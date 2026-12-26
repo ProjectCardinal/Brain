@@ -1,0 +1,26 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.20.2'
+}
+
+group = 'org.projectcardinal'
+version = '26.4'
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft 'com.mojang:minecraft:26.4'
+    implementation 'net.fabricmc:fabric-loader:0.20.1'
+    implementation 'net.fabricmc.fabric-api:fabric-api:0.169.4+26.4'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.12.2'
+}
+
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+test { useJUnitPlatform() }
+
+// Gradle's Java argument file needs a quoted classpath for apostrophes on Windows.
+// A space in the test output path makes Gradle quote the entire classpath.
+if (File.separator == '\\' && (gradle.gradleUserHomeDir.path + projectDir.path).contains("'")) {
+    sourceSets.test.java.destinationDirectory = layout.buildDirectory.dir('classes/java/test classes')
+}
