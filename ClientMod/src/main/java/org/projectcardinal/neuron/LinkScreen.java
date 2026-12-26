@@ -95,12 +95,12 @@ public final class LinkScreen extends Screen {
         double time = elapsed();
         if (!linked) {
             LinkFlight.draw(g, font, width, height, time);
-            if (time < 3.2) {
+            if (time < LinkFlight.COMPASS_START) {
                 g.centeredText(font, "Space to skip", cx, height - 21, DIM);
                 return;
             }
         }
-        double t = LinkFlight.smooth(3.2, LinkFlight.DURATION, time);
+        double t = LinkFlight.smooth(LinkFlight.COMPASS_START, LinkFlight.DURATION, time);
         double settle = 1 - t;
         int center = cy - (int) (57 * t);
         // Three broken orbits converge into a stationary compass.

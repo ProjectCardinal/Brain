@@ -2,7 +2,9 @@
 
 ![Neuron 26.4 title menu in Minecraft](neuron-menu.png)
 
-Experimental client for Minecraft Java **26.4**. The cyan linking animation runs once per launch. Press Space, Enter or Escape to skip, or set Distortion Effects to zero. Cartridges opens the configured ProjectCardinal server directory after the standard multiplayer warning. Settings opens Minecraft's options. Close the game with the window controls.
+Experimental client for Minecraft Java **26.4**. The cyan linking animation runs once per launch. After the flight, TOUCH, SIGHT, HEARING, SMELL and TASTE each change to OK. These are visual effects only. No sensor data is collected.
+
+Press Space, Enter or Escape to skip, or set Distortion Effects to zero. Cartridges opens the configured ProjectCardinal server directory after the standard multiplayer warning. Settings opens Minecraft's options. Close the game with the window controls.
 
 ## Build and install
 

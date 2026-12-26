@@ -6,9 +6,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
-/** Camera flight through a cylinder of luminous paths, timed in seconds. */
+/** Camera flight and simulated sense checks, timed in seconds. */
 final class LinkFlight {
-    static final double DURATION = 4.2;
+    private static final String[] SENSES = {"TOUCH", "SIGHT", "HEARING", "SMELL", "TASTE"};
+    private static final double FIRST_OK = 4.55;
+    private static final double STEP = .35;
+    private static final double LAST_OK = FIRST_OK + (SENSES.length - 1) * STEP;
+    static final double COMPASS_START = LAST_OK + .65;
+    static final double DURATION = COMPASS_START + 1;
     private static final Identifier HALO = texture("halo");
     private static final Identifier ORBIT = texture("orbit");
     private static final Identifier BEAM = texture("beam");
@@ -71,7 +76,56 @@ final class LinkFlight {
             sprite(g, HALO, size, size, tint(0x67faff, pulse));
             sprite(g, HALO, size * .6, size * .6, tint(0xe3ffff, pulse));
         }
+        if (time > 3.5 && time < COMPASS_START + .24) {
+            senses(g, font, width, height, time);
+        }
         g.pose().popMatrix();
+    }
+
+    private static void senses(GuiGraphicsExtractor g, Font font, int width, int height, double time) {
+        // Keep all five indicators in frame even at the minimum GUI size.
+        float scale = Math.min(width / 410f, height / 205f);
+        double collapse = smooth(COMPASS_START - .2, COMPASS_START + .24, time);
+        double spread = smooth(3.5, 3.96, time) * (1 - collapse);
+        g.pose().pushMatrix().scale(scale);
+        sprite(g, HALO, 480, 152, tint(0x006e98, .48 * spread));
+        for (int i = 0; i < SENSES.length; i++) {
+            double age = time - (FIRST_OK + STEP * i);
+            double reveal = smooth(3.55, 3.93, time) * (1 - collapse);
+            float x = (float) ((i - 2) * 78 * spread);
+            g.pose().pushMatrix().translate(x, 0);
+            indicator(g, font, SENSES[i], age, reveal);
+            g.pose().popMatrix();
+        }
+        g.pose().popMatrix();
+    }
+
+    private static void indicator(GuiGraphicsExtractor g, Font font, String sense, double age, double reveal) {
+        // A sweep lights the rim, then the confirmation replaces the label in place.
+        double scan = smooth(-.42, 0, age);
+        double echo = smooth(0, .38, age);
+        boolean ok = age >= 0;
+        double glow = ok ? .58 + .42 * (1 - echo) : .23 + .25 * scan;
+        sprite(g, HALO, 92, 92, tint(ok ? 0x00defc : 0x0086be, glow * reveal));
+        sprite(g, ORBIT, 68, 68, tint(ok ? 0x85ffff : 0x1eb8e1, reveal));
+        if (ok && echo < 1) {
+            double size = 68 + 30 * echo;
+            sprite(g, ORBIT, size, size, tint(0x8fffff, reveal * (1 - echo)));
+        }
+        for (int tick = 0; tick < 32; tick++) {
+            boolean lit = tick < scan * 32;
+            g.pose().pushMatrix().rotate((float) (tick * Math.PI / 16));
+            g.fill(-1, -35, 1, -32, tint(lit ? 0x74ffff : 0x205575, reveal));
+            g.pose().popMatrix();
+        }
+        String label = ok ? "OK" : sense;
+        float size = ok ? 1.65f + .25f * (float) (1 - echo) : 1;
+        double fade = smooth(.68, 1, reveal) * (ok ? 1 : 1 - smooth(-.09, 0, age));
+        if (fade > 0) {
+            g.pose().pushMatrix().scale(size);
+            g.text(font, label, -font.width(label) / 2, -4, tint(ok ? 0xeaffff : 0xb9ecff, fade), false);
+            g.pose().popMatrix();
+        }
     }
 
     private static void ignition(GuiGraphicsExtractor g, Font font, int height, double time, double launch) {
