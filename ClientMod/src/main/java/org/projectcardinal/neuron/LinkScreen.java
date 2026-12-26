@@ -24,7 +24,7 @@ public final class LinkScreen extends Screen {
         if (minecraft.options.screenEffectScale().get() == 0) linked = true;
         if (!linked) return;
         int y = height / 2 + 24;
-        addRenderableWidget(action(y, "Multiplayer", button -> minecraft.gui.setScreen(
+        addRenderableWidget(action(y, "Cartridges", button -> minecraft.gui.setScreen(
                 minecraft.options.skipMultiplayerWarning ? new ServersScreen() : new SafetyScreen(this))))
                 .active = minecraft.allowsMultiplayer();
         addRenderableWidget(action(y + 28, "Settings",
@@ -67,12 +67,12 @@ public final class LinkScreen extends Screen {
     public void tick() {
         if (linked || minecraft.gui.overlay() != null) return;
         if (start == 0) start = System.nanoTime();
-        if (progress() >= 1) finish();
+        if (elapsed() >= LinkFlight.DURATION) finish();
     }
 
-    private double progress() {
-        if (linked) return 1;
-        return start == 0 ? 0 : Math.min(1, (System.nanoTime() - start) / 2_800_000_000.0);
+    private double elapsed() {
+        if (linked) return LinkFlight.DURATION;
+        return start == 0 ? 0 : (System.nanoTime() - start) / 1_000_000_000.0;
     }
 
     @Override
@@ -83,16 +83,26 @@ public final class LinkScreen extends Screen {
             int y = (i * i * 31 + i * 17) % height;
             g.fill(x, y, x + 1, y + 1, 0x445ecfe7);
         }
-        g.text(font, "PROJECTCARDINAL", 14, 14, DIM, false);
-        g.text(font, "26.4", width - 14 - font.width("26.4"), 14, DIM, false);
+        if (linked) {
+            g.text(font, "PROJECTCARDINAL", 14, 14, DIM, false);
+            g.text(font, "26.4", width - 14 - font.width("26.4"), 14, DIM, false);
+        }
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g) {
         int cx = width / 2, cy = height / 2;
-        double t = progress();
-        double settle = Math.pow(1 - t, 3);
-        int center = cy - 57 + (int) (42 * settle);
+        double time = elapsed();
+        if (!linked) {
+            LinkFlight.draw(g, font, width, height, time);
+            if (time < 3.2) {
+                g.centeredText(font, "Space to skip", cx, height - 21, DIM);
+                return;
+            }
+        }
+        double t = LinkFlight.smooth(3.2, LinkFlight.DURATION, time);
+        double settle = 1 - t;
+        int center = cy - (int) (57 * t);
         // Three broken orbits converge into a stationary compass.
         for (int ring = 0; ring < 3; ring++) {
             int count = 32 + 16 * ring;
@@ -111,16 +121,13 @@ public final class LinkScreen extends Screen {
             g.fill(cx - span, center + i, cx + span + 1, center + i + 1, i < 0 ? ICE : CYAN);
         }
         g.fill(cx - 9, center, cx + 10, center + 1, ICE);
-        if (!linked) {
-            g.centeredText(font, "LINKING   " + (int) (t * 100) + "%", cx, cy + 39, ICE);
-            g.fill(cx - 64, cy + 54, cx + 64, cy + 56, 0xff285068);
-            g.fill(cx - 64, cy + 54, cx - 64 + (int) (128 * t), cy + 56, CYAN);
-            g.centeredText(font, "Space to skip", cx, height - 21, DIM);
-        } else {
+        if (t > .83) {
+            int alpha = (int) (255 * LinkFlight.smooth(.83, 1, t)) << 24;
             g.pose().pushMatrix().translate(cx, cy - 18).scale(2f);
-            g.centeredText(font, "N E U R O N", 0, 0, ICE);
+            g.centeredText(font, "N E U R O N", 0, 0, alpha | (ICE & 0xffffff));
             g.pose().popMatrix();
-            g.centeredText(font, minecraft.allowsMultiplayer() ? "LINK READY" : "Multiplayer unavailable", cx, cy + 6, CYAN);
+            g.centeredText(font, minecraft.allowsMultiplayer() ? "LINK READY" : "Cartridges unavailable",
+                    cx, cy + 6, alpha | (CYAN & 0xffffff));
         }
         super.extractRenderState(g);
     }

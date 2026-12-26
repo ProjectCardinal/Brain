@@ -17,7 +17,7 @@ public final class ServersScreen extends Screen {
     private String notice;
 
     public ServersScreen() {
-        super(Component.literal("ProjectCardinal"));
+        super(Component.literal("ProjectCardinal Cartridges"));
     }
 
     @Override

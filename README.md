@@ -65,7 +65,7 @@ npm run check:anchors
 
 ## Neuron 26.4 blueprint
 
-The [Fabric client](ClientMod/README.md) opens a linking animation, Multiplayer and Settings.
+The [Fabric client](ClientMod/README.md) opens with a cyan linking animation, followed by Cartridges and Settings.
 The [server handoff](ClientMod/HANDOFF.md) covers the private Brain signer, approved server directory and native resource packs.
 Joining requires a configuration-phase Paper bridge that is still pending.
 

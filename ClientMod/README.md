@@ -2,7 +2,7 @@
 
 ![Neuron 26.4 title menu in Minecraft](neuron-menu.png)
 
-Experimental client for Minecraft Java **26.4**. The original linking animation runs once per launch. Press Space, Enter or Escape to skip, or set Distortion Effects to zero. Multiplayer opens the configured ProjectCardinal directory after the standard multiplayer warning. Settings opens Minecraft's options. Close the game with the window controls.
+Experimental client for Minecraft Java **26.4**. The cyan linking animation runs once per launch. Press Space, Enter or Escape to skip, or set Distortion Effects to zero. Cartridges opens the configured ProjectCardinal server directory after the standard multiplayer warning. Settings opens Minecraft's options. Close the game with the window controls.
 
 ## Build and install
 
@@ -17,7 +17,7 @@ Create `config/neuron-servers.txt` under that profile. Each non-comment line con
 Test world|localhost:25565|REPLACE_WITH_PUBLIC_KEY
 ```
 
-Directory entries support ASCII DNS names and IPv4. The directory is read when Multiplayer opens. A missing, empty or invalid directory offers no connections. There is no fallback to vanilla saved servers, LAN, direct connect or Realms. Quick Play returns to the menu. The server must prove possession of the corresponding Brain signing service on each configuration phase. Trust only keys obtained from the operator. A person who can edit the installation controls its trust list.
+Directory entries support ASCII DNS names and IPv4. The directory is read when Cartridges opens. A missing, empty or invalid directory offers no connections. There is no fallback to vanilla saved servers, LAN, direct connect or Realms. Quick Play returns to the menu. The server must prove possession of the corresponding Brain signing service on each configuration phase. Trust only keys obtained from the operator. A person who can edit the installation controls its trust list.
 
 **Deployment dependency** — [the Paper and Velocity handoff](HANDOFF.md) describes the required configuration messages. This repository has the Fabric client, private Brain signer and a server-side reference adapter. It does not contain a deployed Paper listener or a public endpoint. Ordinary Minecraft servers and older ProjectCardinal nodes will fail the link check.
 
