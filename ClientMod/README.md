@@ -12,7 +12,15 @@ Use JDK 25. From `ClientMod`, run `./gradlew build` (Windows `gradlew.bat build`
 
 Install Fabric Loader 0.20.1 for Minecraft 26.4 in a separate profile. Put the Neuron jar and Fabric API 0.169.4+26.4 in its `mods` directory. Do not add this client mod to Paper.
 
-Create `config/neuron-servers.txt` under that profile. Each non-comment line contains a display name, public Velocity endpoint including port and a Base64 Ed25519 public key (SPKI DER), separated by vertical bars. Replace both example values with the operator's information.
+## Cartridges
+
+![Rotating PCO cartridges with fictional sample servers](neuron-cartridges.png)
+
+Choose **Cartridges → + Add Server**, enter a name and the public Velocity address, then select **Save**. The port defaults to 25565. Each saved server gets a rotating PCO cartridge. Scroll, use the arrows or A/D, or click a neighboring cartridge to bring it to the center. Setting Distortion Effects to zero stops rotation and sliding.
+
+Choose **Set key** to paste the operator's Base64 Ed25519 public key (SPKI DER) if you left it blank when saving. Until then, the cartridge cannot connect. Select **Connect** or click the centered cartridge to join. Use **Edit** to change or remove an entry. The sample servers pictured above are fictional and are not installed.
+
+For preconfigured profiles, supply `config/neuron-servers.txt`. Each non-comment line contains the display name, public Velocity endpoint including port and public key, separated by vertical bars. Keep the final bar even if the key is blank. Replace the example values with the operator's information.
 
 ```text
 # Local test proxy

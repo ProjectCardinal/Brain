@@ -15,6 +15,7 @@ public final class Gateway extends ServerData {
 
     Gateway(Directory entry) {
         super(entry.label(), entry.address(), Type.OTHER);
+        if (!entry.pinned()) throw new IllegalArgumentException("Missing ProjectCardinal public key");
         this.entry = entry;
         setResourcePackStatus(ServerPackStatus.PROMPT);
     }
