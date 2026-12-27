@@ -26,6 +26,7 @@ const { PlayerRegistry, MAX_PLAYERS, NODES } = require('./server');
 const { getFloorSizeBlocks } = require('./anchors');
 const { SKILL_TREE } = require('./skills');
 const { createVerifier } = require('./auth');
+const { validateMods } = require('./neuron');
 const { log } = require('./util');
 
 const TRANSFER_TTL_MS = 15_000;
@@ -63,6 +64,7 @@ function createCardinal({
   registry = new PlayerRegistry(MAX_PLAYERS),
   secret = '',
   neuronKey = null,
+  neuronBlockedMods = (process.env.NEURON_BLOCKED_MODS || '').split(','),
   dev = false,
   debugAuth = false,
   dualBladesMinSamples = 5,
@@ -70,6 +72,8 @@ function createCardinal({
   maxDungeonCol = 50_000,
 } = {}) {
   if (!db) throw new TypeError('createCardinal requires a database (see openDatabase()).');
+  const blockedMods = new Set(neuronBlockedMods.map(id => id.trim()).filter(Boolean));
+  const pendingReports = new Map();
   if (neuronKey && (neuronKey.type !== 'private' || neuronKey.asymmetricKeyType !== 'ed25519')) {
     throw new TypeError('NEURON_KEY_FILE must contain an Ed25519 private key.');
   }
@@ -519,8 +523,32 @@ function createCardinal({
       if (requirePlayer(uuid).ownerNode !== node) throw new HttpError(409, 'Inactive session for node.');
       const message = Buffer.from(`projectcardinal:link/v1/26.4/${uuid}/${nonce}`, 'ascii');
       const signature = crypto.sign(null, message, neuronKey).toString('base64');
+      const now = Date.now();
+      for (const [id, pending] of pendingReports) if (pending.until <= now) pendingReports.delete(id);
+      pendingReports.set(uuid, { node, nonce, until: now + 15000 });
       db.logAudit({ playerUuid: uuid, action: 'neuron.link_issued', source: node, detail: { protocol, version } });
       res.json({ signature });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post('/internal/neuron/mods', (req, res, next) => {
+    try {
+      if (!neuronKey || !secret || dev) return res.status(503).json({ error: 'Neuron signing is disabled.' });
+      const node = source(req);
+      const { uuid, nonce, mods } = payload(req);
+      const pending = pendingReports.get(uuid);
+      if (!pending || pending.node !== node || pending.nonce !== nonce || pending.until <= Date.now() ||
+          requirePlayer(uuid).ownerNode !== node) throw new HttpError(409, 'No matching Neuron link.');
+      pendingReports.delete(uuid);
+      if (!validateMods(mods)) throw new HttpError(400, 'Invalid Neuron inventory.');
+      const ids = new Set(mods.map(m => m.id));
+      const blocked = [...ids].filter(id => blockedMods.has(id));
+      const allowed = ids.has('neuron') && !blocked.length;
+      db.logAudit({ playerUuid: uuid, source: node, action: 'neuron.mods_checked',
+        detail: { count: mods.length, allowed, blocked } });
+      res.json({ allowed, blocked });
     } catch (err) {
       next(err);
     }
@@ -530,6 +558,7 @@ function createCardinal({
     try {
       const player = requirePlayer(req.params.uuid);
       player.ownerNode = 'offline';
+      pendingReports.delete(player.uuid);
       db.savePlayer(player, 'offline');
       res.json({ ok: true, flushed: true, uuid: player.uuid });
     } catch (err) {
@@ -543,6 +572,7 @@ function createCardinal({
       const removed = registry.removeByUuid(uuid);
       const dbRemoved = db.deletePlayerByUuid(uuid);
       if (!removed && !dbRemoved) throw new HttpError(404, 'Player not found');
+      pendingReports.delete(uuid);
       db.logAudit({ playerUuid: uuid, action: 'player.delete', source: source(req) });
       const dualBlades = reconcileDualBladesHolder();
       log(`Player uuid:${uuid} was removed.`, 'warn');
@@ -702,6 +732,7 @@ function createCardinal({
       if (!result.ok) throw new HttpError(410, `Transfer token invalid: ${result.reason}`);
       const player = registry.getByUuid(result.playerUuid);
       if (player) player.ownerNode = result.targetServer;
+      pendingReports.delete(result.playerUuid);
       db.logAudit({
         playerUuid: result.playerUuid,
         action: 'player.transfer',

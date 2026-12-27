@@ -15,9 +15,9 @@ const { findItem } = require('../game');
 
 const SECRET = 'http-test-secret-http-test-secret';
 
-async function boot({ dbPath = ':memory:', dev = false, secret = SECRET, neuronKey } = {}) {
+async function boot({ dbPath = ':memory:', dev = false, secret = SECRET, neuronKey, neuronBlockedMods = [] } = {}) {
   const db = openDatabase(dbPath);
-  const cardinal = createCardinal({ db, secret, dev, neuronKey, maxDungeonCol: 1000 });
+  const cardinal = createCardinal({ db, secret, dev, neuronKey, neuronBlockedMods, maxDungeonCol: 1000 });
   cardinal.hydrate();
   const server = await new Promise((resolve) => {
     const s = cardinal.app.listen(0, '127.0.0.1', () => resolve(s));
@@ -98,12 +98,60 @@ test('Neuron proof requires a signed, owning node and only attests a v1 challeng
   }
 });
 
+test('Neuron inventories require a current link and return a single use policy decision', async () => {
+  const { privateKey } = crypto.generateKeyPairSync('ed25519');
+  const t = await boot({ neuronKey: privateKey, neuronBlockedMods: [' blocked_mod '] });
+  const uuid = crypto.randomUUID();
+  const neuron = { id: 'neuron', name: 'Neuron', version: '26.4' };
+  const blocked = { id: 'blocked_mod', name: 'Example display name', version: '1' };
+  const frame = () => Buffer.concat([Buffer.from([1]), crypto.randomBytes(32)]);
+  const dungeon = createClient({ baseUrl: t.baseUrl, node: 'dungeon', secret: SECRET });
+  try {
+    await t.client.post('/players', { uuid, username: 'ModTest' });
+    await t.client.post(`/players/${uuid}/join`, { node: 'main' });
+    const first = frame();
+    const check = (challenge, mods = [neuron]) => t.client.neuronMods(uuid, challenge, mods);
+    assert.throws(() => check(Buffer.alloc(32)), /Invalid Neuron challenge/);
+    assert.equal(await status(check(first)), 409);
+    await t.client.neuronLink(uuid, first);
+    assert.equal(await status(dungeon.neuronMods(uuid, first, [neuron])), 409);
+    assert.equal(await status(check(frame())), 409);
+    assert.deepEqual(await check(first), { allowed: true, blocked: [] });
+    assert.equal(await status(check(first)), 409);
+
+    for (const [mods, result] of [
+      [[neuron, blocked], { allowed: false, blocked: ['blocked_mod'] }],
+      [[{ ...neuron, id: 'other' }], { allowed: false, blocked: [] }],
+    ]) {
+      const next = frame();
+      await t.client.neuronLink(uuid, next);
+      assert.deepEqual(await check(next, mods), result);
+    }
+    const bad = frame();
+    await t.client.neuronLink(uuid, bad);
+    assert.equal(await status(check(bad, [neuron, neuron])), 400);
+    assert.equal(await status(check(bad)), 409);
+    const audit = await t.client.get(`/players/${uuid}/audit`);
+    assert.equal(audit.filter(row => row.action === 'neuron.mods_checked').length, 3);
+    assert.ok(!JSON.stringify(audit).includes(blocked.name));
+
+    const pending = frame();
+    await t.client.neuronLink(uuid, pending);
+    await t.client.post(`/players/${uuid}/quit`);
+    await t.client.post(`/players/${uuid}/join`, { node: 'main' });
+    assert.equal(await status(check(pending)), 409);
+  } finally {
+    await t.close();
+  }
+});
+
 test('Neuron signing stays disabled without a key or in unsigned loopback mode', async () => {
   const { privateKey } = crypto.generateKeyPairSync('ed25519');
   for (const options of [{}, { dev: true, neuronKey: privateKey }, { secret: '', neuronKey: privateKey }]) {
     const t = await boot(options);
     try {
       assert.equal(await status(t.client.post('/internal/neuron/link', {})), 503);
+      assert.equal(await status(t.client.post('/internal/neuron/mods', {})), 503);
     } finally {
       await t.close();
     }

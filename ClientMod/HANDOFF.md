@@ -7,7 +7,8 @@ Client implementation and tests live in [ProjectCardinal/Neuron](https://github.
 | Component | Responsibility | Status |
 | --- | --- | --- |
 | Fabric | Menu, local directory, challenge, proof verification and pack policy | Implemented |
-| Private Brain | Check the owning node, sign the challenge, record issuance | Implemented, opt-in |
+| Private Brain | Check the owning node, sign the challenge, evaluate one inventory per link, audit decisions | Implemented, opt-in |
+| Game node helpers | Collect mod frames and encode timed scenes | [Cardinal/neuron.js](../Cardinal/neuron.js) provides the Node reference implementation |
 | Paper bridge | Tie the channel to the authenticated Minecraft connection, claim and release sessions, offer packs | Reference adapter in [Cardinal/client.js](../Cardinal/client.js), Paper plugin pending |
 | Velocity | Forward configuration traffic on the same authenticated connection | Requires integration testing |
 
@@ -46,9 +47,34 @@ Use [Brain's existing signed headers](../Cardinal/auth.js) with the exact body b
 
 ## Mod inventory and scene messages
 
-These channels describe the client in [Neuron PR #1](https://github.com/ProjectCardinal/Neuron/pull/1). The Paper bridge must implement both sides of its connection lifecycle. Brain's link signer alone does not enforce an inventory policy or deliver scenes.
+These channels describe the client in [Neuron PR #1](https://github.com/ProjectCardinal/Neuron/pull/1). The Paper bridge must implement both sides of its connection lifecycle. Brain returns a policy decision. The game node must enforce that decision and send scene packets.
 
 **Configuration, client to server** — After proof, collect `projectcardinal:mods` frames per connection. Each starts with version byte 1, a zero-based unsigned 16-bit frame index and an unsigned 16-bit frame count, both big-endian. The remaining bytes are a UTF-8 JSON array of objects containing `id`, `name` and `version`. Expect up to 16 entries per frame and 2,048 total. Reject inconsistent, missing or duplicate frames and reset on reconfiguration. Treat this report as client-supplied information. Enforce gameplay rules on the server.
+
+### Applying the mod policy
+
+Set the optional `NEURON_BLOCKED_MODS` environment variable on Brain to comma-separated Fabric IDs, for example `example_mod,another_mod`. Restart Brain after changes. An empty list still requires the report to include `neuron`. Notify players before connecting that the server receives their installed mod IDs, names and versions.
+
+Create one receiver per connection and configuration. Keep the authenticated UUID and original 33-byte challenge from the link exchange. The following Node example illustrates the calls the Paper bridge must make.
+
+```js
+const { modReceiver, scenePacket } = require('./Cardinal/neuron');
+const receive = modReceiver();
+
+async function onModFrame(frame) {
+  const mods = receive(frame);
+  if (mods === null) return; // Wait for the remaining frames.
+  const decision = await cardinal.neuronMods(uuid, challenge, mods);
+  if (!decision.allowed) throw new Error('Mod policy denied this connection');
+  return decision;
+}
+```
+
+The adapter sends a signed `POST /internal/neuron/mods` with `{ data: { uuid, nonce, mods } }`. The nonce is the lowercase hex challenge without its version byte. The same node must still own the session. Submit the complete inventory within 15 seconds of proof issuance, subject to the HTTP body limit of 1 MiB. Each matching submission consumes the pending report, even if invalid. A new link supersedes the old one. Transfer, quit and player deletion invalidate a pending report.
+
+Hold configuration until an explicit `allowed: true` arrives. Reject timeouts, exceptions, malformed reports, denied results and stale responses. A successful HTTP response includes `allowed` and an array of `blocked` IDs. An empty blocked list can still mean the required Neuron ID is missing. Brain records the count, decision and blocked IDs in `neuron.mods_checked`. It does not persist the full inventory in that audit entry.
+
+### Sending a scene
 
 **Play, server to client** — Send `projectcardinal:scene` after the pack applies. Each message replaces the previous snapshot. Use an empty snapshot to clear it. The packet limit is 8,192 bytes and 32 entries. All integers and floats are big-endian.
 
@@ -64,9 +90,21 @@ Delay starts at the first client tick after receipt. Delay can be zero and durat
 
 For example, use a type 1 zone around floor 99 with asset `hellish` and a type 2 model at `700 42 300` with asset `aincrad`. Supply `assets/projectcardinal/post_effect/hellish.json` and `assets/projectcardinal/items/aincrad.json` with their dependencies in the applied pack. If the authoring tree uses separate `Shaders/` and `Resources/` directories, package them into a standard Minecraft ZIP with `pack.mcmeta` and `assets/` at the root. Scene packets select pack assets by ID and carry no shader source. No sample assets or standalone shader loader are bundled.
 
+The following example uses a sample dimension ID. Substitute the actual level key. Send the returned buffer as the custom payload body on the game connection. Use `scenePacket([])` to clear the scene early.
+
+```js
+const dimension = 'projectcardinal:floor_99';
+const bytes = scenePacket([
+  { type: 'zone', dimension, asset: 'hellish', min: [680, 0, 280], max: [720, 128, 320],
+    delayTicks: 20, durationTicks: 1200 },
+  { type: 'model', dimension, asset: 'aincrad', position: [700, 42, 300],
+    scale: 2, durationTicks: 1200 }
+]);
+```
+
 ## Acceptance checks before rollout
 
-- Run `npm ci` and `node --test Cardinal/test/cardinal.http.test.js` from the root, then [build and test the mod](README.md).
+- Run `npm ci` and `node --test Cardinal/test/cardinal.http.test.js Cardinal/test/neuron.test.js` from the root, then [build and test the mod](README.md).
 - Check a fresh profile, reduced motion, keyboard skip, Settings and back, first-use warning, empty directory, a valid entry, malformed pins and Quick Play.
 - On a staging proxy verify that a missing, late, wrong-key or replayed proof prevents play. Check automatic pack application, hash mismatch, an early pack offer, inventory frame ordering, zone boundaries and model cleanup.
 - Confirm an audited main link, transfer-token consumption and a fresh dungeon link, then quit and reconnect. Verify no stale session lock or inherited trust.

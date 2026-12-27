@@ -80,6 +80,14 @@ function createClient({
       if (signature.length !== 64) throw new TypeError('Invalid Neuron link proof.');
       return Buffer.concat([Buffer.from([1]), signature]);
     },
+    neuronMods(uuid, challenge, mods) {
+      if (!Buffer.isBuffer(challenge) || challenge.length !== 33 || challenge[0] !== 1) {
+        throw new TypeError('Invalid Neuron challenge frame.');
+      }
+      return request('POST', '/internal/neuron/mods', {
+        uuid, nonce: challenge.subarray(1).toString('hex'), mods,
+      });
+    },
     get: (path) => request('GET', path),
     post: (path, body = {}) => request('POST', path, body),
     patch: (path, body = {}) => request('PATCH', path, body),

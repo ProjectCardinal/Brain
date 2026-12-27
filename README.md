@@ -67,7 +67,7 @@ npm run check:anchors
 
 The [Neuron Fabric client](https://github.com/ProjectCardinal/Neuron) opens with a cyan linking animation, followed by Cartridges and Settings.
 Brain maintains the [installation guide](ClientMod/README.md), [menu audit](ClientMod/MENU_AUDIT.md) and [client protocol](ClientMod/protocol-spec.md).
-The [server handoff](ClientMod/HANDOFF.md) covers the private Brain signer, approved server directory and native resource packs.
+The [server handoff](ClientMod/HANDOFF.md) covers the private Brain signer, approved server directory, automatic resource packs, mod policy and timed scene packets. The [game node helpers](Cardinal/neuron.js) assemble mod reports and encode effect zones and model placements.
 Joining requires a configuration-phase Paper bridge that is still pending.
 
 ## Neuron System Panel (planned)
