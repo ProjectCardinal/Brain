@@ -39,7 +39,7 @@ public final class FloorCheck implements ClientModInitializer {
     private volatile Throwable failure;
     private BufferedReader output;
     private PrintWriter input;
-    private int ticks, playing, skillFrames, settle;
+    private int ticks, playing, skillFrames, anatomyFrames, settle;
     private boolean started;
     private byte[] hello;
 
@@ -224,18 +224,39 @@ public final class FloorCheck implements ClientModInitializer {
         if (playing>=124 && playing<134 && (!mc.isWindowActive() || Stage.INSTANCE.getFilming())) return;
         if (playing==238 && mc.gui.screen() instanceof SkillMap map && skillFrames<136) {
             if (skillFrames==12) Screenshot.grab(mc.gameDirectory,"skeleton.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
+            if (skillFrames==13 && anatomyFrames<88) {
+                int split=map.width-Math.clamp(map.width/3,115,180);
+                int n=anatomyFrames++;
+                double center=split/2.0;
+                var right=new net.minecraft.client.input.MouseButtonEvent(center,65,new net.minecraft.client.input.MouseButtonInfo(org.lwjgl.sdl.SDLMouse.SDL_BUTTON_RIGHT,0));
+                if (n>=9 && n<17) map.mouseScrolled(center,38,0,1);
+                if (n==18) {
+                    var pan=new net.minecraft.client.input.MouseButtonEvent(22,68,new net.minecraft.client.input.MouseButtonInfo(org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LEFT,0));
+                    map.mouseClicked(pan,false);
+                    map.mouseDragged(pan,0,24);
+                    map.mouseReleased(pan);
+                }
+                if (n==28) map.mouseClicked(right,false);
+                if (n>=28 && n<48) map.mouseDragged(right,3.65,0);
+                if (n>=56 && n<76) map.mouseDragged(right,-3.65,0);
+                if (n==76) map.mouseReleased(right);
+                if (n>=77 && n<85) map.mouseScrolled(center,38,0,-1);
+                if (!map.getFocusedTreeId().isEmpty()) throw new AssertionError("Model inspection selected a skill");
+                Screenshot.grab(mc.gameDirectory,"anatomy-"+(100+n)+".png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
+                return;
+            }
             if (skillFrames==16) {
                 int split=map.width-Math.clamp(map.width/3,115,180);
                 double scale=Math.min((map.height-80)/500.0,(split-30)/390.0);
-                double x=split/2.0-83*scale, y=(map.height-1)/2.0-122*scale;
+                double x=split/2.0-55*scale, y=(map.height-1)/2.0-116*scale;
                 if (!map.mouseScrolled(x,y,0,1)) throw new AssertionError("Cannot zoom skeleton");
             }
             if (skillFrames==22 || skillFrames==52 || skillFrames==107) {
                 int split=map.width-Math.clamp(map.width/3,115,180);
                 double scale=Math.min((map.height-80)/500.0,(split-30)/390.0);
                 boolean bone=skillFrames==22;
-                double x=bone ? split/2.0-83*scale : split+35;
-                double y=bone ? (map.height-1)/2.0-122*scale : skillFrames==52 ? 57 : 70;
+                double x=bone ? split/2.0-55*scale : split+35;
+                double y=bone ? (map.height-1)/2.0-116*scale : skillFrames==52 ? 57 : 70;
                 var click=new net.minecraft.client.input.MouseButtonEvent(x,y,new net.minecraft.client.input.MouseButtonInfo(org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LEFT,0));
                 map.mouseClicked(click,false);
                 map.mouseReleased(click);
