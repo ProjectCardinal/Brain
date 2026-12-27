@@ -215,7 +215,7 @@ test('missed hourly windows are backfilled idempotently', () => {
 test('hurdle struggle is level matched and reports confidence and distinct-player sample', () => {
   const { sqlite, advanced } = setup();
   try {
-    advanced.setHurdle({ mobId: 'level_gate', gateId: 'floor_20_gate', requiredLevel: 20 });
+    advanced.setHurdle({ mobId: 'level_gate', gateId: 'floor_20_gate', requiredLevel: 20 }, 'test-node', 'test-approval-secret');
     const events = ['p-a', 'p-b'].map((playerUuid, i) => ({
       eventId: 'struggle-' + i, eventType: 'combat.encounter', occurredAt: at(1000 + i * 1000),
       playerUuid, floor: 20, mobId: 'level_gate',
