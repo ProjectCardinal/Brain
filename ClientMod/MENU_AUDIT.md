@@ -2,7 +2,7 @@
 
 This inventory follows the local Fabric client from launch through a multiplayer session. **Modified** means Neuron replaces the screen, layout or action. **Inaccessible** means there is no route to that control in the normal Neuron flow. **Unmodified** means Minecraft or an external provider draws and handles it. A disabled or conditional button stays with its screen and the condition appears in the last column.
 
-Accessibility and Skin were vanilla destinations before this pass. Both now use the same player preview area as Settings. The pause menu itself remains vanilla.
+Settings, Skin and Accessibility share a character preview against the selected landscape. Neuron styles the option buttons and sliders on its own screens. Minecraft still handles their input, tooltips and narration. The pause menu itself remains vanilla.
 
 Checked against the local client sources, Minecraft Java 26.4 screen classes and English option labels. This is a static inventory. Repeating rows such as individual servers, packs, trades, game rules and server-authored choices are listed by their template. Mods, account permissions, platform and server data can change those rows at runtime. Display-only graphics and loading messages are identified where they could be mistaken for buttons.
 
@@ -13,8 +13,8 @@ Checked against the local client sources, Minecraft Java 26.4 screen classes and
 | Link sequence | Space, Enter, Escape | Skip the animation. TOUCH, SIGHT, HEARING, SMELL, TASTE and OK are indicators. |
 | Themes | MonoChrome, Neon Green, Neuron, Sunset, Orchid, Continue, Apply, Cancel, Escape, Use for session | Appears after linking when there is no saved choice. Continue saves the first choice. From Settings, Apply saves and Cancel or Escape discards the preview. Use for session appears if saving fails. |
 | Home | Cartridges, Settings | Cartridges opens the directory directly. Availability follows the client multiplayer check, which the bundled No Chat Restrictions mod changes by default. Settings replaces Options. |
-| Cartridges · empty | + Add Server, Back | A malformed directory disables adding until the file is repaired. |
-| Cartridges · saved | Previous, Next, Neighboring cartridge, Center cartridge, Connect, Edit, + Add Server, Back | Scroll or use arrows, A/D or numpad 4/6. The status is advisory. Center activates the entry. |
+| Cartridges · empty | Blank cartridge, + Add Server, Back | A malformed directory disables adding until the file is repaired. |
+| Cartridges · saved | Previous, Next, Neighboring cartridge, Center cartridge, Connect, Edit, + Add Server, Back | Scroll or use arrows, A/D or numpad 4/6. The status is advisory. Center activates the entry. Zero Distortion Effects disables sliding, turning and idle sway. |
 | Add Server | Server name, Server address, Save, Cancel | Enter saves a focused field's form. Only the two fields are needed. |
 | Edit Server | Server name, Server address, Forget trust, Save, Remove, Cancel | Renaming preserves trust. Address changes clear it. Forget trust appears only for remembered networks and requires confirmation. |
 | Network approval | Trust network, Cancel | First connection only. The address and abbreviated network ID appear alongside the mod reporting and pack notice. The same identity across floors and instances needs no new prompt. |

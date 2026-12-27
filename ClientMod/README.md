@@ -10,17 +10,17 @@ Press Space, Enter or Escape to skip, or set Distortion Effects to zero. Cartrid
 
 ## First launch and themes
 
-The first animation uses cyan. After it finishes or you skip it, select a card and choose **Continue**. **Neuron** is the default cyan theme. **MonoChrome** uses black and silver, **Neon Green** uses bright green on dark panels, **Sunset** uses peach and pink on plum, and **Orchid** blends pink into purple.
+The first animation uses cyan. After it finishes or you skip it, [select a landscape](neuron-themes.png) and choose **Continue**. **Neuron** is the default cyan theme. **MonoChrome** uses black and silver, **Neon Green** uses bright green on dark panels, **Sunset** uses peach and pink on plum, and **Orchid** blends pink into purple.
 
 ![Five themes with Orchid selected](proof/orchid.png)
 
-Open **Settings → Themes** to preview a different palette. **Apply** saves the change. **Cancel** or Escape keeps your previous choice. The palette covers Neuron menus, player effects and the next startup animation. Your skin and native Minecraft screens keep their colors.
+Open **Settings → Themes** to preview a different palette. **Apply** saves the change. **Cancel** or Escape keeps your previous choice. The same skyline appears on Home and behind your character in [Settings](proof/settings.png). The palette covers Neuron menus, player effects and the next startup animation. Your skin and native Minecraft screens keep their colors.
 
 Neuron saves the choice locally in `config/neuron-theme.txt`. Later launches go from the animation straight to Home. A missing or invalid file brings the picker back. If saving fails, choose **Use for session** to continue until the next launch.
 
 ## Settings
 
-The [menu and button audit](MENU_AUDIT.md) lists modified, inaccessible and unmodified controls, including conditional entries.
+See the [skin preview](proof/skin.png), [accessibility overview](proof/accessibility.png), [keyboard](proof/controls.png) and [behavior settings](proof/behavior.png). The [menu and button audit](MENU_AUDIT.md) lists modified, inaccessible and unmodified controls, including conditional entries.
 
 **Accessibility** keeps the player on the left and groups the 24 Minecraft options on the right. The player fades into a skeleton in the selected theme. Hover or use Tab to focus on an area. Select **All categories** or press Escape to return to the overview. **Back** or Escape from the overview fades back to the player. Set **Motion → Distortion Effects** to zero to skip the fades and zoom.
 
@@ -55,11 +55,14 @@ Open Neuron as a Gradle project with JDK 25. Gradle provides the Kotlin 2.4.20 c
 | Area | Starting points |
 | --- | --- |
 | Startup, themes and settings | `LinkScreen.kt`, `ThemeScreen.kt`, `SettingsScreen.kt` and `RigScreen.kt` |
-| Server directory and connection | `ServersScreen.kt`, `Neuron.kt`, `Link.kt` and `ModReport.kt` |
+| Landscape artwork and shared controls | `tools/landscape.mjs`, `ThemeArt.kt`, `DeckScreen.kt` and `Theme.kt` |
+| Server directory and connection | `Cartridge.kt`, `ServersScreen.kt`, `Neuron.kt`, `Link.kt` and `ModReport.kt` |
 | Dungeon effects and holograms | `SceneStream.kt` decodes updates, `DungeonScene.kt` selects nearby objects and `ScenePlayer.kt` applies them in Minecraft |
 | Minecraft and Sodium hooks | `src/main/java/org/projectcardinal/neuron/mixin/` and `src/main/resources/neuron.mixins.json` |
 
-Run `./gradlew test` for the original Java regression suite and Kotlin packaging test. Test the built JAR in both a plain Fabric profile and one with Sodium installed when changing video hooks.
+The five 640 × 360 panoramas ship in the JAR. To change the artwork, edit `tools/landscape.mjs` in Neuron and run `node tools/landscape.mjs` with Node 24. Commit the regenerated PNGs in `src/main/resources/assets/neuron/textures/gui/`. Building or playing needs no Node installation.
+
+Run `./gradlew test` for the Java and Kotlin regression suites, including the panorama packaging check. Test the built JAR in both a plain Fabric profile and one with Sodium installed when changing video hooks.
 
 ### Bundled client mod
 
@@ -71,7 +74,9 @@ To retain the standard account checks, close Minecraft, set `enableMod` to `fals
 
 ## Cartridges
 
-![Rotating PCO cartridges with fictional sample servers](neuron-cartridges.png)
+![PCO cartridges for three offline test addresses](neuron-cartridges.png)
+
+The [empty library](proof/empty.png) opens the server editor when you select the blank cartridge. Each saved server gets a landscape cover based on its position in the library. A selected server can supply its own icon. The cartridge [makes one turn as it slides into place](proof/cartridges.gif), then rests at a slight angle with a gentle sway.
 
 Choose **Cartridges → + Add Server**. Enter a name and the public server address, then select **Save**. The port defaults to 25565. Use the mouse wheel, arrow keys, A/D or a neighboring cartridge to change selection. Zero Distortion Effects stops rotation and sliding.
 

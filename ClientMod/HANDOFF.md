@@ -4,6 +4,10 @@ The Kotlin/JVM client, Java mixins and tests live in [ProjectCardinal/Neuron](ht
 
 The Kotlin migration preserves the Fabric mod ID, link v2, inventory v1, both scene channels and the local directory and theme files. Stage, weapon mastery and live status use separate play channels. See [Floor 99](FLOOR_99.md) for the bridge, HUD, controls, demo and test limits. See the [client source guide](README.md#working-on-the-client) for the new file locations.
 
+## Client presentation
+
+The [cartridge gallery](neuron-cartridges.png) and [settings preview](proof/settings.png) use local artwork. The client reads the selected entry’s existing Minecraft status description and icon. The fallback cover follows list position and can change when another entry is removed. Cover art conveys no trust information. This UI revision requires no new packets, resource packs, server configuration or saved-directory migration.
+
 ## What runs where
 
 | Component | Responsibility | Status |
