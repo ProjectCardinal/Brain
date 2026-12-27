@@ -13,6 +13,7 @@
  */
 
 const { sign } = require('./auth');
+const { CHANNEL } = require('./scenes');
 
 class CardinalError extends Error {
   constructor(status, message, body) {
@@ -95,6 +96,36 @@ function createClient({
       return request('POST', '/internal/neuron/mods', {
         uuid, nonce: challenge.subarray(1).toString('hex'), mods,
       });
+    },
+    registerScene(definition) {
+      return request('POST', '/internal/neuron/scenes/register', definition);
+    },
+    // Create once per approved connection. send() must target that same connection.
+    sceneSender(uuid, challenge, send) {
+      if (!Buffer.isBuffer(challenge) || challenge.length !== 33 || challenge[0] !== 2 ||
+          typeof send !== 'function') throw new TypeError('Invalid scene connection.');
+      const nonce = challenge.subarray(1).toString('hex');
+      let queue = Promise.resolve(), needsSync = true, closed = false;
+      const deliver = command => {
+        const snapshot = structuredClone(command);
+        const delivery = queue.then(async () => {
+          if (closed) throw new Error('Closed scene stream.');
+          if (needsSync && snapshot.action !== 'SYNC_SCENE') throw new Error('Scene synchronization required.');
+          const result = await request('POST', '/internal/neuron/scene', { uuid, nonce, command: snapshot });
+          if (result.channel !== CHANNEL || !Array.isArray(result.frames) ||
+              !result.frames.length || result.frames.length > 128) throw new Error('Invalid scene response.');
+          for (const encoded of result.frames) {
+            const frame = Buffer.from(encoded, 'base64');
+            if (frame.length > 8192 || frame[0] !== 2) throw new Error('Invalid scene frame.');
+            if (closed || await send(CHANNEL, frame) === false) throw new Error('Stale scene stream.');
+          }
+          needsSync = snapshot.action === 'CLEAR_SCENE';
+        });
+        queue = delivery.catch(() => { needsSync = true; });
+        return delivery;
+      };
+      deliver.close = () => { closed = true; };
+      return deliver;
     },
     get: (path) => request('GET', path),
     post: (path, body = {}) => request('POST', path, body),

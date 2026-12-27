@@ -27,6 +27,7 @@ const { getFloorSizeBlocks } = require('./anchors');
 const { SKILL_TREE } = require('./skills');
 const { createVerifier } = require('./auth');
 const { validateMods } = require('./neuron');
+const { CHANNEL, validateScene, sceneStream } = require('./scenes');
 const { networkIdentity } = require('./neuron-identity');
 const { log } = require('./util');
 
@@ -75,6 +76,7 @@ function createCardinal({
   if (!db) throw new TypeError('createCardinal requires a database (see openDatabase()).');
   const blockedMods = new Set(neuronBlockedMods.map(id => id.trim()).filter(Boolean));
   const pendingReports = new Map();
+  const scenes = new Map();
   if (neuronKey && (neuronKey.type !== 'private' || neuronKey.asymmetricKeyType !== 'ed25519')) {
     throw new TypeError('NEURON_KEY_FILE must contain an Ed25519 private key.');
   }
@@ -500,6 +502,8 @@ function createCardinal({
         throw new HttpError(409, `Player is active on node "${player.ownerNode}". Use a transfer token to move them.`);
       }
       player.ownerNode = node;
+      scenes.delete(player.uuid);
+      pendingReports.delete(player.uuid);
       db.savePlayer(player, node);
       res.json(player.toJSON());
     } catch (err) {
@@ -534,7 +538,8 @@ function createCardinal({
       const signature = crypto.sign(null, message, neuronKey).toString('base64');
       const now = Date.now();
       for (const [id, pending] of pendingReports) if (pending.until <= now) pendingReports.delete(id);
-      pendingReports.set(uuid, { node, nonce, until: now + 15000 });
+      scenes.delete(uuid);
+      pendingReports.set(uuid, { node, nonce, protocol, until: now + 15000 });
       db.logAudit({ playerUuid: uuid, action: 'neuron.link_issued', source: node, detail: { protocol, version } });
       res.json({ signature });
     } catch (err) {
@@ -557,16 +562,46 @@ function createCardinal({
       const allowed = ids.has('neuron') && !blocked.length;
       db.logAudit({ playerUuid: uuid, source: node, action: 'neuron.mods_checked',
         detail: { count: mods.length, allowed, blocked } });
+      if (allowed && pending.protocol === 2) scenes.set(uuid, { node, nonce, encode: sceneStream() });
       res.json({ allowed, blocked });
     } catch (err) {
       next(err);
     }
   });
 
+  app.post('/internal/neuron/scenes/register', (req, res, next) => {
+    try {
+      if (!identity || !['main', 'dungeon'].includes(source(req))) throw new HttpError(403, 'Invalid scene publisher.');
+      const definition = payload(req);
+      const entries = validateScene(definition).size;
+      db.saveScene(definition);
+      db.logAudit({ action: 'neuron.scene_registered', source: source(req), detail: { id: definition.id, entries } });
+      res.json({ id: definition.id, entries });
+    } catch (err) { next(err); }
+  });
+
+  app.post('/internal/neuron/scene', (req, res, next) => {
+    try {
+      const { uuid, nonce, command } = payload(req);
+      const session = scenes.get(uuid);
+      if (!session || session.node !== source(req) || session.nonce !== nonce ||
+          requirePlayer(uuid).ownerNode !== session.node) throw new HttpError(409, 'No approved scene session.');
+      let definition;
+      if (command?.action === 'SYNC_SCENE') {
+        if (typeof command.dungeonId !== 'string') throw new HttpError(400, 'Missing dungeon ID.');
+        definition = db.loadScene(command.dungeonId);
+        if (!definition) throw new HttpError(404, 'Dungeon scene is not registered.');
+      }
+      const frames = session.encode(command, definition);
+      res.json({ channel: CHANNEL, frames: frames.map(buffer => buffer.toString('base64')) });
+    } catch (err) { next(err); }
+  });
+
   app.post('/players/:uuid/quit', (req, res, next) => {
     try {
       const player = requirePlayer(req.params.uuid);
       player.ownerNode = 'offline';
+      scenes.delete(player.uuid);
       pendingReports.delete(player.uuid);
       db.savePlayer(player, 'offline');
       res.json({ ok: true, flushed: true, uuid: player.uuid });
@@ -581,6 +616,7 @@ function createCardinal({
       const removed = registry.removeByUuid(uuid);
       const dbRemoved = db.deletePlayerByUuid(uuid);
       if (!removed && !dbRemoved) throw new HttpError(404, 'Player not found');
+      scenes.delete(uuid);
       pendingReports.delete(uuid);
       db.logAudit({ playerUuid: uuid, action: 'player.delete', source: source(req) });
       const dualBlades = reconcileDualBladesHolder();
@@ -742,6 +778,7 @@ function createCardinal({
       const player = registry.getByUuid(result.playerUuid);
       if (player) player.ownerNode = result.targetServer;
       pendingReports.delete(result.playerUuid);
+      scenes.delete(result.playerUuid);
       db.logAudit({
         playerUuid: result.playerUuid,
         action: 'player.transfer',

@@ -1,5 +1,7 @@
 # SAOMainServer — Deterministic Worldgen Anchor Blueprint
 
+For client-only landmarks, floor ambience and holograms, follow the [shared scene v2 guide](../SAODungeonServer/SCENES.md). Use the main node's approved link and actual world dimension. Close the scene sender before transferring a player. The dungeon node starts its own sync after the destination pack loads.
+
 ## The Actual Goal
 Guarantee that **every self-hosted server** places all **6–7 Towns** and **like 8 Quest Monuments** (assume `5×6 chunks` = `80×96 blocks`) at the **exact same `(x, y, z)` coordinates** (e.g., Floor 33 custom Excalibur quest at `500, 12, 300`), even if **terrain between landmarks is randomly generated.**
 

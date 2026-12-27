@@ -83,4 +83,10 @@ The selected cartridge checks Minecraft's server status after scrolling stops. *
 
 Neuron sends the installed Fabric mod IDs, names and versions to the server after link verification. It automatically accepts valid server resource packs without a separate consent prompt. Approve only networks you trust. Offers require an HTTPS URL and lowercase 40-character SHA-1. Minecraft handles download, cache, hash checking, application and removal.
 
+## Dungeon scenes
+
+After the server pack loads, a compatible node can send a dungeon-wide effect, prioritized room effects and positioned holograms. Neuron switches effects locally as you move. A boss phase can change one shader without replacing every hologram. Set **Accessibility → Motion → Distortion Effects** to zero for instant changes. Leaving the level clears the scene.
+
+Scene v2 supports 4,096 objects per snapshot and shows up to 128 nearby models within 128 blocks. See the [server setup, example pack and integration instructions](../SAODungeonServer/SCENES.md) and [public binary layout](protocol-spec.md#scene-v2). A connected game-node plugin is required.
+
 The planned HUD, input capture and [System Panel](NEURON_SYSTEM_PANEL.md) are separate features.

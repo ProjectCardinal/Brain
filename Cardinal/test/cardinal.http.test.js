@@ -178,6 +178,60 @@ test('Neuron inventories require a current link and return a single use policy d
   }
 });
 
+test('scene registration persists and only the current approved link receives ordered frames', async t => {
+  const { privateKey: neuronKey } = crypto.generateKeyPairSync('ed25519');
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'cardinal-scenes-'));
+  const dbPath = path.join(folder, 'brain.sqlite');
+  const uuid = crypto.randomUUID();
+  const demo = require('../../SAODungeonServer/example-scene/floor_99.json');
+  const def = { ...demo, holograms: Array.from({ length: 64 }, (_, i) => ({ ...demo.holograms[0], id: 'm' + i })) };
+  let host = await boot({ dbPath, neuronKey });
+  t.after(async () => { await host.close(); fs.rmSync(folder, { recursive: true, force: true }); });
+  assert.deepEqual(await host.client.registerScene(def), { id: def.id, entries: 66 });
+  assert.equal(await status(host.client.registerScene({ ...def, holograms: [null] })), 400);
+  await host.close();
+  host = await boot({ dbPath, neuronKey });
+  const node = host.client;
+  const dungeon = createClient({ baseUrl: host.baseUrl, node: 'dungeon', secret: SECRET });
+  const challenge = Buffer.concat([Buffer.from([2]), crypto.randomBytes(32)]);
+  const sync = { action: 'SYNC_SCENE', instanceId: 'run_1', dungeonId: def.id, dimension: 'minecraft:overworld' };
+  const delta = { action: 'UPDATE_AMBIENCE', instanceId: sync.instanceId, zone: 'boss_room', shader: 'ice' };
+  const frames = [];
+  const send = node.sceneSender(uuid, challenge, async (channel, bytes) => {
+    assert.equal(channel, 'projectcardinal:scene_v2');
+    frames.push([bytes[1], bytes.readInt32BE(2)]);
+  });
+  await node.post('/players', { uuid, username: 'DungeonTester' });
+  await node.post('/players/' + uuid + '/join', { node: 'main' });
+  await node.neuronLink(uuid, challenge);
+  assert.equal(await status(send(sync)), 409);
+  await node.neuronMods(uuid, challenge, [{ id: 'neuron', name: 'Neuron', version: '26.4' }]);
+  assert.equal(await status(dungeon.sceneSender(uuid, challenge, () => {})(sync)), 409);
+  assert.equal(await status(send({ ...sync, dungeonId: 'missing' })), 404);
+  await Promise.all([send(sync), send(delta)]);
+  assert.deepEqual(frames, [[0,1],[0,1],[0,1],[4,2]]);
+  const fail = node.sceneSender(uuid, challenge, () => { throw new Error('connection lost'); });
+  await assert.rejects(fail(sync), /connection lost/);
+  await assert.rejects(fail(delta), /synchronization required/);
+  await send(sync);
+  const stopped = node.sceneSender(uuid, challenge, () => assert.fail('stale delivery'));
+  const queued = stopped(sync);
+  stopped.close();
+  await assert.rejects(queued, /Closed scene stream/);
+  const { token } = await node.post('/internal/transfer-token', { uuid, targetServer: 'dungeon' });
+  await dungeon.post('/internal/consume-transfer-token', { token });
+  assert.equal(await status(send(delta)), 409);
+  const next = Buffer.concat([Buffer.from([2]), crypto.randomBytes(32)]);
+  await dungeon.neuronLink(uuid, next);
+  await dungeon.neuronMods(uuid, next, [{ id: 'neuron', name: 'Neuron', version: '26.4' }]);
+  const enter = dungeon.sceneSender(uuid, next, (channel, b) => frames.push([b[1], b.readInt32BE(2)]));
+  await enter(sync);
+  await enter({ action: 'CLEAR_SCENE', instanceId: sync.instanceId });
+  assert.deepEqual(frames.at(-1), [5,2]);
+  await dungeon.post('/players/' + uuid + '/quit');
+  assert.equal(await status(enter(sync)), 409);
+});
+
 test('Neuron signing stays disabled without a key or in unsigned loopback mode', async () => {
   const { privateKey } = crypto.generateKeyPairSync('ed25519');
   for (const options of [{}, { dev: true, neuronKey: privateKey }, { secret: '', neuronKey: privateKey }]) {

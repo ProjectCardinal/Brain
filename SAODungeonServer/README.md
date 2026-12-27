@@ -10,6 +10,10 @@ Offload small instanced boss fights and **MythicDungeons** rooms onto a separate
 4. SAODungeonServer calls `POST /internal/consume-transfer-token` `{token}`: the player's `ownerNode` becomes `dungeon` and the response carries their full state to hydrate from.
 5. While `ownerNode = dungeon`, `join` on any other node is refused with 409 (session lock).
 
+## Visuals on entry, during the run and on exit
+
+Follow the [scene v2 setup](SCENES.md) to register a template and build its pack. After token consumption, repeat link verification and mod approval. When the destination level and pack are ready, send each participant a full sync bound to that run. Apply live ambience and model edits on encounter events. Clear before same-world exit and close the sender on transfer. Use the [Java adapter](bridge/DungeonScenes.java) in the Paper integration.
+
 ## Paying out a finished run
 SAODungeonServer calls **once per run**, *before* sending players home:
 

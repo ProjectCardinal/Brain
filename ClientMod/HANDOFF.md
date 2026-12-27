@@ -8,8 +8,9 @@ Client implementation and tests live in [ProjectCardinal/Neuron](https://github.
 | --- | --- | --- |
 | Fabric | Menu, local directory, challenge, proof verification and pack policy | Implemented |
 | Private Brain | Check the owning node, sign the challenge, evaluate one inventory per link, audit decisions | Enabled on signed production hosts |
-| Game node helpers | Collect mod frames and encode timed scenes | [Cardinal/neuron.js](../Cardinal/neuron.js) provides the Node reference implementation |
-| Paper bridge | Tie the channel to the authenticated Minecraft connection, claim and release sessions, offer packs | Reference adapter in [Cardinal/client.js](../Cardinal/client.js), Paper plugin pending |
+| Dungeon scenes | Persist templates, issue per-link snapshots and edits | [Cardinal/scenes.js](../Cardinal/scenes.js) and [operator guide](../SAODungeonServer/SCENES.md) |
+| Game node helpers | Collect mod frames, send legacy snapshots or queue scene v2 | [v1 encoder](../Cardinal/neuron.js) and [Node adapter](../Cardinal/client.js) |
+| Paper bridge | Tie the channel to the authenticated Minecraft connection, claim and release sessions, offer packs | [Java scene adapter](../SAODungeonServer/bridge/DungeonScenes.java) ready to integrate. Full Paper plugin pending |
 | Velocity | Forward configuration traffic on the same authenticated connection | Requires integration testing |
 
 The link verifies continuity with a network the player approved. It grants no roles or gameplay permissions. A modified client can bypass its own menus. The server must still enforce every permission and never accept client-supplied identity. Keep Brain private. Never share a node secret, signing key or private service URL with Neuron.
@@ -71,6 +72,21 @@ Hold configuration until an explicit `allowed: true` arrives. Reject timeouts, e
 
 ### Sending a scene
 
+Use the [dungeon setup and integration guide](../SAODungeonServer/SCENES.md) for the sample pack, registration command, Java and Node adapters, action table and staging checks. The [public scene v2 specification](protocol-spec.md#scene-v2) describes the independent binary implementation.
+
+**Private Brain HTTP** — Both endpoints require normal signed calls from the main or dungeon node. Wrap the following bodies in the usual `data` envelope.
+
+| Endpoint | Request body | Response |
+|---|---|---|
+| `POST /internal/neuron/scenes/register` | [Full dungeon definition](../SAODungeonServer/example-scene/floor_99.json) | `{id, entries}`. Upserts the template in SQLite schema 4. Requires an enabled network identity. |
+| `POST /internal/neuron/scene` | `{uuid, nonce, command}` from the current approved v2 link | `{channel, frames}` with an ordered array of Base64 payloads. Decode each frame once before sending. |
+
+Use the original link challenge's 32 nonce bytes as lowercase hex, excluding the version. The server verifies the owning node, UUID and current nonce. An accepted v2 mod inventory opens a fresh stream. The latest link, new claim, transfer consumption, quit or deletion invalidates old state. Live edits are session-local. Brain restart requires linking again. A bad command returns 400, an unknown template returns 404 and a stale stream returns 409.
+
+**Delivery** — Only send after the destination level and pack are ready. Serialize operations per player. Start with `SYNC_SCENE`, then issue deltas. A sync may span 128 frames and 4,096 entries. The client activates the replacement only after the last page. A failed delivery requires a new sync and replay of current encounter effects. The adapter's completion indicates that the node dispatched the packets. It does not confirm client rendering. Clear on a same-world exit and discard the connection's queue on transfer. Keep the private HTTP route, credentials and player nonce off the play channel.
+
+### Legacy scene v1
+
 **Play, server to client** — Send `projectcardinal:scene` after the pack applies. Each message replaces the previous snapshot. Use an empty snapshot to clear it. The packet limit is 8,192 bytes and 32 entries. All integers and floats are big-endian.
 
 | Field | Encoding |
@@ -83,7 +99,7 @@ Hold configuration until an explicit `allowed: true` arrives. Reject timeouts, e
 
 Delay starts at the first client tick after receipt. Delay can be zero and duration must be positive. Both are capped at 1,728,000 ticks. Send a new snapshot after a level change. The client clears visuals on disconnect or reconfiguration.
 
-For example, use a type 1 zone around floor 99 with asset `hellish` and a type 2 model at `700 42 300` with asset `aincrad`. Supply `assets/projectcardinal/post_effect/hellish.json` and `assets/projectcardinal/items/aincrad.json` with their dependencies in the applied pack. If the authoring tree uses separate `Shaders/` and `Resources/` directories, package them into a standard Minecraft ZIP with `pack.mcmeta` and `assets/` at the root. Scene packets select pack assets by ID and carry no shader source. No sample assets or standalone shader loader are bundled.
+For example, use a type 1 zone around floor 99 with asset `hellish` and a type 2 model at `700 42 300` with asset `aincrad`. Supply `assets/projectcardinal/post_effect/hellish.json` and `assets/projectcardinal/items/aincrad.json` with their dependencies in the applied pack. These are illustrative names. The [working example](../SAODungeonServer/example-scene) uses `dusk`, `red`, `ice` and `xyz`. Scene packets select pack assets by ID and carry no shader source.
 
 The following example uses a sample dimension ID. Substitute the actual level key. Send the returned buffer as the custom payload body on the game connection. Use `scenePacket([])` to clear the scene early.
 
@@ -99,7 +115,7 @@ const bytes = scenePacket([
 
 ## Acceptance checks before rollout
 
-- Run `npm ci` and `node --test Cardinal/test/cardinal.http.test.js Cardinal/test/neuron.test.js Cardinal/test/neuron-identity.test.js` from the root, then [build and test the mod](README.md).
-- Check a fresh profile, reduced motion, keyboard skip, Settings and back, first-use warning, empty directory, a valid entry, first-use cancellation, identity changes, forgotten trust and Quick Play.
+- Run `npm ci` and `npm test` from the root, then [build and test the mod](README.md). Test the [v2 dungeon example](../SAODungeonServer/SCENES.md#staging-checklist) with the deployed bridge.
+- Check a fresh profile, reduced motion, keyboard skip, Settings and back, direct Cartridges entry, empty directory, a valid entry, first-use cancellation, identity changes, forgotten trust and Quick Play.
 - On a staging proxy verify that a missing, late, wrong-key or replayed proof prevents play. Check automatic pack application, hash mismatch, an early pack offer, inventory frame ordering, zone boundaries and model cleanup.
 - Confirm an audited main link, transfer-token consumption and a fresh dungeon proof, then quit and reconnect. Verify one approval across all phases and no stale session lock. A different identity must be blocked.

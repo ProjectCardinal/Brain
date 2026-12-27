@@ -1,6 +1,6 @@
 # Public Neuron protocol for Minecraft Java 26.4
 
-**Link version 2 · Mod inventory version 1 · Scene version 1**
+**Link version 2 · Mod inventory version 1 · Scene versions 1 and 2**
 
 Independent hosts can implement this protocol without a central registry, a ProjectCardinal account or an issued certificate. Any compatible implementation can advertise and use it. Trust on first use remembers a network's identity for a local cartridge. It cannot establish who operates a new server, whether the software is genuine or whether a player has an unmodified client. Compare the network ID with the host over an independent channel if needed. Always enforce game permissions on the server.
 
@@ -51,6 +51,8 @@ Each object has exactly those three string fields. IDs match `^[a-z][a-z0-9_-]{0
 
 After the proof and mod check, offer a standard Minecraft resource pack over HTTPS with a 40-character lowercase hexadecimal SHA-1. Do not include URL credentials or a fragment. Wait for a successful pack application before referencing assets. The network approval covers subsequent valid offers on that verified connection.
 
+### Scene v1
+
 Channel `projectcardinal:scene`, play, game node → client. A snapshot begins with `01` and an unsigned byte count from 0 through 32. The maximum is 8,192 bytes. Send `01 00` to clear. Each entry is encoded as follows, with all multibyte fields big-endian.
 
 | Field | Encoding |
@@ -63,6 +65,38 @@ Channel `projectcardinal:scene`, play, game node → client. A snapshot begins w
 | Type 2 tail | XYZ as three IEEE 754 doubles followed by a 32-bit float scale from 0.125 to 32 |
 
 Coordinates must be finite with absolute X and Z at most 30,000,000 and absolute Y at most 4,096. No trailing bytes. Age starts at zero on the first tick after receipt. Both time and zone bounds include the lower bound and exclude the upper bound. The first matching zone wins. Models render within 128 blocks. A new snapshot replaces the old one. Reconfiguration, level change and disconnect clear the scene. See [pack layout and example packets](HANDOFF.md#sending-a-scene).
+
+### Scene v2
+
+Send binary custom payloads on `projectcardinal:scene_v2` during play, after verification, mod approval and successful pack application. Check the connection's advertised channels. Use v1 for legacy clients only if the desired scene can be represented there. Link v2 feature mask `07` is unchanged and does not by itself advertise scene v2. Once the first v2 snapshot commits, the client ignores v1 for the rest of this level. See the [dungeon guide](../SAODungeonServer/SCENES.md) and [reference encoder](../Cardinal/scenes.js).
+
+Each payload is at most 8,192 bytes. Integers and IEEE 754 floats are big-endian. `u` means unsigned, `i` signed and `f` floating point. Strings use one u8 length followed by that many ASCII bytes. IDs match `[a-z0-9_-]{1,64}`. This applies to the instance, zone, hologram and asset names. Only the global shader may be empty, meaning no global effect. Dimensions have the v1 format. Coordinates are three f64 values in X, Y, Z order with the same limits as v1. Reject non-finite values and trailing bytes.
+
+**Common header** — `u8 version=2, u8 opcode, i32 revision, string instanceId`. Revisions start at 1 and increase per player link across instance changes. Each operation consumes one revision. All pages of a single sync use the same revision. Re-link before exceeding 2,147,483,647.
+
+| Opcode | Payload after header | Meaning |
+|---|---|---|
+| 0 | u16 page, u16 pages, string dimension, string global, u16 transitionTicks, u8 count, entries | Start or continue a complete replacement |
+| 1 | string global, u16 transitionTicks | Set or clear default ambience |
+| 2 | One entry including its type | Insert or replace that ID, restarting only its timer |
+| 3 | string id | Remove one zone or hologram |
+| 4 | string zone, string shader, u16 transitionTicks | Change one zone's effect, preserving geometry, priority and timer |
+| 5 | No payload | Clear the instance immediately |
+
+**Entry prefix** — `u8 type, string id, string asset, i32 delayTicks, i32 durationTicks`. The ID is unique across both kinds within the snapshot. An update cannot change an ID's kind. Both tick counts are 0–1,728,000. Zero duration means persistent. Start at tick zero on commit or upsert. The interval includes the start and excludes the end. Expired IDs stay registered until removed or replaced.
+
+| Type | Remaining fields | Client behavior |
+|---|---|---|
+| 1 | XYZ from, XYZ to, i16 priority, u16 transitionTicks | Each minimum is strictly less than its maximum. Include minima, exclude maxima. Highest priority wins, then smallest ASCII ID. Skip missing effect files and fall back to the global shader. |
+| 2 | XYZ position, f32 scale, f32 rx, f32 ry, f32 rz | Scale 0.125–32. Euler XYZ angles in degrees from −360 to 360. Show up to 128 nearest available item displays within 128 blocks, breaking ties by ID. |
+
+Transition length is 0–200 client ticks. A nonzero transition eases through a brief dim with the effect swap at midpoint. Zero or one tick switches immediately. Returning to no effect can use the outgoing fade. Zero Distortion Effects disables transitions. Shader IDs resolve to `assets/projectcardinal/post_effect/<id>.json`, model IDs to `assets/projectcardinal/items/<id>.json`. No executable shader source, file paths or URLs travel in these messages.
+
+**Ordering and recovery** — Send 1–128 pages in order from page 0. All pages repeat identical metadata. Non-final pages carry 32 entries, the last carries 1–32, or zero for a single page with no objects. Maximum 4,096 entries. The client stages a single replacement for up to 600 client ticks while continuing the previous scene. A newer sync can supersede it. The last valid page commits the whole snapshot and starts its timers. The dimension must match the actual client level.
+
+Send edits only after the final page, on the same instance with the next consecutive revision. The client ignores stale, malformed or out-of-scope edits. A matching clear or a fresh sync may advance past missed revisions. On delivery failure, send a new full sync at a higher revision and replay current encounter overrides. There is no application-level acknowledgement. Disconnect, reconfiguration and level replacement discard visuals and staging. Resend after the destination level and pack are ready.
+
+Example bytes for changing `boss_room` in `run_1` to `ice` over 40 ticks at revision 2 are `0204000000020572756e5f3109626f73735f726f6f6d036963650028`.
 
 ## Planned gameplay extensions
 

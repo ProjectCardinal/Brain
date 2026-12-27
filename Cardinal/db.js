@@ -12,6 +12,8 @@
  * Tables:
  *   items, players, inventory, player_skills, server_variables, transfer_tokens   (v1)
  *   audit_log, boss_clears, reward_claims + items.crucible_id / items.tags_json   (v2)
+ *   historical profiling and mob definitions                                    (v3)
+ *   neuron_scenes                                                              (v4)
  */
 
 const fs = require('node:fs');
@@ -138,6 +140,13 @@ const MIGRATIONS = [
     name: 'permanent historical profiling, mob definitions, and mob skill definitions',
     up(db) {
       createHistoricalProfiler(db);
+    },
+  },
+  {
+    version: 4,
+    name: 'Neuron dungeon visual definitions',
+    up(db) {
+      db.exec('CREATE TABLE IF NOT EXISTS neuron_scenes (id TEXT PRIMARY KEY, definition TEXT NOT NULL)');
     },
   },
 ];
@@ -446,6 +455,15 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
     /** Keeps only the newest `keepRows` audit rows. */
     pruneAudit(keepRows = 100_000) {
       return pruneAuditStmt.run(Math.max(1, Math.floor(keepRows))).changes;
+    },
+
+    saveScene(definition) {
+      db.prepare('INSERT INTO neuron_scenes VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET definition=excluded.definition')
+        .run(definition.id, JSON.stringify(definition));
+    },
+    loadScene(id) {
+      const row = db.prepare('SELECT definition FROM neuron_scenes WHERE id = ?').get(id);
+      return row ? JSON.parse(row.definition) : null;
     },
 
     // ---- boss clears ----
