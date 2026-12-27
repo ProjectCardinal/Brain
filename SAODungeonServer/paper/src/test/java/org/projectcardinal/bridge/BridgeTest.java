@@ -53,6 +53,16 @@ class BridgeTest {
             assertTrue(policy.get("allowed").getAsBoolean());
             var stage=api.call(route+"stage",Map.of("uuid",uuid,"nonce",nonce,"definition",Map.of("world","minecraft:overworld")));
             assertEquals(1,stage.get("revision").getAsInt());
+            long seq=0;
+            for (String weapon : List.of("sword","archery","claymore")) {
+                var report=api.call(route+"mastery",Map.of("uuid",uuid,"nonce",nonce,"weapon",weapon,"sequence",++seq));
+                assertEquals("projectcardinal:mastery",report.get("channel").getAsString());
+                var raw=Base64.getDecoder().decode(report.get("frame").getAsString());
+                var trees=com.google.gson.JsonParser.parseString(new String(raw,StandardCharsets.UTF_8))
+                    .getAsJsonObject().getAsJsonArray("trees");
+                assertEquals(3,trees.size());
+                for (int i=0;i<seq;i++) assertEquals(10,trees.get(i).getAsJsonObject().get("xp").getAsInt());
+            }
             var release=api.call(route+"release",Map.of("uuid",uuid,"lease",admit.get("lease")));
             assertTrue(release.get("released").getAsBoolean());
         } finally {

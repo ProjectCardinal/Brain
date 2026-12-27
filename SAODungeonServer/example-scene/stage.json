@@ -116,18 +116,6 @@
       "pitch": 0
     }
   ],
-  "characters": [
-    {
-      "id": "vanguard",
-      "name": "Vanguard",
-      "details": "Front line / shield"
-    },
-    {
-      "id": "scout",
-      "name": "Scout",
-      "details": "Ranged / light armour"
-    }
-  ],
   "panels": [
     {
       "id": "relay",

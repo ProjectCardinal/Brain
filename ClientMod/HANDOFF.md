@@ -25,6 +25,14 @@ The link verifies continuity with a network the player approved. It grants no ro
 4. Use one stable public proxy address and the same Brain service for every backend on a network. The forwarding proxy must authenticate the profile. A single direct server can use its own online-mode profile and the same bridge flow. Backend transfers use the existing one-time transfer token. Do not send an external Minecraft transfer packet.
 5. Build and configure [CardinalBridge](FLOOR_99.md#run-a-paper-node). Verify configuration messages pass through Velocity before public deployment.
 
+## One player, one character
+
+The signed-in Minecraft UUID owns one persistent character on a Brain network. All weapon lines share the player's existing inventory, status and currency. The existing SQLite player_skills table stores independent level and XP records for iron_sword_basics, archery_basics and claymore_basics. Untouched lines display zero. Existing saves require no schema migration. The old role picker never saved separate characters.
+
+The [Paper bridge](../SAODungeonServer/paper) listens for uncancelled positive damage against hostile mobs. A direct sword attack counts toward Sword. A sword or custom melee item with the persistent data string `projectcardinal:weapon` set to `claymore` counts toward Claymore. A bow or crossbow arrow counts toward Archery using its firing weapon, even if the shooter has switched items. Item display names have no effect. The bridge counts at most one hit per player every ten ticks across all weapons. It never accepts training claims from the client.
+
+The starting balance is 10 XP per qualifying hit, 100 XP per level and a limit of 1000 levels per weapon. Adjust the constants and thresholds in [skills.js](../Cardinal/skills.js) together with the [wire contract](protocol-spec.md#weapon-mastery-v1) if you change the scale. Non-unique nodes unlock automatically when the weapon level and prerequisites are satisfied. Dual Blades keeps its separate unique award rule. Implement each active ability in gameplay code and check the persisted skill before executing it.
+
 ## Wire contract
 
 Use the [public protocol specification](protocol-spec.md) for byte layouts, feature flags, identity checks, timeouts and scene formats. Brain only accepts signed private requests from game nodes. Use [the existing signed headers](../Cardinal/auth.js) over the exact request body. The [reference client](../Cardinal/client.js) handles the signing.

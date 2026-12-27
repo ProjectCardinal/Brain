@@ -1,6 +1,6 @@
 # Public Neuron protocol for Minecraft Java 26.4
 
-**Link version 2 · Mod inventory version 1 · Scene versions 1 and 2 · Stage version 1**
+**Link version 2 · Mod inventory version 1 · Scene versions 1 and 2 · Stage version 1 · Weapon mastery version 1**
 
 Independent hosts can implement this protocol without a central registry, a ProjectCardinal account or an issued certificate. Any compatible implementation can advertise and use it. Trust on first use remembers a network's identity for a local cartridge. It cannot establish who operates a new server, whether the software is genuine or whether a player has an unmodified client. Compare the network ID with the host over an independent channel if needed. Always enforce game permissions on the server.
 
@@ -108,14 +108,13 @@ These optional play channels supplement scene v2. Each body is one UTF-8 JSON ob
 
 **Server → client** uses `projectcardinal:stage` with a maximum of 30,000 bytes. Each snapshot replaces the previous presentation, resets elapsed ticks, removes old displays, clears target lock and restarts any camera track. Use increasing positive integer revisions per approved session. The client ignores stale revisions for its active level and snapshots for other dimensions. Send a fresh snapshot after switching worlds. An envelope containing just `v`, `revision` and `world` clears Stage content. Scene v2 has its own lifecycle.
 
-Use plain text up to 128 characters, short labels where possible, lowercase IDs matching `[a-z0-9_-]{1,64}`, finite coordinates in XYZ order and 20 ticks per second. Each action ID must be unique across roles, skills, buttons and projections. Use 1 for an enabled flag and 0 for disabled.
+Use plain text up to 128 characters, short labels where possible, lowercase IDs matching `[a-z0-9_-]{1,64}`, finite coordinates in XYZ order and 20 ticks per second. Each action ID must be unique across skills, buttons and projections. Use 1 for an enabled flag and 0 for disabled.
 
 | Field | Behavior |
 | --- | --- |
-| `floor`, `title`, `character`, `quest`, `notice` | HUD labels and a temporary notification |
+| `floor`, `title`, `quest`, `notice` | HUD labels and a temporary notification |
 | `stamina`, `combat`, `safe`, `lock` | Stamina fraction and flags for combat, safe zone and hostile mob lock |
 | `party`, `skills` | Up to eight entries each. Party has name and hp. Skills have id, name and initial cooldown in ticks. |
-| `characters`, `choose` | Up to 12 choices with id, name and optional details. Set choose to 1 to open the picker. |
 | `panels`, `open` | Up to 16 pages with id, title and up to 48 rows. Each row has label, optional inventory slot index and optional action ID. Set open to a custom page ID. |
 | `environment`, `zones` | Global settings with up to 64 zone overrides. Each has id, from inclusive, to exclusive, optional integer priority and the overridden fields. Highest priority wins, then lowest ID. |
 | `objects` | Up to 128 extra displays. Each needs id, at and either text or a model ID. |
@@ -128,7 +127,7 @@ The music and ambience fields crossfade looping sound events from `assets/projec
 
 Display options include start and duration in ticks, radius up to 128 blocks, scale from 0.125 to 12, billboard, text opacity, spin in degrees per second, bob in blocks and a period of 4 to 12,000 ticks. Set end for a round trip, follow to an entity ID for relative coordinates, lod for a model beyond 32 blocks, or frames to up to 16 objects with a model ID each. An action can be requested within six blocks with line of sight. Recheck range on the game node.
 
-**Client → server** uses `projectcardinal:action` with a maximum of 256 bytes. A request such as `{"revision":1,"action":"inspect"}` contains only the revision and advertised action ID. Neuron waits four ticks between sends. Brain rejects unknown IDs, stale revisions and intervals below 175 ms. A role selection returns a replacement stage with the selected name and no intro. A repeated request may still arrive later. Enforce gameplay permissions and idempotency for rewards on the server.
+**Client → server** uses `projectcardinal:action` with a maximum of 256 bytes. A request such as `{"revision":1,"action":"inspect"}` contains only the revision and advertised action ID. Neuron waits four ticks between sends. Brain rejects unknown IDs, stale revisions and intervals below 175 ms. A repeated request may still arrive later. Enforce gameplay permissions and idempotency for rewards on the server.
 
 **Private node interface** uses the signed HTTP data envelope from the [handoff](HANDOFF.md). POST under `/internal/neuron/`. Only the game node knows the connected UUID, lease and challenge nonce. The client receives the decoded frame bytes.
 
@@ -138,7 +137,27 @@ Display options include start and duration in ticks, radius up to 128 blocks, sc
 | prepare | uuid, lease, target | One-use transfer for main or dungeon with expiresInMs. Brain keeps the ticket. |
 | release | uuid, lease | Release only the current lease. A pending transfer can still complete. |
 | stage | uuid, nonce, definition | channel, revision, Base64 frame. Brain supplies v and revision. |
-| action | uuid, nonce, request | kind, action and optional update with a new frame. Rejects invalid sessions and unavailable actions. |
+| action | uuid, nonce, request | kind and action. Rejects invalid sessions and unavailable actions. |
+
+## Weapon mastery v1
+
+Every authenticated UUID has one character in the network. A player's name comes from the Minecraft connection. Stage fields `character`, `characters` and `choose` are ignored. The old picker and role actions have been removed. Weapon skills remain available together, independent of the current loadout.
+
+**Server → client** uses `projectcardinal:mastery` with a maximum of 16,384 bytes of UTF-8 JSON. Send a complete snapshot on admission after pack acceptance and after each accepted training event. There is no client XP packet. A snapshot can change the skill menu without changing the scene, timers, camera, lock or available action IDs.
+
+```json
+{"v":1,"sequence":39,"trees":[
+  {"id":"sword","name":"Sword","level":1,"xp":20,"nodes":[]},
+  {"id":"archery","name":"Archery","level":2,"xp":10,"nodes":[
+    {"name":"Steady Aim","at":120,"unlocked":false,"requires":[]}
+  ]},
+  {"id":"claymore","name":"Claymore","level":0,"xp":60,"nodes":[]}
+]}
+```
+
+Use a nonnegative, increasing sequence per link starting at 0. Neuron ignores older and duplicate snapshots and clears progress on reconfiguration or disconnect. Each of up to 16 trees has a distinct ID, level from 0 to 1000, remaining XP from 0 to 99 and up to 32 nodes. A node includes its mastery threshold, unlock status and up to eight prerequisite labels. The skill menu is read-only. An unlocked node does not authorize a client action.
+
+On the signed private route `POST /internal/neuron/mastery`, send the authenticated uuid and nonce to fetch a snapshot. Include weapon (`sword`, `archery` or `claymore`) and a strictly increasing positive integer sequence to record one qualifying hit. Reject stale links and duplicate sequences. The response carries the channel and a Base64 frame. Brain determines the XP amount and persists changes in player_skills. Sequences restart on transfer, saved mastery continues across nodes. See [the bridge rules](HANDOFF.md#one-player-one-character).
 
 ## Planned gameplay extensions
 

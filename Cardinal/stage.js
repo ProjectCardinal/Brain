@@ -26,12 +26,14 @@ function stagePacket(definition,revision) {
     /^[a-z0-9_.-]{1,32}:[a-z0-9_./-]{1,96}$/.test(definition.world));
   const state = structuredClone({...definition,v:1,revision});
   const actions = new Map();
-  function grant(action,kind,entry) {
+  function grant(action,kind) {
     check(!actions.has(id(action)));
-    actions.set(action,{kind,entry});
+    actions.set(action,{kind});
   }
-  fields(state,'floor title character quest notice open trail impact', text);
-  fields(state,'lock combat safe stamina choose shake',numeric);
+  // Old templates cannot introduce a second identity or a role selector.
+  for (const key of ['characters','choose','character']) delete state[key];
+  fields(state,'floor title quest notice open trail impact', text);
+  fields(state,'lock combat safe stamina shake',numeric);
   fields(state,'environment',environment);
   const zones = new Set(), objects = new Set();
   for (const z of rows(state,'zones',64)) {
@@ -46,7 +48,7 @@ function stagePacket(definition,revision) {
     fields(obj,'sound particle lod',id);
     fields(obj,'period radius scale spin start duration follow bob opacity billboard',numeric);
     for(const f of rows(obj,'frames',16)) id(f.model);
-    if (obj.action) grant(obj.action,'object',obj);
+    if (obj.action) grant(obj.action,'object');
   }
   let last = -1;
   for(const key of rows(state,'camera',64)) {
@@ -54,21 +56,18 @@ function stagePacket(definition,revision) {
     last=key.tick; point(key.at); fields(key,'yaw pitch',numeric);
     fields(key,'line',text); fields(key,'sound',id);
   }
-  const names = new Set(['system','character','characters','logout','equipment','inventory','diagnostics','skills']);
+  const names = new Set(['system','character','characters','mastery','logout','equipment','inventory','diagnostics','skills']);
   for(const panel of rows(state,'panels',16)) {
     check(!names.has(id(panel.id))); names.add(panel.id);
     text(panel.title);
     for(const row of rows(panel,'rows',48)) {
       text(row.label); fields(row,'slot',numeric);
-      if (row.action) grant(row.action,'button',row);
+      if (row.action) grant(row.action,'button');
     }
   }
   for (const member of rows(state,'party',8)) { text(member.name); numeric(member.hp); }
   for (const skill of rows(state,'skills',8)) {
-    text(skill.name); fields(skill,'cooldown',numeric); grant(skill.id,'skill',skill);
-  }
-  for (const role of rows(state,'characters',12)) {
-    text(role.name); fields(role,'details',text); grant(role.id,'character',role);
+    text(skill.name); fields(skill,'cooldown',numeric); grant(skill.id,'skill');
   }
   const raw = Buffer.from(JSON.stringify(state));
   check(raw.length<=30000);
@@ -87,12 +86,7 @@ function stageStream() {
     const item=current.actions.get(request.action);
     if (!item) return null;
     last=now;
-    const result={kind:item.kind,action:request.action};
-    if (item.kind==='character') {
-      const {camera,open,...base}=current.state;
-      result.update=sync({...base,character:item.entry.name,choose:0,notice:('Welcome, '+item.entry.name).slice(0,128)});
-    }
-    return result;
+    return {kind:item.kind,action:request.action};
   }
   return {sync,action};
 }

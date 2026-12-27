@@ -11,6 +11,14 @@ import java.util.function.BiConsumer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.*;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.AbstractArrow;
+import org.bukkit.entity.Enemy;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Tag;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.event.*;
 import org.bukkit.event.player.*;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -19,7 +27,7 @@ import org.bukkit.plugin.messaging.PluginMessageListener;
 /** One configuration queue and one ordered presentation queue per authenticated player. */
 public final class CardinalBridge extends JavaPlugin implements Listener, PluginMessageListener {
     private static final String LINK="projectcardinal:link", MODS="projectcardinal:mods",
-        ACTION="projectcardinal:action", STAGE="projectcardinal:stage", SCENE=DungeonScenes.CHANNEL;
+        MASTERY="projectcardinal:mastery", ACTION="projectcardinal:action", STAGE="projectcardinal:stage", SCENE=DungeonScenes.CHANNEL;
     private record Frame(String channel,byte[] body) {}
     private record Pack(UUID id,String url,byte[] hash) {}
     private static final class Session {
@@ -29,7 +37,8 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         volatile Player player;
         volatile boolean closed, ready;
         String nonce;
-        long lastAction;
+        long lastAction, trainingSequence;
+        int lastTrainingTick = -10;
         CompletableFuture<Void> tail=CompletableFuture.completedFuture(null);
         Session(UUID uuid,String lease) {this.uuid=uuid; this.lease=lease;}
     }
@@ -61,7 +70,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         }
         var messenger=getServer().getMessenger();
         if (velocity) messenger.registerOutgoingPluginChannel(this,"BungeeCord");
-        for (var c:List.of(LINK,SCENE,STAGE)) messenger.registerOutgoingPluginChannel(this,c);
+        for (var c:List.of(LINK,SCENE,STAGE,MASTERY)) messenger.registerOutgoingPluginChannel(this,c);
         for (var c:List.of(LINK,MODS,ACTION)) messenger.registerIncomingPluginChannel(this,c,this);
         getServer().getPluginManager().registerEvents(this,this);
         getServer().getScheduler().runTaskTimerAsynchronously(this,()-> {
@@ -129,7 +138,6 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         enqueue(s,()->{
             var request=JsonParser.parseString(new String(copy,java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
             var result=api.call("/internal/neuron/action",Map.of("uuid",s.uuid,"nonce",s.nonce,"request",request));
-            if (result.has("update")) send(s,STAGE,result.getAsJsonObject("update").get("frame").getAsString());
             String id=result.get("action").getAsString();
             onMain(s,()->handler.accept(p,id));
         });
@@ -168,10 +176,12 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         var s=sessions.get(e.getPlayer().getUniqueId());
         if(s!=null && s.player==e.getPlayer()) release(s);
     }
-    private void release(Session s) {
+    private synchronized void release(Session s) {
         if(!sessions.remove(s.uuid,s)) return;
         s.closed=true;
+        var pendingWrites=s.tail;
         workers.submit(()->{
+            pendingWrites.handle((v,e)->null).join();
             try {api.call("/internal/neuron/release",Map.of("uuid",s.uuid,"lease",s.lease));}
             catch(Exception ex) {getLogger().fine("Session ended or transferred: "+ex.getMessage());}
         });
@@ -183,14 +193,18 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     }
 
     @FunctionalInterface private interface Work {void run() throws Exception;}
-    private synchronized void enqueue(Session s,Work job) {
+    private void enqueue(Session s,Work job) { enqueue(s,false,job); }
+
+    private synchronized void enqueue(Session s,boolean persistOnQuit,Work job) {
         if(s.closed || !s.ready) return;
-        s.tail=s.tail.handleAsync((v,e)->{
-            if(!s.closed) try {job.run();} catch(Exception ex) {
+        // Submit immediately so executor shutdown still drains accepted hits before lease release.
+        var previous=s.tail;
+        s.tail=CompletableFuture.runAsync(()->{
+            previous.handle((v,e)->null).join();
+            if(persistOnQuit || !s.closed) try {job.run();} catch(Exception ex) {
                 getLogger().warning("Presentation failed for "+s.uuid+": "+ex.getMessage());
                 onMain(s,()->s.player.sendMessage(Component.text("Presentation request failed.")));
             }
-            return null;
         },workers);
     }
     private void onMain(Session s,Runnable task) {
@@ -209,8 +223,42 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     }
     private void ready(Session s) {
         s.ready=true;
+        enqueue(s,()->mastery(s,Map.of("uuid",s.uuid,"nonce",s.nonce)));
         refresh(s);
     }
+    private void mastery(Session s,Map<String,?> body) throws Exception {
+        var result=api.call("/internal/neuron/mastery",body);
+        send(s,MASTERY,result.get("frame").getAsString());
+    }
+
+    private static final NamespacedKey WEAPON=NamespacedKey.fromString("projectcardinal:weapon");
+
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void train(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Enemy) || event.getFinalDamage()<=0) return;
+        if (event.getCause()==DamageCause.ENTITY_ATTACK && event.getDamager() instanceof Player player) {
+            var item=player.getInventory().getItemInMainHand();
+            String type=item.getPersistentDataContainer().get(WEAPON,PersistentDataType.STRING);
+            if ("claymore".equals(type)) hit(player,"claymore");
+            else if (Tag.ITEMS_SWORDS.isTagged(item.getType())) hit(player,"sword");
+        } else if (event.getCause()==DamageCause.PROJECTILE && event.getDamager() instanceof AbstractArrow arrow
+                && arrow.getShooter() instanceof Player player) {
+            var weapon=arrow.getWeapon();
+            if (weapon!=null && (weapon.getType()==Material.BOW || weapon.getType()==Material.CROSSBOW))
+                hit(player,"archery");
+        }
+    }
+
+    private void hit(Player player,String weapon) {
+        var s=sessions.get(player.getUniqueId());
+        if (s==null || s.player!=player || s.closed || !s.ready) return;
+        int tick=player.getTicksLived();
+        if (tick>=s.lastTrainingTick && tick-s.lastTrainingTick<10) return;
+        s.lastTrainingTick=tick;
+        long sequence=++s.trainingSequence;
+        enqueue(s,true,()->mastery(s,Map.of("uuid",s.uuid,"nonce",s.nonce,"weapon",weapon,"sequence",sequence)));
+    }
+
     private void refresh(Session s) {
         var world=s.player.getWorld().getKey().toString();
         enqueue(s,()->{

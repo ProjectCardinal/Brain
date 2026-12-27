@@ -48,7 +48,7 @@
 - [ ] Build the Paper bridge plugin (see the `subpar-sao` skill, SAO supplement): Cardinal HTTP client, MythicMobs/Crucible/Dungeons hooks
 
 ## Phase 5 — Open design questions
-- [ ] Weapon proficiency tracking (needed before `masteryReq` in `Cardinal/skills.js` can be enforced)
+- [x] Independent Sword, Archery and Claymore proficiency with prerequisite checks on a single player. See [the handoff](ClientMod/HANDOFF.md#one-player-one-character).
 - [ ] Equipment slots + `tags`-driven weapon rules (light swords only for Dual Blades)
 - [ ] Dirty-flag autosave (currently all active players are written every 60 s, fine up to ~100 players)
 - [ ] **Security blocker:** remove/restrict client- or game-node-controlled `authority` assignment through `POST /players`; trusted administrator grants must be provisioned through a separate protected path with audit logging. The Neuron System Panel must not ship privileged actions until this is fixed.

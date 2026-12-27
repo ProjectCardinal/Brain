@@ -37,6 +37,12 @@ const server = brain.app.listen(0, '127.0.0.1', async () => {
         }
       } else if (command === 'stage') {
         reply((await client.stage(uuid,challenge,require('../../SAODungeonServer/example-scene/stage.json'))).frame);
+      } else if (command === 'mastery') {
+        let seq=0, progress;
+        for (const [weapon,hits] of [['sword',12],['archery',21],['claymore',6]]) {
+          for (let i=0;i<hits;i++) progress=await client.mastery(uuid,challenge,weapon,++seq);
+        }
+        reply(progress.frame);
       } else if (command === 'action') {
         reply(await client.action(uuid,challenge,JSON.parse(Buffer.from(data,'base64'))));
       } else {

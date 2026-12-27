@@ -29,7 +29,7 @@ public final class FloorCheck implements ClientModInitializer {
     private Process node;
     private PackHost host;
     private VirtualPad pad;
-    private volatile boolean offered, loaded;
+    private volatile boolean offered, loaded, actionAccepted;
     private volatile Throwable failure;
     private BufferedReader output;
     private PrintWriter input;
@@ -98,8 +98,7 @@ public final class FloorCheck implements ClientModInitializer {
         ServerPlayNetworking.registerGlobalReceiver(Stage.INSTANCE.getACTION(), (packet,ctx) -> {
             var result = request("action",packet.getBytes()).getAsJsonObject();
             System.out.println("FLOORCHECK action " + result.get("action"));
-            if (result.has("update")) ctx.responseSender().sendPacket(new Stage.Message(
-                Base64.getDecoder().decode(result.getAsJsonObject("update").get("frame").getAsString())));
+            actionAccepted="examine".equals(result.get("action").getAsString());
         });
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
@@ -125,7 +124,7 @@ public final class FloorCheck implements ClientModInitializer {
         }
         if (playing==230 && mc.gui.screen() instanceof SystemPanel menu) {
             Screenshot.grab(mc.gameDirectory,"system.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
-            menu.onClose();
+            mc.gui.setScreen(new SystemPanel("mastery"));
         }
         if (mc.player==null || mc.level==null || (mc.gui.screen()!=null && !(mc.gui.screen() instanceof SystemPanel)) || !mc.hasSingleplayerServer()) return;
         var server = mc.getSingleplayerServer();
@@ -140,6 +139,9 @@ public final class FloorCheck implements ClientModInitializer {
         }
         if (failure!=null) throw new AssertionError(failure);
         if (!loaded || mc.gui.overlay()!=null) return;
+        // Count the cinematic and input checks from delivery, not from world generation.
+        if (playing==1 && (!Stage.INSTANCE.getStatus().equals("Revision 1") || Stage.INSTANCE.getMastery()==null)) return;
+        if (playing>=124 && playing<134 && (!mc.isWindowActive() || Stage.INSTANCE.getFilming())) return;
         if (++playing==1) {
             if (ConnectionState.INSTANCE.cached().isEmpty()) throw new AssertionError("Pack missing from cache");
             System.out.println("FLOORCHECK pack applied, controller "+DualSense.INSTANCE.getStatus());
@@ -155,6 +157,7 @@ public final class FloorCheck implements ClientModInitializer {
                 player.level().addFreshEntity(mob);
                 for(var frame:request("scene",new byte[0]).getAsJsonArray())
                     ServerPlayNetworking.send(player,scene(Base64.getDecoder().decode(frame.getAsString())));
+                ServerPlayNetworking.send(player,new Stage.Progress(Base64.getDecoder().decode(request("mastery",new byte[0]).getAsString())));
                 ServerPlayNetworking.send(player,new Stage.Message(Base64.getDecoder().decode(request("stage",new byte[0]).getAsString())));
             });
         }
@@ -174,7 +177,7 @@ public final class FloorCheck implements ClientModInitializer {
         if (playing==128 && pad!=null) pad.lock(false);
         if (playing==129) {
             if(pad==null) TargetLock.INSTANCE.toggle(mc,false);
-            if (TargetLock.INSTANCE.getTarget()==null) throw new AssertionError("No hostile target");
+            if (TargetLock.INSTANCE.getTarget()==null) throw new AssertionError("No hostile target at age "+Stage.INSTANCE.getAge()+", focus="+mc.isWindowActive());
             System.out.println("FLOORCHECK acquired hostile target");
         }
         if (playing==134) {
@@ -190,9 +193,23 @@ public final class FloorCheck implements ClientModInitializer {
             }
             Play.INSTANCE.open(mc);
         }
-        if (playing==235 && !Stage.INSTANCE.send("scout")) throw new AssertionError("Action not sent");
+        if (playing==240) {
+            var progress=Stage.INSTANCE.getMastery();
+            if (progress==null || progress.getTrees().size()!=3) throw new AssertionError("Missing trees");
+            var lines=progress.getTrees().stream().map(t->t.getId()+"="+t.getLevel()+"+"+t.getXp()).toList();
+            if (!lines.equals(List.of("sword=1+20","archery=2+10","claymore=0+60"))) throw new AssertionError(lines);
+            System.out.println("FLOORCHECK one player "+lines);
+            Screenshot.grab(mc.gameDirectory,"mastery.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
+            mc.gui.setScreen(new SystemPanel("tree/archery"));
+        }
+        if (playing==250) {
+            Screenshot.grab(mc.gameDirectory,"archery.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
+            mc.gui.setScreen(null);
+        }
+        if (playing==251 && !Stage.INSTANCE.send("examine")) throw new AssertionError("Action not sent");
         if (playing==265) {
-            if (!Stage.INSTANCE.getStatus().equals("Revision 2")) throw new AssertionError("No action result");
+            if (!actionAccepted || !Stage.INSTANCE.getStatus().equals("Revision 1"))
+                throw new AssertionError("Mastery or panel action reset the stage");
             System.out.println("FLOORCHECK PASS");
             mc.stop();
         }

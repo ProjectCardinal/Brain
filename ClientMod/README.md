@@ -102,8 +102,14 @@ After the server pack loads, a compatible node can send a dungeon-wide effect, p
 
 Scene v2 supports 4,096 objects per snapshot and shows up to 128 nearby models within 128 blocks. See the [server setup, example pack and integration instructions](../SAODungeonServer/SCENES.md) and [public binary layout](protocol-spec.md#scene-v2). A connected game-node plugin is required.
 
+## One character, many skills
+
+Press **M → Skill trees**. Sword, Archery and Claymore each have their own level and progress toward the next level. Select a weapon to see the skills you have learned and the requirements for the others. You can use a bow after training with a sword and keep every sword level. Equipping an item does not select a class or change your character.
+
+![One player with three weapon levels](proof/mastery.png)
+
 ## Play and controller settings
 
 Open **Settings → More settings → Play** to position and resize the HUD, switch to compact mode, adjust server audio, disable cinematics or set up DualSense. **Downloads** on the same More settings page lists known server packs and lets you confirm cache removal while disconnected. Cartridges display the server icon and description when available.
 
-Press **M** in a linked world for character selection, stats, inventory, equipment, skills, diagnostics and server panels. Use **R** to lock a visible hostile mob when enabled by the server, **V** to cycle and **G** to interact. See [gamepad mappings and screenshots](FLOOR_99.md). Gameplay permissions stay on the server. The [administrative panel](NEURON_SYSTEM_PANEL.md) and anti-paralysis input protocol are still proposals.
+Press **M** in a linked world for your character, stats, inventory, equipment, skills, diagnostics and server panels. Use **R** to lock a visible hostile mob when enabled by the server, **V** to cycle and **G** to interact. See [gamepad mappings and screenshots](FLOOR_99.md). Gameplay permissions stay on the server. The [administrative panel](NEURON_SYSTEM_PANEL.md) and anti-paralysis input protocol are still proposals.

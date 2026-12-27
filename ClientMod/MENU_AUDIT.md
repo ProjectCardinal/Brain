@@ -24,7 +24,8 @@ Checked against the local client sources, Minecraft Java 26.4 screen classes and
 | HUD editor | Vitals, Objective, Target, Skills, scale, reset, back | Drag to move and right-click to toggle visibility. |
 | DualSense | Controller, Resistance, Rumble, Dead zone, Look speed, Status, Display & audio, Back | Status triggers a test pulse with rumble enabled. |
 | Downloads | Previous, Next, Clear cache, Confirm clear, Back | Known server pack entries only. |
-| In-game System | Character, Characters, Equipment, Inventory, Skills, Diagnostics, Settings, Logout, server panels, paging, Back | M on a verified connection. Server content varies by stage. The vanilla inventory remains available. |
+| In-game System | Character, Equipment, Inventory, Skill trees, Skills, Diagnostics, Settings, Logout, server panels, paging, Back | M on a verified connection. Server content varies by stage. The vanilla inventory remains available. |
+| Skill trees | Sword, Archery, Claymore, tree nodes, paging, Back | Shows independent mastery levels and XP for the same player. Select a node to inspect its prerequisites. |
 | Sound · 1 | Master Volume, Music, Jukebox/Note Blocks, Weather, Blocks, Hostile Mobs, Friendly Mobs, Next, Back | Volume sliders. Next advances through three pages. |
 | Sound · 2 | Players, Ambient/Environment, Narrator/Voice, UI, Device, Closed Captions, Directional Audio, Next, Back | Device choices depend on available outputs. |
 | Sound · 3 | Music Frequency, Music Toast, Next, Back | Next returns to page one. |

@@ -4,16 +4,8 @@
  * Cardinal/skills.js
  * Skill tree definitions and Anti-Paralysis struggle math.
  *
- * `masteryReq` is on the SAO proficiency scale (0-1000). It is RESERVED: enforcement needs per-weapon
- * proficiency tracking, which does not exist yet (see TODO below). Prerequisites (`requires`) are real.
- *
- * TODO [Skill unlock blueprint]:
- *   canUnlock(player, skillId): every id in def.requires is in player.skills AND the player's proficiency
- *   in the prerequisite weapon line >= def.masteryReq. Proficiency source: SAOMainServer reports
- *   weapon-use XP per weapon type -> Cardinal keeps player.proficiency Map<weaponType, number>.
- * TODO [Reaction Speed Tracker]:
- *   Dual Blades is a UNIQUE skill: only the player with the fastest rolling median reaction time holds it
- *   (see reconcileDualBladesHolder in app.js).
+ * Each weapon line uses an existing player_skills record for level and remaining XP.
+ * Thresholds use the 0–1000 mastery scale. Unique skills have their own award logic.
  */
 
 const XP_PER_LEVEL = 100;
@@ -49,6 +41,14 @@ const SKILL_TREE = Object.freeze([
   { id: 'vorpal_strike', name: 'Vorpal Strike', requires: ['horizontal_arc'], masteryReq: 450 },
   { id: 'light_sword_spec', name: 'Light Sword Specialization', requires: ['agility_training', 'horizontal_arc'], masteryReq: 520 },
   { id: 'dual_blades', name: 'Dual Blades (Unique Skill)', requires: ['light_sword_spec', 'sonic_leap'], masteryReq: 850, unique: true },
+  { id: 'archery_basics', name: 'Archery Mastery', requires: [], masteryReq: 0 },
+  { id: 'steady_aim', name: 'Steady Aim', requires: ['archery_basics'], masteryReq: 120 },
+  { id: 'quick_draw', name: 'Quick Draw', requires: ['archery_basics'], masteryReq: 150 },
+  { id: 'piercing_shot', name: 'Piercing Shot', requires: ['steady_aim'], masteryReq: 300 },
+  { id: 'claymore_basics', name: 'Claymore Mastery', requires: [], masteryReq: 0 },
+  { id: 'wide_sweep', name: 'Wide Sweep', requires: ['claymore_basics'], masteryReq: 120 },
+  { id: 'heavy_guard', name: 'Heavy Guard', requires: ['claymore_basics'], masteryReq: 150 },
+  { id: 'guard_break', name: 'Guard Break', requires: ['heavy_guard'], masteryReq: 300 },
   { id: 'anti_paralysis', name: 'Anti-Paralysis Struggle', requires: [], masteryReq: 0 },
 ]);
 
@@ -87,7 +87,54 @@ function validateSkillTree(tree = SKILL_TREE) {
 
 validateSkillTree();
 
+const WEAPONS = new Map([
+  ['sword', {name:'Sword', root:'iron_sword_basics'}],
+  ['archery', {name:'Archery', root:'archery_basics'}],
+  ['claymore', {name:'Claymore', root:'claymore_basics'}],
+]);
+const MAX_MASTERY = 1000;
+const XP_PER_HIT = 10;
+
+// Resolve descendants in prerequisite order, even if definitions are reordered.
+for (const tree of WEAPONS.values()) {
+  const reachable = new Set([tree.root]);
+  tree.nodes = [];
+  for (;;) {
+    const node = SKILL_TREE.find(s => !s.unique && !reachable.has(s.id) &&
+      s.requires.length && s.requires.every(id => reachable.has(id)));
+    if (!node) break;
+    tree.nodes.push(node);
+    reachable.add(node.id);
+  }
+}
+
+function trainWeapon(player, weapon) {
+  const tree = WEAPONS.get(weapon);
+  if (!tree) throw new TypeError('Unknown weapon line.');
+  const previous = player.skills.get(tree.root) ?? {level:0,xp:0};
+  const total = Math.min(MAX_MASTERY * XP_PER_LEVEL, previous.level * XP_PER_LEVEL + previous.xp + XP_PER_HIT);
+  const level = Math.floor(total / XP_PER_LEVEL);
+  player.skills.set(tree.root, {level, xp:total % XP_PER_LEVEL});
+  for (const skill of tree.nodes) {
+    if (!player.skills.has(skill.id) && level >= skill.masteryReq && skill.requires.every(id => player.skills.has(id))) {
+      player.skills.set(skill.id, {level:1, xp:0});
+    }
+  }
+}
+
+function masterySnapshot(player) {
+  return Array.from(WEAPONS, ([id, tree]) => {
+    const {level,xp} = player.skills.get(tree.root) ?? {level:0,xp:0};
+    return {id,name:tree.name,level,xp,nodes:tree.nodes.map(skill => ({
+      name:skill.name, at:skill.masteryReq, unlocked:player.skills.has(skill.id),
+      requires:skill.requires.filter(key => key !== tree.root).map(key => getSkillDef(key).name)
+    }))};
+  });
+}
+
 module.exports = {
+  trainWeapon,
+  masterySnapshot,
   calculateAntiParalysisRequirement,
   applyStruggleXp,
   getSkillDef,

@@ -24,7 +24,7 @@ const {
 const { Player } = require('./player');
 const { PlayerRegistry, MAX_PLAYERS, NODES } = require('./server');
 const { getFloorSizeBlocks } = require('./anchors');
-const { SKILL_TREE } = require('./skills');
+const { SKILL_TREE, trainWeapon, masterySnapshot } = require('./skills');
 const { createVerifier } = require('./auth');
 const { validateMods } = require('./neuron');
 const { stageStream } = require('./stage');
@@ -663,13 +663,33 @@ function createCardinal({
   });
 
   // The node resolves the connected UUID and retains the nonce. Clients submit only revision and ID.
-  for (const operation of ['stage','action']) {
+  for (const operation of ['stage','action','mastery']) {
     app.post('/internal/neuron/' + operation, (req,res,next) => {
       try {
         const {uuid,nonce,definition,request} = payload(req);
         const session = scenes.get(uuid);
         if (!session || session.node !== source(req) || session.nonce !== nonce ||
             requirePlayer(uuid).ownerNode !== session.node) throw new HttpError(409,'No approved stage session.');
+        if (operation === 'mastery') {
+          const player = requirePlayer(uuid);
+          const {weapon,sequence} = payload(req);
+          if (weapon !== undefined || sequence !== undefined) {
+            if (!Number.isSafeInteger(sequence) || sequence <= (session.lastHit ?? 0))
+              throw new HttpError(409,'Stale training event.');
+            const previous = player.skills;
+            player.skills = new Map(previous);
+            try {
+              trainWeapon(player,weapon);
+              db.savePlayer(player);
+            } catch (error) {
+              player.skills = previous;
+              throw error;
+            }
+            session.lastHit = sequence;
+          }
+          const message = {v:1,sequence:session.lastHit ?? 0,trees:masterySnapshot(player)};
+          return res.json({channel:'projectcardinal:mastery',frame:Buffer.from(JSON.stringify(message)).toString('base64')});
+        }
         if (operation === 'stage') return res.json(session.stage.sync(definition));
         const result = session.stage.action(request);
         if (!result) throw new HttpError(409,'Unknown, stale or repeated action.');
