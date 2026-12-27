@@ -38,11 +38,23 @@ const server = brain.app.listen(0, '127.0.0.1', async () => {
       } else if (command === 'stage') {
         reply((await client.stage(uuid,challenge,require('../../SAODungeonServer/example-scene/stage.json'))).frame);
       } else if (command === 'mastery') {
+        // Seed the ephemeral database only. Brain derives the graph from the next real reports.
+        const player=brain.registry.getByUuid(uuid);
+        for(const [id,level] of [['iron_sword_basics',540],['archery_basics',700],['claymore_basics',350]])
+          player.skills.set(id,{level,xp:0});
         let seq=0, progress;
         for (const [weapon,hits] of [['sword',12],['archery',21],['claymore',6]]) {
-          for (let i=0;i<hits;i++) progress=await client.mastery(uuid,challenge,weapon,++seq);
+          for (let i=0;i<hits;i++) progress=await client.mastery(uuid,challenge,weapon,++seq,
+            weapon==='archery' && i===hits-1 ? 'long_range' : undefined);
         }
         reply(progress.frame);
+      } else if (command === 'outdoors') {
+        const clear=await client.post('/internal/neuron/scene',{uuid,nonce:challenge.subarray(1).toString('hex'),
+          command:{action:'CLEAR_SCENE',instanceId:'test_run'}});
+        const next=await client.stage(uuid,challenge,{world:'minecraft:overworld',environment:{weather:'clear',time:6000}});
+        reply({clear:clear.frames[0],stage:next.frame});
+      } else if (command === 'vitals') {
+        reply((await client.vitals(uuid,challenge,JSON.parse(Buffer.from(data,'base64')))).frame);
       } else if (command === 'action') {
         reply(await client.action(uuid,challenge,JSON.parse(Buffer.from(data,'base64'))));
       } else {

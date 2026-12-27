@@ -6,6 +6,12 @@ import java.nio.file.Path;
 import java.security.KeyFactory;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.*;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
 import java.util.function.Consumer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.*;
@@ -103,6 +109,78 @@ public final class FloorCheck implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 
+    private final JsonArray cursorRoles=new JsonArray();
+
+    // A daylight view makes the four marker colors visible without the dungeon tint.
+    private void courtyard(net.minecraft.server.level.ServerPlayer player) {
+        var level=player.level();
+        for (int x=397;x<=424;x++) for(int z=304;z<=321;z++) {
+            var ground=new BlockPos(x,3,z);
+            level.setBlockAndUpdate(ground,(Math.abs(x-410)<2 ? Blocks.DIRT_PATH : Blocks.GRASS_BLOCK).defaultBlockState());
+            if(z==319 || (Math.abs(x-410)==11 && z>=311))
+                level.setBlockAndUpdate(ground.above(),Blocks.STONE_BRICK_WALL.defaultBlockState());
+        }
+        for(int x:new int[]{402,406,415,419}) {
+            int z=x%2==0?317:316;
+            for(int y=4;y<9;y++) level.setBlockAndUpdate(new BlockPos(x,y,z),Blocks.OAK_LOG.defaultBlockState());
+            for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++) for(int y=7;y<=10;y++)
+                if(Math.abs(i)+Math.abs(j)+Math.abs(y-8)<5 && (i!=0 || j!=0 || y>=9))
+                    level.setBlockAndUpdate(new BlockPos(x+i,y,z+j),Blocks.OAK_LEAVES.defaultBlockState());
+        }
+        for(String role:List.of("player","criminal")) {
+            boolean normal=role.equals("player");
+            var dummy=new net.minecraft.world.entity.decoration.ArmorStand(level,normal?416:412,4,313);
+            dummy.setShowArms(true);
+            dummy.setYRot(180);
+            dummy.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.IRON_HELMET));
+            dummy.setItemSlot(EquipmentSlot.CHEST,new ItemStack(normal?Items.DIAMOND_CHESTPLATE:Items.GOLDEN_CHESTPLATE));
+            dummy.setItemSlot(EquipmentSlot.LEGS,new ItemStack(Items.IRON_LEGGINGS));
+            dummy.setItemSlot(EquipmentSlot.FEET,new ItemStack(Items.IRON_BOOTS));
+            level.addFreshEntity(dummy);
+            var tag=new JsonObject();
+            tag.addProperty("uuid",dummy.getUUID().toString());
+            tag.addProperty("kind",role);
+            cursorRoles.add(tag);
+        }
+        var vendor=new net.minecraft.world.entity.npc.villager.Villager(EntityTypes.VILLAGER,level);
+        vendor.setNoAi(true);
+        vendor.snapTo(408,4,313,180,0);
+        level.addFreshEntity(vendor);
+        var enemy=new net.minecraft.world.entity.monster.zombie.Husk(EntityTypes.HUSK,level);
+        enemy.setNoAi(true);
+        enemy.snapTo(404,4,313,180,0);
+        level.addFreshEntity(enemy);
+        player.teleportTo(410,4,305);
+        var frames=request("outdoors",new byte[0]).getAsJsonObject();
+        ServerPlayNetworking.send(player,scene(Base64.getDecoder().decode(frames.get("clear").getAsString())));
+        ServerPlayNetworking.send(player,new Stage.Message(Base64.getDecoder().decode(frames.get("stage").getAsString())));
+    }
+
+    private void vitals(Minecraft mc, int hp, boolean party) {
+        var server=mc.getSingleplayerServer();
+        var definition=new JsonObject();
+        definition.addProperty("level",16);
+        definition.addProperty("hp",hp);
+        definition.addProperty("maxHp",4000);
+        definition.addProperty("clock",17000);
+        if (party) {
+            var group=new JsonArray();
+            for (String name : List.of("Reed","Lumen")) {
+                var member=new JsonObject();
+                member.addProperty("name",name);
+                member.addProperty("hp",name.equals("Reed") ? 0.82 : 0.46);
+                group.add(member);
+            }
+            definition.add("party",group);
+        }
+        server.execute(()->{
+            definition.add("cursors",cursorRoles);
+            var raw=request("vitals",definition.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            ServerPlayNetworking.send(server.getPlayerList().getPlayers().getFirst(),
+                new Stage.Status(Base64.getDecoder().decode(raw.getAsString())));
+        });
+    }
+
     private void tick(Minecraft mc) {
         if (++ticks>2400 || (started && mc.gui.screen() instanceof net.minecraft.client.gui.screens.DisconnectedScreen)) { mc.stop(); throw new AssertionError("FLOORCHECK timeout " + mc.gui.screen()); }
         if (!started && mc.gui.overlay()==null && mc.gui.screen() instanceof LinkScreen) {
@@ -124,9 +202,9 @@ public final class FloorCheck implements ClientModInitializer {
         }
         if (playing==230 && mc.gui.screen() instanceof SystemPanel menu) {
             Screenshot.grab(mc.gameDirectory,"system.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
-            mc.gui.setScreen(new SystemPanel("mastery"));
+            mc.gui.setScreen(new SkillMap(menu));
         }
-        if (mc.player==null || mc.level==null || (mc.gui.screen()!=null && !(mc.gui.screen() instanceof SystemPanel)) || !mc.hasSingleplayerServer()) return;
+        if (mc.player==null || mc.level==null || (mc.gui.screen()!=null && !(mc.gui.screen() instanceof SystemPanel) && !(mc.gui.screen() instanceof SkillMap)) || !mc.hasSingleplayerServer()) return;
         var server = mc.getSingleplayerServer();
         if (!offered) {
             offered=true;
@@ -161,6 +239,9 @@ public final class FloorCheck implements ClientModInitializer {
                 ServerPlayNetworking.send(player,new Stage.Message(Base64.getDecoder().decode(request("stage",new byte[0]).getAsString())));
             });
         }
+        // The fixture owns the camera during playback. Ignore desktop mouse movement before R3.
+        if (playing>=116 && playing<=126) { mc.player.setYRot(0); mc.player.setXRot(0); }
+        if (playing==90) vitals(mc,4000,false);
         if (playing==65) Screenshot.grab(mc.gameDirectory,"intro.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
         if (playing==125 || playing==202) {
             if (!Stage.INSTANCE.getStatus().equals("Revision 1")) throw new AssertionError(Stage.INSTANCE.getStatus());
@@ -197,19 +278,45 @@ public final class FloorCheck implements ClientModInitializer {
             var progress=Stage.INSTANCE.getMastery();
             if (progress==null || progress.getTrees().size()!=3) throw new AssertionError("Missing trees");
             var lines=progress.getTrees().stream().map(t->t.getId()+"="+t.getLevel()+"+"+t.getXp()).toList();
-            if (!lines.equals(List.of("sword=1+20","archery=2+10","claymore=0+60"))) throw new AssertionError(lines);
+            if (!lines.equals(List.of("sword=541+20","archery=702+10","claymore=350+60"))) throw new AssertionError(lines);
             System.out.println("FLOORCHECK one player "+lines);
             Screenshot.grab(mc.gameDirectory,"mastery.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
-            mc.gui.setScreen(new SystemPanel("tree/archery"));
+            if (!(mc.gui.screen() instanceof SkillMap map)) throw new AssertionError("Skill map missing");
+            var archer=progress.getTrees().get(1);
+            if (archer.getNodes().stream().noneMatch(n->n.getUnique() && n.getId().equals("horizon_pin")) ||
+                archer.getNodes().stream().filter(n->n.getUnique()).count()!=1 ||
+                archer.getNodes().stream().noneMatch(n->n.getRequires().size()==2))
+                throw new AssertionError("Missing branch or wrong secret");
+            System.out.println("FLOORCHECK connected tree and one discovered unique");
+            map.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_E,0,0,false));
         }
         if (playing==250) {
             Screenshot.grab(mc.gameDirectory,"archery.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
+            if (!(mc.gui.screen() instanceof SkillMap map)) throw new AssertionError("Map closed");
+            map.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_E,0,0,false));
+        }
+        if (playing==260) {
+            Screenshot.grab(mc.gameDirectory,"claymore.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
             mc.gui.setScreen(null);
         }
-        if (playing==251 && !Stage.INSTANCE.send("examine")) throw new AssertionError("Action not sent");
-        if (playing==265) {
-            if (!actionAccepted || !Stage.INSTANCE.getStatus().equals("Revision 1"))
-                throw new AssertionError("Mastery or panel action reset the stage");
+        if (playing==261 && !Stage.INSTANCE.send("examine")) throw new AssertionError("Action not sent");
+        if (playing==270) {
+            if (!actionAccepted || !Stage.INSTANCE.getStatus().equals("Revision 1")) throw new AssertionError("Stage reset");
+            server.execute(()->courtyard(server.getPlayerList().getPlayers().getFirst()));
+            vitals(mc,3595,true);
+        }
+        if (playing>=271 && playing<=370) { mc.player.setYRot(0); mc.player.setXRot(0); }
+        if (playing==285 && !Stage.INSTANCE.getStatus().equals("Revision 2")) { playing--; return; }
+        if (playing==291) vitals(mc,1850,true);
+        if (playing==310) vitals(mc,420,true);
+        if (playing==329) vitals(mc,3595,true);
+        if (playing>=286 && playing<360) {
+            String frame="health-"+(playing-286+100)+".png";
+            Screenshot.grab(mc.gameDirectory,frame,mc.gameRenderer.mainRenderTarget(),1,msg->{});
+        }
+        if (playing==370) {
+            if (!Stage.INSTANCE.getStatus().equals("Revision 2")) throw new AssertionError("Vitals reset the stage");
+            System.out.println("FLOORCHECK courtyard and party status updates received");
             System.out.println("FLOORCHECK PASS");
             mc.stop();
         }

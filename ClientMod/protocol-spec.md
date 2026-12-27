@@ -1,6 +1,6 @@
 # Public Neuron protocol for Minecraft Java 26.4
 
-**Link version 2 · Mod inventory version 1 · Scene versions 1 and 2 · Stage version 1 · Weapon mastery version 1**
+**Link version 2 · Mod inventory version 1 · Scene versions 1 and 2 · Stage version 1 · Weapon mastery versions 1 and 2 · Status version 1**
 
 Independent hosts can implement this protocol without a central registry, a ProjectCardinal account or an issued certificate. Any compatible implementation can advertise and use it. Trust on first use remembers a network's identity for a local cartridge. It cannot establish who operates a new server, whether the software is genuine or whether a player has an unmodified client. Compare the network ID with the host over an independent channel if needed. Always enforce game permissions on the server.
 
@@ -139,25 +139,36 @@ Display options include start and duration in ticks, radius up to 128 blocks, sc
 | stage | uuid, nonce, definition | channel, revision, Base64 frame. Brain supplies v and revision. |
 | action | uuid, nonce, request | kind and action. Rejects invalid sessions and unavailable actions. |
 
-## Weapon mastery v1
+## Weapon mastery v2
 
-Every authenticated UUID has one character in the network. A player's name comes from the Minecraft connection. Stage fields `character`, `characters` and `choose` are ignored. The old picker and role actions have been removed. Weapon skills remain available together, independent of the current loadout.
+The authenticated UUID owns one character. Weapon lines can all advance together. Neuron ignores legacy stage fields `characters`, `character` and `choose`.
 
-**Server → client** uses `projectcardinal:mastery` with a maximum of 16,384 bytes of UTF-8 JSON. Send a complete snapshot on admission after pack acceptance and after each accepted training event. There is no client XP packet. A snapshot can change the skill menu without changing the scene, timers, camera, lock or available action IDs.
+**Server → client** uses `projectcardinal:mastery` with a maximum of 16,384 bytes of UTF-8 JSON. Each complete snapshot has its own monotonically increasing sequence per approved link. The client also reads v1 label-based snapshots. Use v2 for authored positions, stable edges, icons and unique skills.
 
 ```json
-{"v":1,"sequence":39,"trees":[
-  {"id":"sword","name":"Sword","level":1,"xp":20,"nodes":[]},
-  {"id":"archery","name":"Archery","level":2,"xp":10,"nodes":[
-    {"name":"Steady Aim","at":120,"unlocked":false,"requires":[]}
-  ]},
-  {"id":"claymore","name":"Claymore","level":0,"xp":60,"nodes":[]}
-]}
+{"v":2,"sequence":1,"trees":[{"id":"archery","name":"Archery","level":140,"xp":20,"nodes":[
+  {"id":"archery_basics","name":"Archery","x":0,"y":2,"at":0,"unlocked":true,"icon":"bow","description":"Train with bow and crossbow hits.","requires":[]},
+  {"id":"steady_aim","name":"Steady Aim","x":1,"y":1,"at":120,"unlocked":true,"icon":"eye","description":"Hold a steady aim.","requires":["archery_basics"]}
+]}]}
 ```
 
-Use a nonnegative, increasing sequence per link starting at 0. Neuron ignores older and duplicate snapshots and clears progress on reconfiguration or disconnect. Each of up to 16 trees has a distinct ID, level from 0 to 1000, remaining XP from 0 to 99 and up to 32 nodes. A node includes its mastery threshold, unlock status and up to eight prerequisite labels. The skill menu is read-only. An unlocked node does not authorize a client action.
+Use at most 16 trees with distinct IDs and 32 nodes per tree. Level ranges from 0 to 1000 and remaining XP from 0 to 99, zero at cap. Node IDs and grid coordinates must be unique within a tree. Integer x and y range from −32 to 32. Each node references up to eight existing prerequisite IDs. Cycles and unresolved edges invalidate the snapshot. Use short local icon keys. Unknown icons get a generic crystal. Only an owned hidden node may include `unique:true`. Never send undiscovered nodes, hint placeholders, trigger conditions or links to them.
 
-On the signed private route `POST /internal/neuron/mastery`, send the authenticated uuid and nonce to fetch a snapshot. Include weapon (`sword`, `archery` or `claymore`) and a strictly increasing positive integer sequence to record one qualifying hit. Reject stale links and duplicate sequences. The response carries the channel and a Base64 frame. Brain determines the XP amount and persists changes in player_skills. Sequences restart on transfer, saved mastery continues across nodes. See [the bridge rules](HANDOFF.md#one-player-one-character).
+Signed node request `POST /internal/neuron/mastery` takes uuid and nonce for a refresh. A training report adds weapon and an increasing positive hit sequence. The hit counter is separate from the outgoing snapshot sequence. Only the trusted game node may pass the optional feat for a qualifying hit. Brain calculates XP and ownership, then returns the channel and Base64 frame. The client has no grant or XP channel. See [the operator rules](HANDOFF.md#connected-skill-maps-and-hidden-uniques).
+
+## Status v1
+
+**Server → client** uses `projectcardinal:vitals`, up to 16,384 UTF-8 bytes. Send a full replacement after pack acceptance. An empty versioned object restores defaults. Disconnect, reconfiguration or level replacement also clears the snapshot. Status changes never reset an intro, scene, lock or skill tree.
+
+```json
+{"v":1,"hp":3595,"maxHp":4000,"level":16,"clock":17000,
+ "party":[{"name":"Reed","hp":82,"maxHp":100},{"name":"Lumen","hp":0.46}],
+ "cursors":[{"uuid":"12345678-1234-1234-1234-123456789abc","kind":"criminal"}]}
+```
+
+Use the signed `POST /internal/neuron/vitals` route with uuid, nonce and definition. Brain adds v and returns channel and Base64 frame. Pass the decoded bytes through the verified Minecraft connection. Send only on changes. Omit self HP and level to follow Minecraft. HP must be between zero and maxHp inclusive. Maximum defaults to 1 for fractional bars. Party contains up to eight teammates and falls back to Stage party data when omitted. Send an empty array to clear the party. Use a 0–23999 tick clock reading with 0 at 06:00. It advances with the Overworld clock independently of cosmetic time overrides.
+
+Cursor overrides use up to 128 entity UUIDs and the kinds player, criminal, npc, monster or boss. They apply only to living entities in view within 40 blocks. The client skips spectators, invisible entities and blocked sight lines. It uses local classification where an override is absent.
 
 ## Planned gameplay extensions
 

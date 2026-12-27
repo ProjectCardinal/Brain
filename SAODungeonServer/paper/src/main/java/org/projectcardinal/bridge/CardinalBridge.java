@@ -27,7 +27,7 @@ import org.bukkit.plugin.messaging.PluginMessageListener;
 /** One configuration queue and one ordered presentation queue per authenticated player. */
 public final class CardinalBridge extends JavaPlugin implements Listener, PluginMessageListener {
     private static final String LINK="projectcardinal:link", MODS="projectcardinal:mods",
-        MASTERY="projectcardinal:mastery", ACTION="projectcardinal:action", STAGE="projectcardinal:stage", SCENE=DungeonScenes.CHANNEL;
+        VITALS="projectcardinal:vitals", MASTERY="projectcardinal:mastery", ACTION="projectcardinal:action", STAGE="projectcardinal:stage", SCENE=DungeonScenes.CHANNEL;
     private record Frame(String channel,byte[] body) {}
     private record Pack(UUID id,String url,byte[] hash) {}
     private static final class Session {
@@ -70,7 +70,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         }
         var messenger=getServer().getMessenger();
         if (velocity) messenger.registerOutgoingPluginChannel(this,"BungeeCord");
-        for (var c:List.of(LINK,SCENE,STAGE,MASTERY)) messenger.registerOutgoingPluginChannel(this,c);
+        for (var c:List.of(LINK,SCENE,STAGE,MASTERY,VITALS)) messenger.registerOutgoingPluginChannel(this,c);
         for (var c:List.of(LINK,MODS,ACTION)) messenger.registerIncomingPluginChannel(this,c,this);
         getServer().getPluginManager().registerEvents(this,this);
         getServer().getScheduler().runTaskTimerAsynchronously(this,()-> {
@@ -239,24 +239,31 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         if (event.getCause()==DamageCause.ENTITY_ATTACK && event.getDamager() instanceof Player player) {
             var item=player.getInventory().getItemInMainHand();
             String type=item.getPersistentDataContainer().get(WEAPON,PersistentDataType.STRING);
-            if ("claymore".equals(type)) hit(player,"claymore");
-            else if (Tag.ITEMS_SWORDS.isTagged(item.getType())) hit(player,"sword");
+            if ("claymore".equals(type)) hit(player,"claymore",player.getFallDistance()>=4 ? "plunge" : null);
+            else if (Tag.ITEMS_SWORDS.isTagged(item.getType())) hit(player,"sword",player.getHealth()<=4 ? "critical_health" : null);
         } else if (event.getCause()==DamageCause.PROJECTILE && event.getDamager() instanceof AbstractArrow arrow
                 && arrow.getShooter() instanceof Player player) {
             var weapon=arrow.getWeapon();
             if (weapon!=null && (weapon.getType()==Material.BOW || weapon.getType()==Material.CROSSBOW))
-                hit(player,"archery");
+                hit(player,"archery",player.getWorld()==arrow.getWorld() &&
+                    player.getLocation().distanceSquared(arrow.getLocation())>=48*48 ? "long_range" : null);
         }
     }
 
-    private void hit(Player player,String weapon) {
+    private void hit(Player player,String weapon,String feat) {
         var s=sessions.get(player.getUniqueId());
         if (s==null || s.player!=player || s.closed || !s.ready) return;
         int tick=player.getTicksLived();
         if (tick>=s.lastTrainingTick && tick-s.lastTrainingTick<10) return;
         s.lastTrainingTick=tick;
         long sequence=++s.trainingSequence;
-        enqueue(s,true,()->mastery(s,Map.of("uuid",s.uuid,"nonce",s.nonce,"weapon",weapon,"sequence",sequence)));
+        var report=new HashMap<String,Object>();
+        report.put("uuid",s.uuid);
+        report.put("nonce",s.nonce);
+        report.put("weapon",weapon);
+        report.put("sequence",sequence);
+        if (feat!=null) report.put("feat",feat);
+        enqueue(s,true,()->mastery(s,report));
     }
 
     private void refresh(Session s) {
@@ -274,6 +281,19 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     private void publish(Session s,JsonObject definition) throws Exception {
         var result=api.call("/internal/neuron/stage",Map.of("uuid",s.uuid,"nonce",s.nonce,"definition",definition));
         send(s,STAGE,result.get("frame").getAsString());
+    }
+    /** Call on changes to party health, RPG stats, clock or entity reputation. */
+    public void vitals(Player p,JsonObject definition) {
+        var s=active(p);
+        var copy=definition.deepCopy();
+        enqueue(s,()->{
+            var result=api.call("/internal/neuron/vitals",Map.of("uuid",s.uuid,"nonce",s.nonce,"definition",copy));
+            send(s,VITALS,result.get("frame").getAsString());
+        });
+    }
+    public void refreshMastery(Player p) {
+        var s=active(p);
+        enqueue(s,()->mastery(s,Map.of("uuid",s.uuid,"nonce",s.nonce)));
     }
     public void present(Player p,JsonObject definition) {
         var s=active(p);

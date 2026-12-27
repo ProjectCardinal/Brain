@@ -24,10 +24,10 @@ const {
 const { Player } = require('./player');
 const { PlayerRegistry, MAX_PLAYERS, NODES } = require('./server');
 const { getFloorSizeBlocks } = require('./anchors');
-const { SKILL_TREE, trainWeapon, masterySnapshot } = require('./skills');
+const { SKILL_TREE, trainWeapon, discover, masterySnapshot } = require('./skills');
 const { createVerifier } = require('./auth');
 const { validateMods } = require('./neuron');
-const { stageStream } = require('./stage');
+const { stageStream, vitalsPacket } = require('./stage');
 const { CHANNEL, validateScene, sceneStream } = require('./scenes');
 const { networkIdentity } = require('./neuron-identity');
 const { log } = require('./util');
@@ -663,7 +663,7 @@ function createCardinal({
   });
 
   // The node resolves the connected UUID and retains the nonce. Clients submit only revision and ID.
-  for (const operation of ['stage','action','mastery']) {
+  for (const operation of ['stage','action','mastery','vitals']) {
     app.post('/internal/neuron/' + operation, (req,res,next) => {
       try {
         const {uuid,nonce,definition,request} = payload(req);
@@ -672,7 +672,10 @@ function createCardinal({
             requirePlayer(uuid).ownerNode !== session.node) throw new HttpError(409,'No approved stage session.');
         if (operation === 'mastery') {
           const player = requirePlayer(uuid);
-          const {weapon,sequence} = payload(req);
+          const {weapon,sequence,feat} = payload(req);
+          if (feat !== undefined && !((weapon==='sword' && feat==='critical_health') ||
+              (weapon==='archery' && feat==='long_range') || (weapon==='claymore' && feat==='plunge')))
+            throw new HttpError(400,'Invalid combat event.');
           if (weapon !== undefined || sequence !== undefined) {
             if (!Number.isSafeInteger(sequence) || sequence <= (session.lastHit ?? 0))
               throw new HttpError(409,'Stale training event.');
@@ -680,6 +683,7 @@ function createCardinal({
             player.skills = new Map(previous);
             try {
               trainWeapon(player,weapon);
+              discover(player,weapon,feat,registry);
               db.savePlayer(player);
             } catch (error) {
               player.skills = previous;
@@ -687,9 +691,11 @@ function createCardinal({
             }
             session.lastHit = sequence;
           }
-          const message = {v:1,sequence:session.lastHit ?? 0,trees:masterySnapshot(player)};
+          session.masteryRevision=(session.masteryRevision ?? 0)+1;
+          const message = {v:2,sequence:session.masteryRevision,trees:masterySnapshot(player)};
           return res.json({channel:'projectcardinal:mastery',frame:Buffer.from(JSON.stringify(message)).toString('base64')});
         }
+        if (operation === 'vitals') return res.json(vitalsPacket(definition));
         if (operation === 'stage') return res.json(session.stage.sync(definition));
         const result = session.stage.action(request);
         if (!result) throw new HttpError(409,'Unknown, stale or repeated action.');
@@ -811,7 +817,7 @@ function createCardinal({
   });
 
   app.get('/skills/tree', (_req, res) => {
-    res.json(SKILL_TREE);
+    res.json(SKILL_TREE.filter(skill => !skill.unique));
   });
 
   app.get('/skills/dual-blades-holder', (_req, res) => {

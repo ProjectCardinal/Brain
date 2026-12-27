@@ -97,8 +97,11 @@ function createClient({
         uuid, nonce: challenge.subarray(1).toString('hex'), mods,
       });
     },
-    mastery(uuid, challenge, weapon, sequence) {
-      return request('POST','/internal/neuron/mastery',{uuid,nonce:challenge.subarray(1).toString('hex'),weapon,sequence});
+    mastery(uuid, challenge, weapon, sequence, feat) {
+      return request('POST','/internal/neuron/mastery',{uuid,nonce:challenge.subarray(1).toString('hex'),weapon,sequence,feat});
+    },
+    vitals(uuid, challenge, definition) {
+      return request('POST','/internal/neuron/vitals',{uuid,nonce:challenge.subarray(1).toString('hex'),definition});
     },
     stage(uuid, challenge, definition) {
       return request('POST','/internal/neuron/stage',{uuid,nonce:challenge.subarray(1).toString('hex'),definition});

@@ -65,7 +65,7 @@ function stagePacket(definition,revision) {
       if (row.action) grant(row.action,'button');
     }
   }
-  for (const member of rows(state,'party',8)) { text(member.name); numeric(member.hp); }
+  for (const member of rows(state,'party',8)) { text(member.name); numeric(member.hp); fields(member,"maxHp",numeric); }
   for (const skill of rows(state,'skills',8)) {
     text(skill.name); fields(skill,'cooldown',numeric); grant(skill.id,'skill');
   }
@@ -90,4 +90,36 @@ function stageStream() {
   }
   return {sync,action};
 }
-module.exports={stagePacket,stageStream};
+// Complete time/party/marker refresh, independent of floor and camera state.
+function vitalsPacket(input) {
+  check(input && typeof input==='object' && !Array.isArray(input));
+  const out={v:1};
+  function health(s) {
+    const maxHp=s.maxHp ?? 1;
+    check(Number.isFinite(maxHp) && maxHp>=0.001 && maxHp<=999999999);
+    check(Number.isFinite(s.hp) && s.hp>=0 && s.hp<=maxHp);
+    return {hp:s.hp,maxHp};
+  }
+  if ('hp' in input || 'maxHp' in input) Object.assign(out,health(input));
+  for (const [key,max] of [['level',999999],['clock',23999]]) {
+    if (key in input) {
+      check(Number.isInteger(input[key]) && input[key]>=0 && input[key]<=max);
+      out[key]=input[key];
+    }
+  }
+  if ('party' in input) out.party=rows(input,'party',8).map(m=>{
+    text(m.name);
+    check(m.name.trim() && m.name.length<=32);
+    return {name:m.name,...health(m)};
+  });
+  if ('cursors' in input) out.cursors=rows(input,'cursors',128).map(({uuid,kind})=>{
+    check(typeof uuid==='string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(uuid));
+    check(['player','criminal','npc','monster','boss'].includes(kind));
+    return {uuid,kind};
+  });
+  const raw=Buffer.from(JSON.stringify(out));
+  check(raw.length<=16384);
+  return {channel:'projectcardinal:vitals',frame:raw.toString('base64')};
+}
+
+module.exports={stagePacket,stageStream,vitalsPacket};

@@ -2,7 +2,7 @@
 
 The Kotlin/JVM client, Java mixins and tests live in [ProjectCardinal/Neuron](https://github.com/ProjectCardinal/Neuron/pull/1). Brain maintains this handoff, the [installation guide](README.md), the [menu audit](MENU_AUDIT.md) and the [protocol notes](protocol-spec.md).
 
-The Kotlin migration preserves the Fabric mod ID, link v2, inventory v1, both scene channels and the local directory and theme files. Stage v1 adds two optional play channels. See [Floor 99](FLOOR_99.md) for the bridge, HUD, controls, demo and test limits. See the [client source guide](README.md#working-on-the-client) for the new file locations.
+The Kotlin migration preserves the Fabric mod ID, link v2, inventory v1, both scene channels and the local directory and theme files. Stage, weapon mastery and live status use separate play channels. See [Floor 99](FLOOR_99.md) for the bridge, HUD, controls, demo and test limits. See the [client source guide](README.md#working-on-the-client) for the new file locations.
 
 ## What runs where
 
@@ -31,7 +31,35 @@ The signed-in Minecraft UUID owns one persistent character on a Brain network. A
 
 The [Paper bridge](../SAODungeonServer/paper) listens for uncancelled positive damage against hostile mobs. A direct sword attack counts toward Sword. A sword or custom melee item with the persistent data string `projectcardinal:weapon` set to `claymore` counts toward Claymore. A bow or crossbow arrow counts toward Archery using its firing weapon, even if the shooter has switched items. Item display names have no effect. The bridge counts at most one hit per player every ten ticks across all weapons. It never accepts training claims from the client.
 
-The starting balance is 10 XP per qualifying hit, 100 XP per level and a limit of 1000 levels per weapon. Adjust the constants and thresholds in [skills.js](../Cardinal/skills.js) together with the [wire contract](protocol-spec.md#weapon-mastery-v1) if you change the scale. Non-unique nodes unlock automatically when the weapon level and prerequisites are satisfied. Dual Blades keeps its separate unique award rule. Implement each active ability in gameplay code and check the persisted skill before executing it.
+The starting balance is 10 XP per qualifying hit, 100 XP per level and a limit of 1000 levels per weapon. Adjust the constants and thresholds in [skills.js](../Cardinal/skills.js) together with the [wire contract](protocol-spec.md#weapon-mastery-v2) if you change the scale. Non-unique nodes unlock automatically when the weapon level and prerequisites are satisfied. Dual Blades keeps its separate unique award rule. Implement each active ability in gameplay code and check the persisted skill before executing it.
+
+## Connected skill maps and hidden uniques
+
+All three branches belong to the same player. [Brain's definitions](../Cardinal/skills.js) specify coordinates, icons, descriptions, prerequisites and thresholds. Neuron draws the received graph. Weapon XP, prerequisite unlocks, unique ownership and the graph are implemented. The combat effects described below are designs for later game-node handlers. A visible node cannot authorize a combat action.
+
+For a local test without Minecraft run `node --test Cardinal/test/skill-map.test.js Cardinal/test/stage.test.js` from Brain. This exercises actual signed HTTP requests and an in-memory SQLite database. The [Floor 99 walkthrough](FLOOR_99.md) exercises the rendered graphs.
+
+### Operator spoilers
+
+There is one holder per unique skill per Brain network. Each is a separate award. Except for Dual Blades, the first eligible player to land the qualifying hit wins and keeps it while offline, across transfers and restarts. Deleting that player frees the award for a future qualifying hit. There is no class choice or limit of one unique per character. Only earned uniques appear in that player's packet. The ordinary tree endpoint omits them. The rules are visible to readers of this repository.
+
+| Weapon | Hidden skill and ID | Brain's discovery rule | Intended gameplay effect |
+| --- | --- | --- | --- |
+| Sword | Dual Blades · `dual_blades` | Existing fastest rolling median with at least five reaction samples by default. Reassigned when the winner changes. | Alternate two light swords in a continuous combo. |
+| Sword | Last Light · `last_light` | Sword 800 and Crescent. Hit with at most 4 HP remaining. | A desperate strike briefly protects the wielder. |
+| Sword | Needle Rain · `needle_rain` | Sword 900 and Wind Step, plus Archery 600. Land a sword hit. | Leave a fan of spectral blades along a dash. |
+| Archery | Horizon Pin · `horizon_pin` | Archery 700 and Long Sight. Be at least 48 blocks from the arrow at impact. | Pin a distant target along the arrow path. |
+| Archery | Orbit Quiver · `orbit_quiver` | Archery 820 and Volley, plus Sword 550. Land an arrow hit. | Catch hostile arrows and return them in a volley. |
+| Archery | Eclipse Arrow · `eclipse_arrow` | Archery 1000 and Starfall. Land an arrow hit. | Concentrate the volley into a single shot that darkens the impact area. |
+| Claymore | Sky Anvil · `sky_anvil` | Claymore 760 and Tremor. Land a claymore hit with at least four blocks of accumulated fall distance. | Stun enemies around the landing point. |
+| Claymore | Mirror Keep · `mirror_keep` | Claymore 880 and Rampart, plus Archery 500. Land a claymore hit. | Reflect the first projectile crossing the guard line. |
+| Claymore | World Anchor · `world_anchor` | Claymore 1000 and Mountain Fall. Land a claymore hit. | Plant the weapon to keep nearby allies from being moved. |
+
+Paper derives the three special hit conditions from combat events. Brain checks mastery and prerequisites after awarding hit XP. The reaction winner depends on the existing signed reaction sample route. After that winner changes, call `refreshMastery(player)` on both affected online players or wait for their next training snapshot. Recheck ownership at execution time. This implementation assumes the network runs one authoritative Brain process with all players hydrated.
+
+## In-world status
+
+[Status v1](protocol-spec.md#status-v1) is independent of Stage and weapon mastery. Use `CardinalBridge.vitals(player, definition)` to send an updated full status on join, level changes and health or party changes. The normal Minecraft health, level, world time, players, NPCs and hostile mobs work without a custom snapshot. Supply RPG stats, party membership, custom NPCs and criminal reputation from the relevant game plugin. The bridge does not guess criminal status from combat.
 
 ## Wire contract
 
