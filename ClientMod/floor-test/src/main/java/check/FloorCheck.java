@@ -39,7 +39,7 @@ public final class FloorCheck implements ClientModInitializer {
     private volatile Throwable failure;
     private BufferedReader output;
     private PrintWriter input;
-    private int ticks, playing, skillFrames;
+    private int ticks, playing, skillFrames, settle;
     private boolean started;
     private byte[] hello;
 
@@ -222,17 +222,38 @@ public final class FloorCheck implements ClientModInitializer {
         // Count the cinematic and input checks from delivery, not from world generation.
         if (playing==1 && (!Stage.INSTANCE.getStatus().equals("Revision 1") || Stage.INSTANCE.getMastery()==null)) return;
         if (playing>=124 && playing<134 && (!mc.isWindowActive() || Stage.INSTANCE.getFilming())) return;
-        if (playing==238 && mc.gui.screen() instanceof SkillMap map && skillFrames<90) {
-            var right=new net.minecraft.client.input.MouseButtonEvent(94,100,new net.minecraft.client.input.MouseButtonInfo(org.lwjgl.sdl.SDLMouse.SDL_BUTTON_RIGHT,0));
-            if (skillFrames==40 && (!right.isRightMouse() || !map.mouseClicked(right,false))) throw new AssertionError("Cannot turn skeleton");
-            if (skillFrames>=40 && skillFrames<86) {
-                double delta=skillFrames<63 ? 2.5 : -3.0;
-                if (!map.mouseDragged(right,delta,0)) throw new AssertionError("Turn failed");
+        if (playing==238 && mc.gui.screen() instanceof SkillMap map && skillFrames<136) {
+            if (skillFrames==12) Screenshot.grab(mc.gameDirectory,"skeleton.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
+            if (skillFrames==16) {
+                int split=map.width-Math.clamp(map.width/3,115,180);
+                double scale=Math.min((map.height-80)/500.0,(split-30)/390.0);
+                double x=split/2.0-83*scale, y=(map.height-1)/2.0-122*scale;
+                if (!map.mouseScrolled(x,y,0,1)) throw new AssertionError("Cannot zoom skeleton");
             }
-            if (skillFrames==86) map.mouseReleased(right);
+            if (skillFrames==22 || skillFrames==52 || skillFrames==107) {
+                int split=map.width-Math.clamp(map.width/3,115,180);
+                double scale=Math.min((map.height-80)/500.0,(split-30)/390.0);
+                boolean bone=skillFrames==22;
+                double x=bone ? split/2.0-83*scale : split+35;
+                double y=bone ? (map.height-1)/2.0-122*scale : skillFrames==52 ? 57 : 70;
+                var click=new net.minecraft.client.input.MouseButtonEvent(x,y,new net.minecraft.client.input.MouseButtonInfo(org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LEFT,0));
+                map.mouseClicked(click,false);
+                map.mouseReleased(click);
+                String expected=skillFrames==52 ? "archery" : "sword";
+                if (!map.getFocusedTreeId().equals(expected)) throw new AssertionError("Cannot select "+expected);
+            }
+            if (skillFrames==85) {
+                map.onClose();
+                if (!map.getFocusedTreeId().isEmpty() || mc.gui.screen()!=map) throw new AssertionError("Cannot return to skeleton");
+            }
             String frame="skeleton-"+(100+skillFrames++)+".png";
             Screenshot.grab(mc.gameDirectory,frame,mc.gameRenderer.mainRenderTarget(),1,msg->{});
             return;
+        }
+        // Wait for the camera to reach the selected bone before capturing the skill icons.
+        if (playing==247 || playing==257) {
+            if (++settle<10) return;
+            settle=0;
         }
         if (++playing==1) {
             if (ConnectionState.INSTANCE.cached().isEmpty()) throw new AssertionError("Pack missing from cache");

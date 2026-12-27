@@ -106,7 +106,11 @@ Scene v2 supports 4,096 objects per snapshot and shows up to 128 nearby models w
 
 Press **M → Skill trees**. Sword, Archery and Claymore each have their own level and progress toward the next level. Select a weapon to see the skills you have learned and the requirements for the others. You can use a bow after training with a sword and keep every sword level. Equipping an item does not select a class or change your character.
 
-Follow the skill paths from the skull down to the feet. The skeleton rotates under fixed skill icons. Dotted guides point to the joints. Solid paths between icons show which skills lead to others. Hover or select a node to trace its prerequisites and see the next branches. When two paths converge, learn both parent skills and reach the displayed weapon level to unlock the next skill. Cyan paths are learned and padlocks mark unlearned nodes. Gold marks a discovered unique. Its unlock requirements stay hidden. Left-drag to pan, right-drag to turn the skeleton and hold that view, or zoom with the wheel or + and -. Fit restores the initial view. Set Screen Effects to zero to stop the automatic rotation, scan and pulses. The learned count includes only ordinary skills. Q and E switch weapons, as do L1 and R1. Use the arrow keys or D-pad to inspect neighboring skills.
+The [spinal map](proof/skeleton.png) places one tree on each marked bone. Sword occupies the right humerus, Archery the left radius and Claymore the right femur. Each route starts at a vertebra. Select a bone, its label or an entry in the Skill Index to zoom into its tree. Right-drag to turn the skeleton. Use the wheel or + and - to zoom, left-drag empty space to pan and choose Fit to reset the current view.
+
+In the close-up, hover or select a skill to trace its prerequisites. When paths converge, learn all parent skills and reach the required level. Padlocks mark unlearned skills. Gold skills sit apart and keep their unlock conditions hidden. The side list lets you switch bones directly. Scroll over the list for more trees or over a long description to read it. Skeleton or Escape returns to the body. Set Distortion Effects to zero to skip automatic motion.
+
+Use arrows or the D-pad to choose a bone, then Enter or Cross to open it. In a tree, arrows or the D-pad move between skills. Q/E and L1/R1 switch trees.
 
 ![Sword map showing two paths converging at Light Blade](proof/mastery.png)
 
