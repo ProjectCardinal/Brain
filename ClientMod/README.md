@@ -4,15 +4,25 @@ The Fabric source, Gradle project and tests live in [ProjectCardinal/Neuron](htt
 
 ![Neuron 26.4 title menu in Minecraft](neuron-menu.png)
 
-Experimental client for Minecraft Java **26.4**. The cyan linking animation runs once per launch. After the flight, TOUCH, SIGHT, HEARING, SMELL and TASTE each change to OK. These are visual effects only. No sensor data is collected.
+Experimental client for Minecraft Java **26.4**. The linking animation runs once per launch. After the flight, TOUCH, SIGHT, HEARING, SMELL and TASTE each change to OK. These are visual effects only. No sensor data is collected.
 
 Press Space, Enter or Escape to skip, or set Distortion Effects to zero. Cartridges opens the configured ProjectCardinal server directory after the standard multiplayer warning. Settings opens the ProjectCardinal panel. Close the game with the window controls.
+
+## First launch and themes
+
+The first animation uses cyan. After it finishes or you skip it, select a card and choose **Continue**. **Neuron** is the default cyan theme. **MonoChrome** uses black and silver, **Neon Green** uses bright green on dark panels and **Sunset** uses peach and pink on plum.
+
+![Four theme previews in the Neuron first-launch picker](neuron-themes.png)
+
+Open **Settings → Themes** to preview a different palette. **Apply** saves the change. **Cancel** or Escape keeps your previous choice. The palette covers Neuron menus, player effects and the next startup animation. Your skin and native Minecraft screens keep their colors.
+
+Neuron saves the choice locally in `config/neuron-theme.txt`. Later launches go from the animation straight to Home. A missing or invalid file brings the picker back. If saving fails, choose **Use for session** to continue until the next launch.
 
 ## Settings
 
 The [menu and button audit](MENU_AUDIT.md) lists modified, inaccessible and unmodified controls, including conditional entries.
 
-**Accessibility** keeps the player on the left and groups the 24 Minecraft options on the right. The player fades into a cyan skeleton. Hover or use Tab to focus on an area. Select **All categories** or press Escape to return to the overview. **Back** or Escape from the overview fades back to the player. Set **Motion → Distortion Effects** to zero to skip the fades and zoom.
+**Accessibility** keeps the player on the left and groups the 24 Minecraft options on the right. The player fades into a skeleton in the selected theme. Hover or use Tab to focus on an area. Select **All categories** or press Escape to return to the overview. **Back** or Escape from the overview fades back to the player. Set **Motion → Distortion Effects** to zero to skip the fades and zoom.
 
 **Skin** previews your profile's wide or slim model. Hover over a layer or focus it with the keyboard to turn the player toward that detail. **Cape** shows the back, sleeves and pant legs show their respective sides, and **Hat** and **Jacket** face forward. Toggle any layer to see it change. The cape appears only if your profile supplies one. The preview holds the last angle when you move away. Drag or use the arrows for manual rotation, or choose **Front** to reset. Zero Distortion Effects switches views instantly. Main hand changes your preference and highlights the selected arm.
 
