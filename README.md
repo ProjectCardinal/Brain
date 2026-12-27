@@ -65,7 +65,8 @@ npm run check:anchors
 
 ## Neuron 26.4 blueprint
 
-The [Fabric client](ClientMod/README.md) opens with a cyan linking animation, followed by Cartridges and Settings.
+The [Neuron Fabric client](https://github.com/ProjectCardinal/Neuron) opens with a cyan linking animation, followed by Cartridges and Settings.
+Brain maintains the [installation guide](ClientMod/README.md), [menu audit](ClientMod/MENU_AUDIT.md) and [client protocol](ClientMod/protocol-spec.md).
 The [server handoff](ClientMod/HANDOFF.md) covers the private Brain signer, approved server directory and native resource packs.
 Joining requires a configuration-phase Paper bridge that is still pending.
 

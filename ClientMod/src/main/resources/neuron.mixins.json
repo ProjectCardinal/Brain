@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "org.projectcardinal.neuron.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "client": ["ServerAccess", "MenuMixin", "QuickPlayMixin", "ConnectMixin", "ConfigurationMixin", "PackMixin"],
-  "injectors": { "defaultRequire": 1 }
-}

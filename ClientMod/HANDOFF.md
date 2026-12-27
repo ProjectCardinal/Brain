@@ -1,5 +1,7 @@
 # Neuron 26.4 integration handoff
 
+Client implementation and tests live in [ProjectCardinal/Neuron](https://github.com/ProjectCardinal/Neuron/pull/1). Brain maintains this handoff, the [installation guide](README.md), the [menu audit](MENU_AUDIT.md) and the [protocol notes](protocol-spec.md).
+
 ## What runs where
 
 | Component | Responsibility | Status |
@@ -39,12 +41,32 @@ Use Minecraft custom payload channel `projectcardinal:link` during **configurati
 Use [Brain's existing signed headers](../Cardinal/auth.js) with the exact body bytes. The node header must match the player's current owner. Errors include 400 for invalid fields, 403 for bad authentication or node, 404 for an unknown player, 409 for ownership mismatch and 503 when signing is disabled. On any failure close the pending link. Never forward Brain diagnostics to the client.
 
 4. Brain signs ASCII `projectcardinal:link/v1/26.4/<lowercase-hyphenated-uuid>/<64-lowercase-hex-nonce>` with no newline. Decode the JSON response's `signature` from Base64, prefix it with byte 1 and send it only to that connection. The audit event `neuron.link_issued` records issuance, not a completed login. No new database migration or persistent client role is required.
-5. Send resource packs only **after** proof, preferably in play. Disable any automatic pre-link pack push. Offer a trusted HTTPS ZIP with its lowercase SHA-1, use the native prompt and check Minecraft's pack status. For a required pack disconnect on refusal or failure. Keep normal server-side routing within Velocity. Minecraft transfer packets to another address are blocked.
+5. Send resource packs only **after** proof, preferably in play. Disable any automatic pre-link pack push. Offer a trusted HTTPS ZIP with its lowercase SHA-1. Neuron automatically accepts valid offers from a verified server. Tell players about this before they pin the operator. Check Minecraft's pack status and disconnect on a required pack failure. Keep normal server-side routing within Velocity. Minecraft transfer packets to another address are blocked.
 6. On reconfiguration repeat the exchange with a fresh nonce. On failure or disconnect, release a claimed session with the existing quit flow only if that connection still owns it. Never release a session already transferred to another backend.
+
+## Mod inventory and scene messages
+
+These channels describe the client in [Neuron PR #1](https://github.com/ProjectCardinal/Neuron/pull/1). The Paper bridge must implement both sides of its connection lifecycle. Brain's link signer alone does not enforce an inventory policy or deliver scenes.
+
+**Configuration, client to server** — After proof, collect `projectcardinal:mods` frames per connection. Each starts with version byte 1, a zero-based unsigned 16-bit frame index and an unsigned 16-bit frame count, both big-endian. The remaining bytes are a UTF-8 JSON array of objects containing `id`, `name` and `version`. Expect up to 16 entries per frame and 2,048 total. Reject inconsistent, missing or duplicate frames and reset on reconfiguration. Treat this report as client-supplied information. Enforce gameplay rules on the server.
+
+**Play, server to client** — Send `projectcardinal:scene` after the pack applies. Each message replaces the previous snapshot. Use an empty snapshot to clear it. The packet limit is 8,192 bytes and 32 entries. All integers and floats are big-endian.
+
+| Field | Encoding |
+| --- | --- |
+| Header | Version byte 1 and one unsigned byte for entry count |
+| Entry prefix | Type byte, dimension and asset, then signed 32-bit delay and duration in client ticks |
+| Strings | One unsigned byte length followed by ASCII. Use a namespaced dimension and a short lowercase asset ID with letters, digits, underscores or hyphens. |
+| Type 1, zone | Minimum and maximum XYZ corners, each three 64-bit doubles. Minimum inclusive and maximum exclusive. First active matching zone wins. |
+| Type 2, model | XYZ as three 64-bit doubles, then 32-bit float scale from 0.125 to 32. Displays within 128 blocks. |
+
+Delay starts at the first client tick after receipt. Delay can be zero and duration must be positive. Both are capped at 1,728,000 ticks. Send a new snapshot after a level change. The client clears visuals on disconnect or reconfiguration.
+
+For example, use a type 1 zone around floor 99 with asset `hellish` and a type 2 model at `700 42 300` with asset `aincrad`. Supply `assets/projectcardinal/post_effect/hellish.json` and `assets/projectcardinal/items/aincrad.json` with their dependencies in the applied pack. If the authoring tree uses separate `Shaders/` and `Resources/` directories, package them into a standard Minecraft ZIP with `pack.mcmeta` and `assets/` at the root. Scene packets select pack assets by ID and carry no shader source. No sample assets or standalone shader loader are bundled.
 
 ## Acceptance checks before rollout
 
 - Run `npm ci` and `node --test Cardinal/test/cardinal.http.test.js` from the root, then [build and test the mod](README.md).
 - Check a fresh profile, reduced motion, keyboard skip, Settings and back, first-use warning, empty directory, a valid entry, malformed pins and Quick Play.
-- On a staging proxy verify that a missing, late, wrong-key or replayed proof prevents play. Check approval, refusal, hash mismatch and an early pack offer.
+- On a staging proxy verify that a missing, late, wrong-key or replayed proof prevents play. Check automatic pack application, hash mismatch, an early pack offer, inventory frame ordering, zone boundaries and model cleanup.
 - Confirm an audited main link, transfer-token consumption and a fresh dungeon link, then quit and reconnect. Verify no stale session lock or inherited trust.
