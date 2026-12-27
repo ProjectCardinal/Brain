@@ -35,13 +35,13 @@ The starting balance is 10 XP per qualifying hit, 100 XP per level and a limit o
 
 ## Connected skill maps and hidden uniques
 
-All three branches belong to the same player. [Brain's definitions](../Cardinal/skills.js) specify coordinates, icons, descriptions, prerequisites and thresholds. Neuron draws the received graph. Weapon XP, prerequisite unlocks, unique ownership and the graph are implemented. The combat effects described below are designs for later game-node handlers. A visible node cannot authorize a combat action.
+All three branches belong to the same player. [Brain's definitions](../Cardinal/skills.js) supply icons, descriptions, stable skill IDs, prerequisites and thresholds. Neuron builds the layout from these dependencies. For example, Swordcraft branches into Horizontal Arc and Footwork. Light Blade requires both and level 520. Its node shows the number of learned parents and each parent's state. Earned uniques sit apart from the ordinary paths. See the [fork and merge example](protocol-spec.md#weapon-mastery-v2). Weapon XP, prerequisite unlocks, unique ownership and the graph are implemented. The combat effects described below are designs for later game-node handlers. A visible node cannot authorize a combat action.
 
 For a local test without Minecraft run `node --test Cardinal/test/skill-map.test.js Cardinal/test/stage.test.js` from Brain. This exercises actual signed HTTP requests and an in-memory SQLite database. The [Floor 99 walkthrough](FLOOR_99.md) exercises the rendered graphs.
 
 ### Operator spoilers
 
-There is one holder per unique skill per Brain network. Each is a separate award. Except for Dual Blades, the first eligible player to land the qualifying hit wins and keeps it while offline, across transfers and restarts. Deleting that player frees the award for a future qualifying hit. There is no class choice or limit of one unique per character. Only earned uniques appear in that player's packet. The ordinary tree endpoint omits them. The rules are visible to readers of this repository.
+There is one holder per unique skill per Brain network. Each is a separate award. Except for Dual Blades, the first eligible player to land the qualifying hit wins and keeps it while offline, across transfers and restarts. Deleting that player frees the award for a future qualifying hit. There is no class choice or limit of one unique per character. Only earned uniques appear in that player's packet. Brain omits their mastery thresholds, prerequisites and discovery conditions even for the holder. The ordinary tree endpoint omits them. The rules are visible to readers of this repository.
 
 | Weapon | Hidden skill and ID | Brain's discovery rule | Intended gameplay effect |
 | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ Paper derives the three special hit conditions from combat events. Brain checks 
 
 ## In-world status
 
-[Status v1](protocol-spec.md#status-v1) is independent of Stage and weapon mastery. Use `CardinalBridge.vitals(player, definition)` to send an updated full status on join, level changes and health or party changes. The normal Minecraft health, level, world time, players, NPCs and hostile mobs work without a custom snapshot. Supply RPG stats, party membership, custom NPCs and criminal reputation from the relevant game plugin. The bridge does not guess criminal status from combat.
+[Status v1](protocol-spec.md#status-v1) is independent of Stage and weapon mastery. Use `CardinalBridge.vitals(player, definition)` to send an updated full status on join, level changes and health or party changes. The normal Minecraft health, level, world time, players, NPCs and hostile mobs work without a custom snapshot. Supply RPG stats, party membership, custom NPCs and criminal reputation from the relevant game plugin. The bridge does not guess criminal status from combat. Send the remaining stun duration as stunTicks only while a stun is active. Omit it or send zero on recovery. The lightning badge is visual and clears automatically when the duration runs out. Gameplay enforcement remains on the node.
 
 ## Wire contract
 

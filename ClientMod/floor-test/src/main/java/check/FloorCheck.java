@@ -163,6 +163,7 @@ public final class FloorCheck implements ClientModInitializer {
         definition.addProperty("hp",hp);
         definition.addProperty("maxHp",4000);
         definition.addProperty("clock",17000);
+        if (party && hp==1850) definition.addProperty("stunTicks",12);
         if (party) {
             var group=new JsonArray();
             for (String name : List.of("Reed","Lumen")) {

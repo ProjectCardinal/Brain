@@ -79,13 +79,13 @@ test('signed main to dungeon handover, stale quit, stage and action isolation', 
   await assert.rejects(main.mastery(uuid,a.challenge,'archer',12),{status:400});
   await main.mastery(uuid,a.challenge,'archery',12);
   const sync=await main.stage(uuid,a.challenge,sample);
-  const vitals={hp:3595,maxHp:4000,level:16,clock:17000,
+  const vitals={hp:3595,maxHp:4000,level:16,clock:17000,stunTicks:30,
     party:[{name:'Reed',hp:70,maxHp:100}],cursors:[{uuid,kind:'criminal'}]};
   const pushed=await main.vitals(uuid,a.challenge,vitals);
   assert.equal(pushed.channel,'projectcardinal:vitals');
   assert.deepEqual(JSON.parse(Buffer.from(pushed.frame,'base64')),{v:1,...vitals});
   await assert.rejects(dungeon.vitals(uuid,a.challenge,vitals),{status:409});
-  for (const invalid of [{hp:-1},{clock:24000},{cursors:[{uuid,kind:'invalid'}]},
+  for (const invalid of [{hp:-1},{stunTicks:-1},{stunTicks:1.5},{stunTicks:72001},{clock:24000},{cursors:[{uuid,kind:'invalid'}]},
        {party:Array(9).fill({name:'Reed',hp:0.8})},{maxHp:0}])
     await assert.rejects(main.vitals(uuid,a.challenge,{...vitals,...invalid}),{status:400});
   assert.equal((await main.action(uuid,a.challenge,{revision:sync.revision,action:'examine'})).kind,'button');

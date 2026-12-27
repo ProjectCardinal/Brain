@@ -26,9 +26,9 @@ Separate bridge tests run the Java HTTP client and mod frame reader against Brai
 
 ## Courtyard capture
 
-After the dungeon checks, the test clears the active scene and moves the same player to daylight. It uses two equipped armor stands as player and criminal stand-ins, a villager for the NPC and a husk for the monster. The two party records are simulated by the test game node. The verified connection receives health snapshots at 3595, 1850, 420 and 3595 out of 4000.
+After the dungeon checks, the test clears the active scene and moves the same player to daylight. It uses two equipped armor stands as player and criminal stand-ins, a villager for the NPC and a husk for the monster. The two party records are simulated by the test game node. The verified connection receives health snapshots at 3595, 1850, 420 and 3595 out of 4000. Only the 1850 snapshot includes a 12-tick stun. Check that the lightning badge is absent at the start, appears during that stun and clears before the red bar.
 
-[Watch the health transition](proof/health.gif) · [Solo HUD](proof/red.png) · [Party and cursor colors](proof/party.png) · [Sword](proof/mastery.png) · [Archery with a discovered unique](proof/archery.png) · [Claymore](proof/claymore.png)
+[Watch the health transition](proof/health.gif) · [Solo HUD](proof/red.png) · [Party and cursor colors](proof/party.png) · [Active stun](proof/stun.png) · [Sword](proof/mastery.png) · [Archery with a discovered unique](proof/archery.png) · [Claymore](proof/claymore.png)
 
 ## Run a Paper node
 

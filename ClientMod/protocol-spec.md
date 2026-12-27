@@ -143,22 +143,24 @@ Display options include start and duration in ticks, radius up to 128 blocks, sc
 
 The authenticated UUID owns one character. Weapon lines can all advance together. Neuron ignores legacy stage fields `characters`, `character` and `choose`.
 
-**Server → client** uses `projectcardinal:mastery` with a maximum of 16,384 bytes of UTF-8 JSON. Each complete snapshot has its own monotonically increasing sequence per approved link. The client also reads v1 label-based snapshots. Use v2 for authored positions, stable edges, icons and unique skills.
+**Server → client** uses `projectcardinal:mastery` with a maximum of 16,384 bytes of UTF-8 JSON. Each complete snapshot has its own monotonically increasing sequence per approved link. The client also reads v1 label-based snapshots. Use v2 for prerequisite IDs, icons and unique skills. The illustrative Life tree below forks at Seed and converges at Bloom. Even with both parents learned, Bloom stays locked until level 10.
 
 ```json
-{"v":2,"sequence":1,"trees":[{"id":"archery","name":"Archery","level":140,"xp":20,"nodes":[
-  {"id":"archery_basics","name":"Archery","x":0,"y":2,"at":0,"unlocked":true,"icon":"bow","description":"Train with bow and crossbow hits.","requires":[]},
-  {"id":"steady_aim","name":"Steady Aim","x":1,"y":1,"at":120,"unlocked":true,"icon":"eye","description":"Hold a steady aim.","requires":["archery_basics"]}
+{"v":2,"sequence":1,"trees":[{"id":"life","name":"Life","level":7,"xp":20,"nodes":[
+  {"id":"seed","name":"Seed","at":0,"unlocked":true,"icon":"sun","description":"Start here.","requires":[]},
+  {"id":"stem","name":"Stem","at":5,"unlocked":true,"icon":"wing","description":"First branch.","requires":["seed"]},
+  {"id":"root","name":"Root","at":7,"unlocked":true,"icon":"rock","description":"Second branch.","requires":["seed"]},
+  {"id":"bloom","name":"Bloom","at":10,"unlocked":false,"icon":"star","description":"Combine both branches.","requires":["stem","root"]}
 ]}]}
 ```
 
-Use at most 16 trees with distinct IDs and 32 nodes per tree. Level ranges from 0 to 1000 and remaining XP from 0 to 99, zero at cap. Node IDs and grid coordinates must be unique within a tree. Integer x and y range from −32 to 32. Each node references up to eight existing prerequisite IDs. Cycles and unresolved edges invalidate the snapshot. Use short local icon keys. Unknown icons get a generic crystal. Only an owned hidden node may include `unique:true`. Never send undiscovered nodes, hint placeholders, trigger conditions or links to them.
+Use at most 16 trees with distinct IDs and 32 nodes per tree. Level ranges from 0 to 1000 and remaining XP from 0 to 99, zero at cap. Each tree has unique node IDs. Neuron calculates positions from dependencies and ignores old x and y hints. For ordinary nodes, at is the minimum weapon level and requires lists up to eight direct parent IDs within the same tree. All parents are required. A root has an empty list. Neuron places each child one row below its deepest parent. The server computes unlocked and remains authoritative. Packet order does not affect the prerequisite relationships. Cycles and unresolved edges invalidate the snapshot. Use short local icon keys. Unknown icons get a generic crystal. Only an owned hidden node may include `unique:true`. Omit at and requires on every unique, even after discovery. Older clients that require those fields should update with the bridge. Never send undiscovered nodes, hint placeholders, trigger conditions or links to them.
 
 Signed node request `POST /internal/neuron/mastery` takes uuid and nonce for a refresh. A training report adds weapon and an increasing positive hit sequence. The hit counter is separate from the outgoing snapshot sequence. Only the trusted game node may pass the optional feat for a qualifying hit. Brain calculates XP and ownership, then returns the channel and Base64 frame. The client has no grant or XP channel. See [the operator rules](HANDOFF.md#connected-skill-maps-and-hidden-uniques).
 
 ## Status v1
 
-**Server → client** uses `projectcardinal:vitals`, up to 16,384 UTF-8 bytes. Send a full replacement after pack acceptance. An empty versioned object restores defaults. Disconnect, reconfiguration or level replacement also clears the snapshot. Status changes never reset an intro, scene, lock or skill tree.
+**Server → client** uses `projectcardinal:vitals`, up to 16,384 UTF-8 bytes. Send a full replacement after pack acceptance. An empty versioned object restores defaults. Disconnect, reconfiguration or level replacement also clears the snapshot. Status changes never reset an intro, scene, lock or skill tree. Optional `stunTicks` is an integer from 0 through 72000 giving the remaining stun duration in game ticks. Positive values show the lightning badge. Each replacement must carry the remaining time if still stunned. Zero, omission, expiry or leaving the level clears it.
 
 ```json
 {"v":1,"hp":3595,"maxHp":4000,"level":16,"clock":17000,

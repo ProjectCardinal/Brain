@@ -5,7 +5,7 @@ const crypto=require('node:crypto');
 const {openDatabase}=require('../db');
 const {createCardinal}=require('../app');
 const {createClient}=require('../client');
-const {SKILL_TREE,masterySnapshot}=require('../skills');
+const {SKILL_TREE,masterySnapshot,trainWeapon}=require('../skills');
 
 test('all nine secrets are private and all visible graph edges resolve',()=>{
   const empty=masterySnapshot({skills:new Map()});
@@ -18,14 +18,35 @@ test('all nine secrets are private and all visible graph edges resolve',()=>{
   }
   for (const t of all) {
     assert.equal(t.nodes.filter(n=>n.unique).length,3);
-    assert.ok(t.nodes.some(n=>n.requires.length>=2));
-    assert.equal(new Set(t.nodes.map(n=>n.x+','+n.y)).size,t.nodes.length);
+    assert.ok(t.nodes.some(n=>n.requires?.length>=2));
+    assert.ok(t.nodes.every(n=>!("x" in n) && !("y" in n)));
+    const shared=t.nodes.find(n=>n.requires?.length===2);
+    const parents=shared.requires.map(key=>t.nodes.find(n=>n.id===key));
+    assert.ok(parents[0].requires.some(id=>parents[1].requires.includes(id)));
     for(const n of t.nodes) {
       assert.ok(!('condition' in n));
-      assert.ok(n.requires.every(key=>t.nodes.some(other=>other.id===key)));
+      if (n.unique) {
+        assert.ok(!('requires' in n) && !('at' in n) && !('masteryReq' in n));
+      } else assert.ok(n.requires.every(key=>t.nodes.some(other=>other.id===key)));
     }
   }
   assert.ok(Buffer.byteLength(JSON.stringify({v:2,sequence:123,trees:all}))<=16384);
+});
+
+test('the same prerequisites control training and the transmitted fork and join',()=>{
+  const player={skills:new Map([['iron_sword_basics',{level:519,xp:80}]])};
+  const sword=()=>masterySnapshot(player).find(t=>t.id==='sword').nodes;
+  trainWeapon(player,'sword');
+  const join=sword().find(n=>n.id==='light_sword_spec');
+  assert.deepEqual([...join.requires].sort(),['agility_training','horizontal_arc']);
+  for (const parent of join.requires) {
+    assert.deepEqual(sword().find(n=>n.id===parent).requires,['iron_sword_basics']);
+    assert.ok(player.skills.has(parent));
+  }
+  assert.equal(join.unlocked,false);
+  assert.equal(join.at,520);
+  trainWeapon(player,'sword');
+  assert.equal(sword().find(n=>n.id===join.id).unlocked,true);
 });
 
 test('first claimant owns each hidden skill across sessions and reaction winner can change',async t=>{

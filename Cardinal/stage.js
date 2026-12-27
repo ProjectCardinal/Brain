@@ -101,7 +101,7 @@ function vitalsPacket(input) {
     return {hp:s.hp,maxHp};
   }
   if ('hp' in input || 'maxHp' in input) Object.assign(out,health(input));
-  for (const [key,max] of [['level',999999],['clock',23999]]) {
+  for (const [key,max] of [['level',999999],['clock',23999],['stunTicks',72000]]) {
     if (key in input) {
       check(Number.isInteger(input[key]) && input[key]>=0 && input[key]<=max);
       out[key]=input[key];

@@ -33,53 +33,53 @@ function applyStruggleXp(skill, presses) {
   return skill;
 }
 
-// Card coordinates are server-owned. Use stable IDs for edges and saved progress.
-function node(id, name, x, y, masteryReq, requires, icon, description) {
-  return {id,name,x,y,masteryReq,requires,icon,description};
+// Stable IDs drive both the unlock checks and the graph. Neuron computes the positions.
+function node(id, name, masteryReq, requires, icon, description) {
+  return {id,name,masteryReq,requires,icon,description};
 }
 function secret(skill, condition) {
   return {...skill, unique:true, condition};
 }
 
 const SKILL_TREE = Object.freeze([
-  node('iron_sword_basics','Swordcraft',0,2,0,[],'sword','Train with direct sword strikes. Both paths can be learned together.'),
-  node('horizontal_arc','Horizontal Arc',1,1,120,['iron_sword_basics'],'slash','Sweep the blade across enemies in front of you.'),
-  node('agility_training','Footwork',1,3,150,['iron_sword_basics'],'boots','Recover your footing faster after a dodge.'),
-  node('vorpal_strike','Vorpal Strike',2,0,450,['horizontal_arc'],'edge','Commit to a heavy thrust that breaks through a guard.'),
-  node('light_sword_spec','Light Blade',2,2,520,['horizontal_arc','agility_training'],'feather','Carry the momentum of a sweep into a quick step.'),
-  node('sonic_leap','Sonic Leap',2,4,300,['agility_training'],'wing','Leap towards a target and close the gap with a cut.'),
-  node('crescent','Crescent',3,1,650,['vorpal_strike','light_sword_spec'],'moon','Turn a thrust into a rising cut that lifts the target.'),
-  node('wind_step','Wind Step',3,3,710,['light_sword_spec','sonic_leap'],'wind','Dash past an enemy and strike from behind.'),
-  node('dawn_edge','Dawn Edge',4,2,860,['crescent','wind_step'],'sun','Finish a moving combo with a wide flash of steel.'),
-  secret(node('dual_blades','Dual Blades',-1,2,0,['iron_sword_basics'],'dual','Wield two light blades and alternate hands without breaking a combo.'),{reaction:true}),
-  secret(node('last_light','Last Light',4,0,800,['crescent'],'totem','Turn a strike at critical health into a short protective ward.'),{feat:'critical_health'}),
-  secret(node('needle_rain','Needle Rain',4,4,900,['wind_step'],'rain','Scatter spectral blades along the path of a dash.'),{also:'archery',level:600}),
+  node('iron_sword_basics','Swordcraft',0,[],'sword','Train with direct sword strikes. Both paths can be learned together.'),
+  node('horizontal_arc','Horizontal Arc',120,['iron_sword_basics'],'slash','Sweep the blade across enemies in front of you.'),
+  node('agility_training','Footwork',150,['iron_sword_basics'],'boots','Recover your footing faster after a dodge.'),
+  node('vorpal_strike','Vorpal Strike',450,['horizontal_arc'],'edge','Commit to a heavy thrust that breaks through a guard.'),
+  node('light_sword_spec','Light Blade',520,['horizontal_arc','agility_training'],'feather','Carry the momentum of a sweep into a quick step.'),
+  node('sonic_leap','Sonic Leap',300,['agility_training'],'wing','Leap towards a target and close the gap with a cut.'),
+  node('crescent','Crescent',650,['vorpal_strike','light_sword_spec'],'moon','Turn a thrust into a rising cut that lifts the target.'),
+  node('wind_step','Wind Step',710,['light_sword_spec','sonic_leap'],'wind','Dash past an enemy and strike from behind.'),
+  node('dawn_edge','Dawn Edge',860,['crescent','wind_step'],'sun','Finish a moving combo with a wide flash of steel.'),
+  secret(node('dual_blades','Dual Blades',0,['iron_sword_basics'],'dual','Wield two light blades and alternate hands without breaking a combo.'),{reaction:true}),
+  secret(node('last_light','Last Light',800,['crescent'],'totem','Turn a strike at critical health into a short protective ward.'),{feat:'critical_health'}),
+  secret(node('needle_rain','Needle Rain',900,['wind_step'],'rain','Scatter spectral blades along the path of a dash.'),{also:'archery',level:600}),
 
-  node('archery_basics','Archery',0,2,0,[],'bow','Train with bow and crossbow hits. The firing weapon determines mastery.'),
-  node('steady_aim','Steady Aim',1,1,120,['archery_basics'],'eye','Hold a drawn bow steady for a more precise shot.'),
-  node('quick_draw','Quick Draw',1,3,150,['archery_basics'],'feather','Draw your next arrow faster after a hit.'),
-  node('piercing_shot','Piercing Shot',2,0,300,['steady_aim'],'arrow','Pierce the first target and hit an enemy behind it.'),
-  node('thread_shot','Thread Shot',2,2,380,['quick_draw','steady_aim'],'web','Tether an enemy to the ground with a precisely timed shot.'),
-  node('split_nock','Split Nock',2,4,430,['quick_draw'],'fork','Launch two arrows in a narrow fan.'),
-  node('long_sight','Long Sight',3,1,580,['piercing_shot','thread_shot'],'scope','Mark a distant target for follow-up shots.'),
-  node('volley','Volley',3,3,640,['thread_shot','split_nock'],'rain','Fire a cluster of arrows into a marked area.'),
-  node('starfall','Starfall',4,2,850,['long_sight','volley'],'star','Call down a volley that follows your marked target.'),
-  secret(node('horizon_pin','Horizon Pin',4,0,700,['long_sight'],'prism','Pin a distant enemy in place with a beam along the arrow path.'),{feat:'long_range'}),
-  secret(node('orbit_quiver','Orbit Quiver',4,4,820,['volley'],'moon','Catch incoming arrows in orbit and return them in a volley.'),{also:'sword',level:550}),
-  secret(node('eclipse_arrow','Eclipse Arrow',5,2,1000,['starfall'],'eclipse','Collapse a volley into one arrow that dims the impact zone.'),{}),
+  node('archery_basics','Archery',0,[],'bow','Train with bow and crossbow hits. The firing weapon determines mastery.'),
+  node('steady_aim','Steady Aim',120,['archery_basics'],'eye','Hold a drawn bow steady for a more precise shot.'),
+  node('quick_draw','Quick Draw',150,['archery_basics'],'feather','Draw your next arrow faster after a hit.'),
+  node('piercing_shot','Piercing Shot',300,['steady_aim'],'arrow','Pierce the first target and hit an enemy behind it.'),
+  node('thread_shot','Thread Shot',380,['quick_draw','steady_aim'],'web','Tether an enemy to the ground with a precisely timed shot.'),
+  node('split_nock','Split Nock',430,['quick_draw'],'fork','Launch two arrows in a narrow fan.'),
+  node('long_sight','Long Sight',580,['piercing_shot','thread_shot'],'scope','Mark a distant target for follow-up shots.'),
+  node('volley','Volley',640,['thread_shot','split_nock'],'rain','Fire a cluster of arrows into a marked area.'),
+  node('starfall','Starfall',850,['long_sight','volley'],'star','Call down a volley that follows your marked target.'),
+  secret(node('horizon_pin','Horizon Pin',700,['long_sight'],'prism','Pin a distant enemy in place with a beam along the arrow path.'),{feat:'long_range'}),
+  secret(node('orbit_quiver','Orbit Quiver',820,['volley'],'moon','Catch incoming arrows in orbit and return them in a volley.'),{also:'sword',level:550}),
+  secret(node('eclipse_arrow','Eclipse Arrow',1000,['starfall'],'eclipse','Collapse a volley into one arrow that dims the impact zone.'),{}),
 
-  node('claymore_basics','Claymore',0,2,0,[],'heavy','Train with a claymore. Combine sweeping attacks with guard techniques.'),
-  node('wide_sweep','Wide Sweep',1,1,120,['claymore_basics'],'slash','Swing through a broad arc to push a group back.'),
-  node('heavy_guard','Heavy Guard',1,3,150,['claymore_basics'],'guard','Brace the flat of the blade against an incoming blow.'),
-  node('earth_split','Earth Split',2,0,330,['wide_sweep'],'rock','Slam the ground to send a fissure forward.'),
-  node('pivot','Iron Pivot',2,2,410,['wide_sweep','heavy_guard'],'gear','Turn a successful block into a spinning counter.'),
-  node('guard_break','Guard Break',2,4,300,['heavy_guard'],'hammer','Crush a raised guard with the weight of the blade.'),
-  node('tremor','Tremor',3,1,600,['earth_split','pivot'],'fire','Release a second shockwave after a ground slam.'),
-  node('rampart','Rampart',3,3,660,['guard_break','pivot'],'wall','Hold a defensive line for allies behind you.'),
-  node('mountain_fall','Mountain Fall',4,2,870,['tremor','rampart'],'peak','Convert stored guard force into an overhead strike.'),
-  secret(node('sky_anvil','Sky Anvil',4,0,760,['tremor'],'anvil','Drive a plunging strike into the ground to stun nearby enemies.'),{feat:'plunge'}),
-  secret(node('mirror_keep','Mirror Keep',4,4,880,['rampart'],'prism','Reflect the first projectile to cross your guard line.'),{also:'archery',level:500}),
-  secret(node('world_anchor','World Anchor',5,2,1000,['mountain_fall'],'anchor','Plant the blade to prevent nearby allies from being displaced.'),{}),
+  node('claymore_basics','Claymore',0,[],'heavy','Train with a claymore. Combine sweeping attacks with guard techniques.'),
+  node('wide_sweep','Wide Sweep',120,['claymore_basics'],'slash','Swing through a broad arc to push a group back.'),
+  node('heavy_guard','Heavy Guard',150,['claymore_basics'],'guard','Brace the flat of the blade against an incoming blow.'),
+  node('earth_split','Earth Split',330,['wide_sweep'],'rock','Slam the ground to send a fissure forward.'),
+  node('pivot','Iron Pivot',410,['wide_sweep','heavy_guard'],'gear','Turn a successful block into a spinning counter.'),
+  node('guard_break','Guard Break',300,['heavy_guard'],'hammer','Crush a raised guard with the weight of the blade.'),
+  node('tremor','Tremor',600,['earth_split','pivot'],'fire','Release a second shockwave after a ground slam.'),
+  node('rampart','Rampart',660,['guard_break','pivot'],'wall','Hold a defensive line for allies behind you.'),
+  node('mountain_fall','Mountain Fall',870,['tremor','rampart'],'peak','Convert stored guard force into an overhead strike.'),
+  secret(node('sky_anvil','Sky Anvil',760,['tremor'],'anvil','Drive a plunging strike into the ground to stun nearby enemies.'),{feat:'plunge'}),
+  secret(node('mirror_keep','Mirror Keep',880,['rampart'],'prism','Reflect the first projectile to cross your guard line.'),{also:'archery',level:500}),
+  secret(node('world_anchor','World Anchor',1000,['mountain_fall'],'anchor','Plant the blade to prevent nearby allies from being displaced.'),{}),
   { id:'anti_paralysis', name:'Anti-Paralysis Struggle', requires:[], masteryReq:0 },
 ]);
 
@@ -138,12 +138,6 @@ for (const tree of WEAPONS.values()) {
     reachable.add(node.id);
   }
   tree.secrets = SKILL_TREE.filter(s => s.unique && s.requires.every(id => reachable.has(id)));
-  const cells = new Set();
-  for (const s of [getSkillDef(tree.root), ...tree.nodes, ...tree.secrets]) {
-    const cell = s.x+','+s.y;
-    if (cells.has(cell)) throw new Error('Duplicate skill position in '+tree.name);
-    cells.add(cell);
-  }
 }
 
 function trainWeapon(player, weapon) {
@@ -182,9 +176,9 @@ function masterySnapshot(player) {
     const visible = [getSkillDef(tree.root), ...tree.nodes,
       ...tree.secrets.filter(s => player.skills.has(s.id))];
     return {id,name:tree.name,level,xp,nodes:visible.map(s => ({
-      id:s.id, name:s.name, x:s.x, y:s.y, icon:s.icon, description:s.description,
-      at:s.masteryReq, unlocked:s.id===tree.root || player.skills.has(s.id),
-      requires:s.requires, ...(s.unique ? {unique:true} : {})
+      id:s.id, name:s.name, icon:s.icon, description:s.description,
+      unlocked:s.id===tree.root || player.skills.has(s.id),
+      ...(s.unique ? {unique:true} : {at:s.masteryReq,requires:s.requires})
     }))};
   });
 }

@@ -106,13 +106,13 @@ Scene v2 supports 4,096 objects per snapshot and shows up to 128 nearby models w
 
 Press **M → Skill trees**. Sword, Archery and Claymore each have their own level and progress toward the next level. Select a weapon to see the skills you have learned and the requirements for the others. You can use a bow after training with a sword and keep every sword level. Equipping an item does not select a class or change your character.
 
-Hover or select a node to trace its prerequisites. Cyan paths are learned and padlocks mark unlearned nodes. Gold marks a discovered unique. Drag to pan, use the wheel or + and - to zoom, and select Fit to recenter. Q and E switch weapons, as do L1 and R1. Use the arrow keys or D-pad to inspect neighboring skills.
+Read the skill tree from top to bottom. Hover or select a node to trace its prerequisites and see the next branches. When two paths converge, learn both parent skills and reach the displayed weapon level to unlock the next skill. Cyan paths are learned and padlocks mark unlearned nodes. Gold marks a discovered unique. Its unlock requirements stay hidden. Drag to pan, use the wheel or + and - to zoom, and select Fit to recenter. Q and E switch weapons, as do L1 and R1. Use the arrow keys or D-pad to inspect neighboring skills.
 
 ![Sword map showing two paths converging at Light Blade](proof/mastery.png)
 
 ## In-world status
 
-The stepped gauge shows your health and current level. Green means above half health, yellow means above 20% through 50% and red means 20% or less. The number updates immediately while the fill eases toward it. Set **Accessibility → Motion → Distortion Effects** to zero for instant updates. Party members appear below you. The bottom-left clock uses a 24-hour display. Move or hide the clock and health bars separately in the HUD editor.
+The stepped gauge shows your health and current level. Green means above half health, yellow means above 20% through 50% and red means 20% or less. The number updates immediately while the fill eases toward it. Set **Accessibility → Motion → Distortion Effects** to zero for instant updates. A lightning badge appears only while the server reports a stun. Party members appear below you. The bottom-left clock uses a 24-hour display. Move or hide the clock and health bars separately in the HUD editor.
 
 Overhead triangles are green for players, orange for criminals, yellow for NPCs and red for monsters. Dark red distinguishes stronger enemies. The server supplies party membership, criminal status and optional RPG health, level and local time.
 
