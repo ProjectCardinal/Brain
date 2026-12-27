@@ -1,6 +1,8 @@
 # Neuron 26.4 integration handoff
 
-Client implementation and tests live in [ProjectCardinal/Neuron](https://github.com/ProjectCardinal/Neuron/pull/1). Brain maintains this handoff, the [installation guide](README.md), the [menu audit](MENU_AUDIT.md) and the [protocol notes](protocol-spec.md).
+The Kotlin/JVM client and its tests live in [ProjectCardinal/Neuron](https://github.com/ProjectCardinal/Neuron/pull/1). Brain maintains this handoff, the [installation guide](README.md), the [menu audit](MENU_AUDIT.md) and the [protocol notes](protocol-spec.md).
+
+The Kotlin migration preserves the Fabric mod ID, link v2, inventory v1, both scene channels and the local directory and theme files. The Java Paper adapter and Brain packet encoders need no changes. See the [client source guide](README.md#working-on-the-client) for the new file locations.
 
 ## What runs where
 
@@ -46,6 +48,8 @@ These channels describe the client in [Neuron PR #1](https://github.com/ProjectC
 **Configuration, client to server** — After proof, collect `projectcardinal:mods` frames per connection. Each starts with version byte 1, a zero-based unsigned 16-bit frame index and an unsigned 16-bit frame count, both big-endian. The remaining bytes are a UTF-8 JSON array of objects containing `id`, `name` and `version`. Expect up to 16 entries per frame and 2,048 total. Reject inconsistent, missing or duplicate frames and reset on reconfiguration. Treat this report as client-supplied information. Enforce gameplay rules on the server.
 
 ### Applying the mod policy
+
+Fabric lists Neuron's bundled Kotlin runtime as `org_jetbrains_kotlin_kotlin-stdlib` (2.4.20 in this build). If you maintain an explicit list of allowed mods, include that entry when reviewing the new inventory. Fabric may select a compatible newer runtime when another mod provides one.
 
 Set the optional `NEURON_BLOCKED_MODS` environment variable on Brain to comma-separated Fabric IDs, for example `example_mod,another_mod`. Restart Brain after changes. An empty list still requires the report to include `neuron`. Notify players before connecting that the server receives their installed mod IDs, names and versions.
 

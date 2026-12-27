@@ -1,6 +1,6 @@
 # Neuron 26.4
 
-The Fabric source, Gradle project and tests live in [ProjectCardinal/Neuron](https://github.com/ProjectCardinal/Neuron). This directory holds installation instructions, the [protocol](protocol-spec.md), the [integration handoff](HANDOFF.md) and the [menu audit](MENU_AUDIT.md).
+The Kotlin/JVM Fabric client, Gradle project and tests live in [ProjectCardinal/Neuron](https://github.com/ProjectCardinal/Neuron). This directory holds installation instructions, the [protocol](protocol-spec.md), the [integration handoff](HANDOFF.md) and the [menu audit](MENU_AUDIT.md).
 
 ![Neuron 26.4 title menu in Minecraft](neuron-menu.png)
 
@@ -46,7 +46,20 @@ git switch --detach FETCH_HEAD
 
 After the PR merges, build from Neuron's main branch and skip the fetch and detached checkout. Run Gradle from the Neuron repository root. On Windows use `.\gradlew.bat build`. This runs the link, directory, menu coverage and preview tests and produces `build/libs/neuron-26.4.jar`. Use `./gradlew runClient` for a development launch.
 
-Install Fabric Loader 0.20.1 for Minecraft 26.4 in a separate profile. Put the Neuron jar and Fabric API 0.169.4+26.4 in its `mods` directory. Do not add this client mod to Paper.
+Install Fabric Loader 0.20.1 for Minecraft 26.4 in a separate profile. Put the Neuron jar and Fabric API 0.169.4+26.4 in its `mods` directory. Replace any previous Neuron JAR. The client bundles the Kotlin standard library, so players do not need to install Fabric Language Kotlin for Neuron. Do not add this client mod to Paper.
+
+### Working on the client
+
+Open Neuron as a Gradle project with JDK 25. Gradle provides the Kotlin 2.4.20 compiler. Start in `src/main/kotlin/org/projectcardinal/neuron`.
+
+| Area | Starting points |
+| --- | --- |
+| Startup, themes and settings | `LinkScreen.kt`, `ThemeScreen.kt`, `SettingsScreen.kt` and `RigScreen.kt` |
+| Server directory and connection | `ServersScreen.kt`, `Neuron.kt`, `Link.kt` and `ModReport.kt` |
+| Dungeon effects and holograms | `SceneStream.kt` decodes updates, `DungeonScene.kt` selects nearby objects and `ScenePlayer.kt` applies them in Minecraft |
+| Minecraft and Sodium hooks | `mixin/` and `src/main/resources/neuron.mixins.json` |
+
+Run `./gradlew test` for the original Java regression suite and Kotlin packaging test. Test the built JAR in both a plain Fabric profile and one with Sodium installed when changing video hooks.
 
 ### Bundled client mod
 
