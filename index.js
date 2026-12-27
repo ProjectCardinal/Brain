@@ -11,9 +11,8 @@
  * All routes live in Cardinal/app.js (a factory, so tests can run them against an in-memory database).
  */
 
-const { readFileSync } = require('node:fs');
-const { createPrivateKey } = require('node:crypto');
-const { openDatabase } = require('./Cardinal/db');
+const { networkKey, networkIdentity } = require('./Cardinal/neuron-identity');
+const { openDatabase, DEFAULT_DB_PATH } = require('./Cardinal/db');
 const { createCardinal } = require('./Cardinal/app');
 const { playIntro } = require('./Cardinal/intro');
 const { parseBool, log } = require('./Cardinal/util');
@@ -29,13 +28,16 @@ const BACKUP_KEEP = Number(process.env.CARDINAL_BACKUP_KEEP) || 14;
 const DEV = parseBool(process.env.DEV, false) || parseBool(process.env.DEVENV, false);
 
 function main() {
+  const neuronKey = networkKey({
+    dbPath: DEFAULT_DB_PATH, file: process.env.NEURON_KEY_FILE,
+    enabled: parseBool(process.env.NEURON_ENABLED, true), secret: SHARED_SECRET, dev: DEV,
+  });
+  if (neuronKey) log('Neuron network ID: ' + networkIdentity(neuronKey).fingerprint);
   const db = openDatabase();
   const cardinal = createCardinal({
     db,
     secret: SHARED_SECRET,
-    neuronKey: process.env.NEURON_KEY_FILE
-      ? createPrivateKey(readFileSync(process.env.NEURON_KEY_FILE))
-      : null,
+    neuronKey,
     dev: DEV,
     debugAuth: parseBool(process.env.CARDINAL_DEBUG_AUTH, false),
     dualBladesMinSamples: Number(process.env.DUAL_BLADES_MIN_SAMPLES) || 5,

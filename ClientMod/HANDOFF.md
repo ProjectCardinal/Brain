@@ -7,43 +7,36 @@ Client implementation and tests live in [ProjectCardinal/Neuron](https://github.
 | Component | Responsibility | Status |
 | --- | --- | --- |
 | Fabric | Menu, local directory, challenge, proof verification and pack policy | Implemented |
-| Private Brain | Check the owning node, sign the challenge, evaluate one inventory per link, audit decisions | Implemented, opt-in |
+| Private Brain | Check the owning node, sign the challenge, evaluate one inventory per link, audit decisions | Enabled on signed production hosts |
 | Game node helpers | Collect mod frames and encode timed scenes | [Cardinal/neuron.js](../Cardinal/neuron.js) provides the Node reference implementation |
 | Paper bridge | Tie the channel to the authenticated Minecraft connection, claim and release sessions, offer packs | Reference adapter in [Cardinal/client.js](../Cardinal/client.js), Paper plugin pending |
 | Velocity | Forward configuration traffic on the same authenticated connection | Requires integration testing |
 
-The link authenticates the configured operator to this client. It grants no roles or gameplay permissions. A modified client can bypass its own menus. The server must still enforce every permission and never accept client-supplied identity. Keep Brain private. Never share a node secret, signing key or private service URL with Neuron.
+The link verifies continuity with a network the player approved. It grants no roles or gameplay permissions. A modified client can bypass its own menus. The server must still enforce every permission and never accept client-supplied identity. Keep Brain private. Never share a node secret, signing key or private service URL with Neuron.
 
 ## Operator setup
 
-1. On the private Brain host, run `node scripts/neuron-key.js /private/path/cardinal.neuron.pem` once from the repository root. Use a protected directory outside the checkout. The script refuses to overwrite a key and prints only the Base64 public pin. On Windows restrict access to the private file to the service account.
-2. Set `NEURON_KEY_FILE` to the private file path, configure `CARDINAL_SHARED_SECRET`, and disable both `DEV` and `DEVENV`. Restart Brain. Signing is disabled without a key, in unsigned mode or in development mode. A malformed configured key stops startup. Replacing a key requires distributing the new pin.
-3. Give clients the public pin and the public Velocity address via a trusted channel. See [installation](README.md). Never use a backend node address in the directory.
-4. Pin and test the Paper and Velocity builds before deployment. The bridge needs configuration-phase plugin messages in both directions and must hold configuration open while it awaits the response. A play-phase join listener alone is too late.
+1. Configure `CARDINAL_SHARED_SECRET` for Brain and its game nodes. Disable `DEV` and `DEVENV`. Start Brain. Signed production hosts generate `cardinal.neuron.pem` next to the SQLite database on first use and reuse it across restarts. Default location is `data/cardinal.neuron.pem`. Unsigned and development hosts do not generate or serve identities. Set `NEURON_ENABLED=false` to disable the service.
+2. Back up the identity privately with persistent server storage. Restrict access to the Brain service account, including Windows file permissions. A missing default file will generate a new identity. For a managed deployment, set `NEURON_KEY_FILE` to an existing Ed25519 private PEM. Startup rejects missing explicit files and corrupted keys. The optional `node scripts/neuron-key.js /private/path/cardinal.neuron.pem` command provisions a managed file. Never distribute the private file to clients, Paper nodes or proxies.
+3. Give players the public address. They can compare the network ID in the first-use dialog with the beginning of the fingerprint in Brain's startup log. Each independent host has its own identity. No central registration is required.
+4. Use one stable public proxy address and the same Brain service for every backend on a network. The forwarding proxy must authenticate the profile. A single direct server can use its own online-mode profile and the same bridge flow. Backend transfers use the existing one-time transfer token. Do not send an external Minecraft transfer packet.
+5. Implement a configuration-phase bridge on the chosen Paper and Velocity versions. A play-only listener is too late. The bundled Node adapter is a reference implementation for the server developer.
 
 ## Wire contract
 
-Use Minecraft custom payload channel `projectcardinal:link` during **configuration**. Bytes below are the entire plugin message after the channel identifier, with no JSON, UTF prefix or inner length. The first byte is protocol 1 for Neuron 26.4.
+Use the [public protocol specification](protocol-spec.md) for byte layouts, feature flags, identity checks, timeouts and scene formats. Brain only accepts signed private requests from game nodes. Use [the existing signed headers](../Cardinal/auth.js) over the exact request body. The [reference client](../Cardinal/client.js) handles the signing.
 
-| Direction | Bytes | Meaning |
-| --- | --- | --- |
-| Paper → client | `01` | Begin once |
-| Client → Paper | `01` + 32 random bytes | Fresh challenge |
-| Paper → client | `01` + 64 raw Ed25519 signature bytes | Server proof |
-
-1. Derive the UUID and username from the online-mode profile forwarded by the trusted proxy. For a first visit create the player with only those two fields. Claim the session via `POST /players/:uuid/join` with the bridge's own node, or consume the existing single-use transfer token for a backend switch. Respect a 409 conflict. Do not overwrite another node's ownership.
-2. For a Neuron client advertising the channel, send the begin frame. Reject wrong sizes or versions and allow one outstanding request per configuration. Do not delay ordinary clients if the server supports vanilla. Neuron requires proof within 15 seconds of configuration start, before any pack push or finish packet.
-3. Pass only the authenticated UUID and validated challenge to the server adapter. Use a short asynchronous timeout and discard late results on connection change. The reference call is `await cardinal.neuronLink(uuid, frame)`, where `cardinal` is a signed [createClient](../Cardinal/client.js) configured for `main` or `dungeon`. Port this adapter into the Paper plugin. The private request is `POST /internal/neuron/link` with the exact signed envelope below.
+1. Fetch `await cardinal.neuronIdentity()` on the game node. This uses signed `GET /internal/neuron/identity` with an empty body. The HTTP result contains `protocol`, `version`, `features`, `publicKey` (Base64 SPKI), `fingerprint` and `statusVersion`. The helper also builds a binary `hello`. Set the Minecraft list-ping version name to `statusVersion` and preserve the game's numeric protocol. Refresh cached identity metadata on operator rotation.
+2. Derive the UUID and username from the authenticated profile. For a new player create a record with just those two fields. Claim the session with `POST /players/:uuid/join` or consume a single-use transfer token for a backend switch. Stop on ownership conflict.
+3. Send `identity.hello` as the complete `projectcardinal:link` body during configuration. Allow time for first-use consent before expecting the challenge. Never request approval yourself on a floor change. On reconfiguration repeat the exchange with the same network identity and a fresh challenge.
+4. Require a 33-byte challenge beginning with byte 2. Send it to `await cardinal.neuronLink(uuid, challenge)` and return the resulting 65-byte proof unchanged to the same player. The adapter uses signed `POST /internal/neuron/link` with a body like the following.
 
 ```json
-{"data":{"uuid":"12345678-1234-1234-1234-123456789abc","nonce":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","protocol":1,"version":"26.4"}}
+{"data":{"uuid":"12345678-1234-1234-1234-123456789abc","nonce":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","protocol":2,"version":"26.4"}}
 ```
 
-Use [Brain's existing signed headers](../Cardinal/auth.js) with the exact body bytes. The node header must match the player's current owner. Errors include 400 for invalid fields, 403 for bad authentication or node, 404 for an unknown player, 409 for ownership mismatch and 503 when signing is disabled. On any failure close the pending link. Never forward Brain diagnostics to the client.
-
-4. Brain signs ASCII `projectcardinal:link/v1/26.4/<lowercase-hyphenated-uuid>/<64-lowercase-hex-nonce>` with no newline. Decode the JSON response's `signature` from Base64, prefix it with byte 1 and send it only to that connection. The audit event `neuron.link_issued` records issuance, not a completed login. No new database migration or persistent client role is required.
-5. Send resource packs only **after** proof, preferably in play. Disable any automatic pre-link pack push. Offer a trusted HTTPS ZIP with its lowercase SHA-1. Neuron automatically accepts valid offers from a verified server. Tell players about this before they pin the operator. Check Minecraft's pack status and disconnect on a required pack failure. Keep normal server-side routing within Velocity. Minecraft transfer packets to another address are blocked.
-6. On reconfiguration repeat the exchange with a fresh nonce. On failure or disconnect, release a claimed session with the existing quit flow only if that connection still owns it. Never release a session already transferred to another backend.
+5. The HTTP response contains a Base64 signature. The adapter decodes it and prefixes byte 2. A `neuron.link_issued` event records issuance. Treat authorization separately. Handle 400 for invalid fields, 403 for bad authentication or node, 404 for unknown player, 409 for ownership mismatch and 503 when disabled. Fail closed on errors and discard late results. Never forward Brain diagnostics to the client.
+6. Collect the report and enforce the policy below before ending configuration. Only then offer packs, preferably in play. Neuron automatically accepts valid offers on approved networks. Require successful pack status before sending scenes. Release sessions on failure or disconnect only if that connection still owns them.
 
 ## Mod inventory and scene messages
 
@@ -104,7 +97,7 @@ const bytes = scenePacket([
 
 ## Acceptance checks before rollout
 
-- Run `npm ci` and `node --test Cardinal/test/cardinal.http.test.js Cardinal/test/neuron.test.js` from the root, then [build and test the mod](README.md).
-- Check a fresh profile, reduced motion, keyboard skip, Settings and back, first-use warning, empty directory, a valid entry, malformed pins and Quick Play.
+- Run `npm ci` and `node --test Cardinal/test/cardinal.http.test.js Cardinal/test/neuron.test.js Cardinal/test/neuron-identity.test.js` from the root, then [build and test the mod](README.md).
+- Check a fresh profile, reduced motion, keyboard skip, Settings and back, first-use warning, empty directory, a valid entry, first-use cancellation, identity changes, forgotten trust and Quick Play.
 - On a staging proxy verify that a missing, late, wrong-key or replayed proof prevents play. Check automatic pack application, hash mismatch, an early pack offer, inventory frame ordering, zone boundaries and model cleanup.
-- Confirm an audited main link, transfer-token consumption and a fresh dungeon link, then quit and reconnect. Verify no stale session lock or inherited trust.
+- Confirm an audited main link, transfer-token consumption and a fresh dungeon proof, then quit and reconnect. Verify one approval across all phases and no stale session lock. A different identity must be blocked.

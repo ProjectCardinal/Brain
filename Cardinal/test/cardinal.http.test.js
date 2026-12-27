@@ -77,7 +77,7 @@ test('Neuron proof requires a signed, owning node and only attests a v1 challeng
     await t.client.post('/players', { uuid, username: 'TestLink' });
     await t.client.post(`/players/${uuid}/join`, { node: 'main' });
     assert.equal(await status(dungeon.post(route, challenge)), 409);
-    for (const bad of [{ nonce: 'ff' }, { protocol: 2 }, { version: '26.3' }, { authority: 99 }]) {
+    for (const bad of [{ nonce: 'ff' }, { protocol: 3 }, { version: '26.3' }, { authority: 99 }]) {
       assert.equal(await status(t.client.post(route, { ...challenge, ...bad })), 400);
     }
     const frame = Buffer.from('01' + nonce, 'hex');
@@ -93,6 +93,39 @@ test('Neuron proof requires a signed, owning node and only attests a v1 challeng
     assert.ok(!JSON.stringify(audit).includes(nonce));
     await t.client.post(`/players/${uuid}/quit`);
     assert.equal(await status(t.client.post(route, challenge)), 409);
+  } finally {
+    await t.close();
+  }
+});
+
+test('independent nodes advertise one v2 identity and verify fresh proofs after transfers', async () => {
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
+  const t = await boot({ neuronKey: privateKey });
+  const uuid = crypto.randomUUID();
+  try {
+    const dungeon = createClient({ baseUrl: t.baseUrl, node: 'dungeon', secret: SECRET });
+    assert.equal((await fetch(t.baseUrl + '/internal/neuron/identity')).status, 403);
+    const identity = await t.client.neuronIdentity();
+    const der = publicKey.export({ type: 'spki', format: 'der' });
+    assert.deepEqual(identity.hello, Buffer.concat([Buffer.from([2, 7]), der]));
+    assert.equal(identity.statusVersion, 'ProjectCardinal/2/' + crypto.createHash('sha256').update(der).digest('hex'));
+    assert.deepEqual(await dungeon.neuronIdentity(), identity);
+    await t.client.post('/players', { uuid, username: 'Traveller' });
+    await t.client.post(`/players/${uuid}/join`, { node: 'main' });
+    for (const node of [t.client, dungeon]) {
+      if (node === dungeon) {
+        const { token } = await t.client.post('/internal/transfer-token', { uuid, targetServer: 'dungeon' });
+        await dungeon.post('/internal/consume-transfer-token', { token });
+      }
+      const nonce = crypto.randomBytes(32);
+      const frame = Buffer.concat([Buffer.from([2]), nonce]);
+      const proof = await node.neuronLink(uuid, frame);
+      assert.equal(proof[0], 2);
+      const text = Buffer.from(`projectcardinal:link/v2/26.4/07/${uuid}/${nonce.toString('hex')}`);
+      assert.ok(crypto.verify(null, text, publicKey, proof.subarray(1)));
+      const decision = await node.neuronMods(uuid, frame, [{ id: 'neuron', name: 'Neuron', version: '26.4' }]);
+      assert.equal(decision.allowed, true);
+    }
   } finally {
     await t.close();
   }
@@ -151,6 +184,7 @@ test('Neuron signing stays disabled without a key or in unsigned loopback mode',
     const t = await boot(options);
     try {
       assert.equal(await status(t.client.post('/internal/neuron/link', {})), 503);
+      assert.equal(await status(t.client.get('/internal/neuron/identity')), 503);
       assert.equal(await status(t.client.post('/internal/neuron/mods', {})), 503);
     } finally {
       await t.close();

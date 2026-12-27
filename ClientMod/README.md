@@ -42,23 +42,27 @@ Install Fabric Loader 0.20.1 for Minecraft 26.4 in a separate profile. Put the N
 
 ![Rotating PCO cartridges with fictional sample servers](neuron-cartridges.png)
 
-Choose **Cartridges → + Add Server**, enter a name and the public Velocity address, then select **Save**. The port defaults to 25565. Each saved server gets a rotating PCO cartridge. Scroll, use the arrows or A/D, or click a neighboring cartridge to bring it to the center. Setting Distortion Effects to zero stops rotation and sliding.
+Choose **Cartridges → + Add Server**. Enter a name and the public server address, then select **Save**. The port defaults to 25565. Use the mouse wheel, arrow keys, A/D or a neighboring cartridge to change selection. Zero Distortion Effects stops rotation and sliding.
 
-Choose **Set key** to paste the operator's Base64 Ed25519 public key (SPKI DER) if you left it blank when saving. Until then, the cartridge cannot connect. Select **Connect** or click the centered cartridge to join. Use **Edit** to change or remove an entry. The sample servers pictured above are fictional and are not installed.
+**Connect** starts network discovery. On the first visit, check the address and network ID with the host before selecting **Trust network**. Cancel leaves the cartridge untrusted. Only a successful signed exchange saves the identity. Reconnecting, changing floors and moving between instances behind the same public proxy do not require another prompt when the network identity matches.
 
-For preconfigured profiles, supply `config/neuron-servers.txt`. Each non-comment line contains the display name, public Velocity endpoint including port and public key, separated by vertical bars. Keep the final bar even if the key is blank. Replace the example values with the operator's information.
+**Edit** lets you rename or remove the cartridge. A rename keeps trust. A different host or port starts a new trust decision. An identity change blocks the connection. Check with the host first. After a confirmed rotation, choose **Edit → Forget trust**, confirm and reconnect. Removing a cartridge also forgets its identity.
+
+For preconfigured profiles, add a display name and public endpoint to `config/neuron-servers.txt` using two fields per row.
 
 ```text
-# Local test proxy
-Test world|localhost:25565|REPLACE_WITH_PUBLIC_KEY
+# One public address per network
+Test world|localhost:25565
 ```
 
-Directory entries support ASCII DNS names and IPv4. The directory is read when Cartridges opens. A missing, empty or invalid directory offers no connections. There is no fallback to vanilla saved servers, LAN, direct connect or Realms. Quick Play returns to the menu. The server must prove possession of the corresponding Brain signing service on each configuration phase. Trust only keys obtained from the operator. A person who can edit the installation controls its trust list.
+Neuron records the verified public identity as a third field automatically. Existing three-field entries work with matching v2 networks. The file is local to this profile. Do not distribute your profile's trust records as a public server list. Addresses support ASCII DNS names and IPv4. Quick Play, direct connections, Realms and external transfer redirects remain unavailable.
+
+The selected cartridge checks Minecraft's server status after scrolling stops. **First Visit** indicates a compatible advertisement, **Link Ready** a matching remembered ID. Other states include **Synchronizing**, **Outdated**, **Incompatible**, **Identity Changed** and **Offline**. Server status can be missing or inaccurate. Connect still performs the full exchange. See the [public protocol](protocol-spec.md).
 
 **Deployment dependency** — [the Paper and Velocity handoff](HANDOFF.md) describes the required configuration messages. Brain hosts the private signer and server-side reference adapter. A deployed Paper listener and a public endpoint are still required. Ordinary Minecraft servers and older ProjectCardinal nodes will fail the link check.
 
 ## Resource packs
 
-This local build sends the installed Fabric mod IDs, names and versions to the server after link verification. It automatically accepts valid server resource packs without a separate consent prompt. Only pin operators you trust. Offers require an HTTPS URL and lowercase 40-character SHA-1. Minecraft handles download, cache, hash checking, application and removal.
+Neuron sends the installed Fabric mod IDs, names and versions to the server after link verification. It automatically accepts valid server resource packs without a separate consent prompt. Approve only networks you trust. Offers require an HTTPS URL and lowercase 40-character SHA-1. Minecraft handles download, cache, hash checking, application and removal.
 
 The planned HUD, input capture and [System Panel](NEURON_SYSTEM_PANEL.md) are separate features.

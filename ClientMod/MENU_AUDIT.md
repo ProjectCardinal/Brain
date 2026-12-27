@@ -13,9 +13,10 @@ Checked against the local client sources, Minecraft Java 26.4 screen classes and
 | Link sequence | Space, Enter, Escape | Skip the animation. TOUCH, SIGHT, HEARING, SMELL, TASTE and OK are indicators. |
 | Home | Cartridges, Settings | Cartridges replaces Multiplayer and respects account permissions. Settings replaces Options. |
 | Cartridges · empty | + Add Server, Back | A malformed directory disables adding until the file is repaired. |
-| Cartridges · saved | Previous, Next, Neighboring cartridge, Center cartridge, Set key, Connect, Edit, + Add Server, Back | Scroll or use arrows, A/D or numpad 4/6. Center activates the entry. An unpinned entry opens the key editor. |
-| Add Server | Server name, Server address, Operator public key, Save, Cancel | Enter saves a focused field's form. A key can be added later. |
-| Edit Server | Server name, Server address, Operator public key, Save, Remove, Cancel | Address changes require clearing or replacing the old key. Remove opens a confirmation. |
+| Cartridges · saved | Previous, Next, Neighboring cartridge, Center cartridge, Connect, Edit, + Add Server, Back | Scroll or use arrows, A/D or numpad 4/6. The status is advisory. Center activates the entry. |
+| Add Server | Server name, Server address, Save, Cancel | Enter saves a focused field's form. Only the two fields are needed. |
+| Edit Server | Server name, Server address, Forget trust, Save, Remove, Cancel | Renaming preserves trust. Address changes clear it. Forget trust appears only for remembered networks and requires confirmation. |
+| Network approval | Trust network, Cancel | First connection only. The address and abbreviated network ID appear alongside the mod reporting and pack notice. The same identity across floors and instances needs no new prompt. |
 | Settings | Video, Sound, Mouse, Controls, Skin, Accessibility, More settings, Back | Opens from Home or the pause menu. Hover or keyboard focus draws a line to the player. |
 | More settings | Field of View, Language, Chat, Resource packs, Online, Telemetry, Credits, Back | Native FOV slider. Telemetry requires permission. Destinations are listed below. |
 | Sound · 1 | Master Volume, Music, Jukebox/Note Blocks, Weather, Blocks, Hostile Mobs, Friendly Mobs, Next, Back | Volume sliders. Next advances through three pages. |
@@ -76,7 +77,7 @@ These are option families in the local Sodium 0.9.4, Sodium Extra 0.9.9 and Sodi
 | Quick Play | Quick Play world, Quick Play server, Quick Play Realm | Redirected to Home. |
 | Vanilla multiplayer browser | Saved server row, LAN discovery, Move up, Move down, Join Server, Direct Connection, Add Server, Edit, Delete, Refresh, Back | Cartridges replaces this screen and uses its own directory. |
 | Direct connection and native server editor | Server name, Server address, Server Resource Packs preference, Join Server, Done, Cancel | Use the cartridge editor for names and addresses. No per-entry pack prompt setting. |
-| Connection and pack gates | Connect without a key, Arbitrary server transfer, Accept invalid pack, Standard pack consent prompt for approved offers | Only pinned entries can connect. Verified valid offers use automatic acceptance in this local build. Invalid offers and transfers disconnect. |
+| Connection and pack gates | Skip first approval, Silently replace network identity, Arbitrary server transfer, Accept invalid pack, Standard pack consent prompt for approved offers | Network approval and a fresh proof precede mod reports and packs. Invalid offers and transfers disconnect. |
 | Vanilla Controls shortcuts | Mouse Settings inside Controls, Reset Keys for all rows | Open Mouse from Settings. Reset one binding at a time with R. |
 | Standard Sodium shell | Sidebar shortcuts, Search, Donation link | The Neuron wrapper uses provider and page selectors. Recovery dialogs and external pages can remain native. |
 

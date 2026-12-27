@@ -69,19 +69,27 @@ function createClient({
     request,
     // Reference adapter for the server bridge. UUID comes from the authenticated
     // Minecraft connection, never the bytes supplied by the mod.
+    async neuronIdentity() {
+      const identity = await request('GET', '/internal/neuron/identity');
+      const der = Buffer.from(identity.publicKey, 'base64');
+      if (identity.protocol !== 2 || identity.version !== '26.4' || identity.features !== 7 || der.length !== 44) {
+        throw new TypeError('Incompatible Neuron network identity.');
+      }
+      return { ...identity, hello: Buffer.concat([Buffer.from([2, 7]), der]) };
+    },
     async neuronLink(uuid, frame) {
-      if (!Buffer.isBuffer(frame) || frame.length !== 33 || frame[0] !== 1) {
+      if (!Buffer.isBuffer(frame) || frame.length !== 33 || ![1, 2].includes(frame[0])) {
         throw new TypeError('Invalid Neuron challenge frame.');
       }
       const proof = await request('POST', '/internal/neuron/link', {
-        uuid, nonce: frame.subarray(1).toString('hex'), protocol: 1, version: '26.4',
+        uuid, nonce: frame.subarray(1).toString('hex'), protocol: frame[0], version: '26.4',
       });
       const signature = Buffer.from(proof.signature, 'base64');
       if (signature.length !== 64) throw new TypeError('Invalid Neuron link proof.');
-      return Buffer.concat([Buffer.from([1]), signature]);
+      return Buffer.concat([Buffer.from([frame[0]]), signature]);
     },
     neuronMods(uuid, challenge, mods) {
-      if (!Buffer.isBuffer(challenge) || challenge.length !== 33 || challenge[0] !== 1) {
+      if (!Buffer.isBuffer(challenge) || challenge.length !== 33 || ![1, 2].includes(challenge[0])) {
         throw new TypeError('Invalid Neuron challenge frame.');
       }
       return request('POST', '/internal/neuron/mods', {

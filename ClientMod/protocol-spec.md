@@ -1,8 +1,72 @@
-# Neuron (Fabric) — Client Protocol & Lightweight GUI
+# Public Neuron protocol for Minecraft Java 26.4
 
-The [26.4 blueprint](README.md) implements the configuration-phase `projectcardinal:link` exchange.
-See [the bridge handoff](HANDOFF.md) for the byte layout, session lifecycle and native pack flow.
-The gameplay features below remain planned.
+**Link version 2 · Mod inventory version 1 · Scene version 1**
+
+Independent hosts can implement this protocol without a central registry, a ProjectCardinal account or an issued certificate. Any compatible implementation can advertise and use it. Trust on first use remembers a network's identity for a local cartridge. It cannot establish who operates a new server, whether the software is genuine or whether a player has an unmodified client. Compare the network ID with the host over an independent channel if needed. Always enforce game permissions on the server.
+
+[Operator guide and reference adapter](HANDOFF.md) · [Client source](https://github.com/ProjectCardinal/Neuron/pull/1) · [Player setup](README.md)
+
+## Discovery and status
+
+Use the normal Minecraft server list status response at the public endpoint. In `version.name`, advertise `ProjectCardinal/2/<fingerprint>`. Keep `version.protocol` equal to Minecraft's network protocol integer. The fingerprint is the 64 lowercase hexadecimal digits of SHA-256 over the 44-byte Ed25519 SubjectPublicKeyInfo DER. No delimiter follows the fingerprint.
+
+Neuron queries the selected cartridge and displays the result. First Visit means there is no remembered identity. Link Ready means the fingerprint and versions match. A different fingerprint gives Identity Changed. Outdated indicates a version mismatch. Missing or invalid advertisements show Incompatible and unreachable hosts show Offline. Advertisements are unauthenticated hints and never change trust. A connection can still try the actual handshake if a proxy filters the status.
+
+## Configuration handshake
+
+Use plugin message channel `projectcardinal:link` during Minecraft configuration. All lengths below are exact payload sizes, excluding the outer Minecraft packet and channel identifier. Hex bytes are shown without a prefix. No inner string length, JSON or Base64 is used on the game connection.
+
+| Direction | Bytes | Frame |
+|---|---:|---|
+| Game node → Neuron | 46 | `02 07` followed by the network's 44-byte DER public identity |
+| Neuron → game node | 33 | `02` followed by a fresh random 32-byte challenge |
+| Game node → Neuron | 65 | `02` followed by a raw 64-byte Ed25519 signature |
+
+The first byte is link version 2. In the hello, byte two is the feature mask. Bit 0 advertises mod reports, bit 1 automatic Minecraft packs, bit 2 timed scenes. This release requires exactly `07`. Unsupported feature sets require a new negotiation version. The identity is a standard Ed25519 SPKI with prefix `302a300506032b6570032100` followed by the 32 public bytes.
+
+1. Use the authenticated Minecraft profile UUID. A direct Paper host can use online mode. A proxy network must use authenticated profile forwarding. The server sends one hello per configuration. The client waits up to 15 seconds for it.
+2. If the host and port have no remembered identity, Neuron displays the address, a 16-hex-digit prefix of the network ID, and the mod and pack policy. The player has up to 60 seconds to approve, subject to transport timeouts. Cancellation closes the connection. A matching remembered identity skips approval. A different identity blocks the connection. No status response can authorize a change.
+3. Neuron sends its challenge. Sign the following exact ASCII bytes using Ed25519 with no prehash, length prefix, spaces or newline. Substitute the lowercase hyphenated UUID and exactly 64 lowercase hex digits for the challenge. The feature mask is the literal two characters `07`.
+
+```text
+projectcardinal:link/v2/26.4/07/<uuid>/<challenge-hex>
+```
+
+4. The client allows 15 seconds from challenge creation for a valid proof. On success it atomically remembers the first identity, then sends its mod report. An invalid, stale, duplicate or unexpected frame, a directory write failure or premature configuration finish fails the connection. Send no pack offer before proof. Hold configuration until the mod decision succeeds.
+5. Use the same public address and persistent Brain identity for all floors and instances behind the proxy. Run a fresh handshake on each reconfiguration. A world change without reconfiguration requires no new handshake. External transfer packets are blocked. A separate address is a separate trust decision. For intentional key rotation, notify players so they can verify the change before using **Edit → Forget trust**.
+
+The new client requires v2. Brain can still sign legacy v1 challenges for old bridges. Do not downgrade a v2 configuration or use the legacy one-byte greeting with this client.
+
+## Mod inventory
+
+Channel `projectcardinal:mods`, configuration, client → game node. Every frame starts with `01`, a zero-based unsigned 16-bit big-endian index and an unsigned 16-bit big-endian total frame count. The remainder is one UTF-8 JSON array. No inner length. A single frame starts with `01 00 00 00 01`.
+
+```json
+[{"id":"neuron","name":"Neuron","version":"26.4"}]
+```
+
+Each object has exactly those three string fields. IDs match `^[a-z][a-z0-9_-]{0,63} and must be unique across the report. Names and versions are nonblank and at most 128 UTF-16 code units each. Neuron sorts by ID. Maximum 30,000 bytes per frame, 128 frames and 2,048 mods. Expect 16 mods in each non-final frame and 1–16 in the final frame. Reject out-of-order, duplicate, truncated or inconsistent frames. Keep one receiver per configuration and discard it on failure. See the [policy and timeout rules](HANDOFF.md#applying-the-mod-policy).
+
+## Packs and scenes
+
+After the proof and mod check, offer a standard Minecraft resource pack over HTTPS with a 40-character lowercase hexadecimal SHA-1. Do not include URL credentials or a fragment. Wait for a successful pack application before referencing assets. The network approval covers subsequent valid offers on that verified connection.
+
+Channel `projectcardinal:scene`, play, game node → client. A snapshot begins with `01` and an unsigned byte count from 0 through 32. The maximum is 8,192 bytes. Send `01 00` to clear. Each entry is encoded as follows, with all multibyte fields big-endian.
+
+| Field | Encoding |
+|---|---|
+| Type | One byte, 1 for a zone or 2 for a model |
+| Dimension | Unsigned byte length followed by ASCII matching `[a-z0-9_.-]{1,32}:[a-z0-9_./-]{1,96}` |
+| Asset | Unsigned byte length followed by ASCII matching `[a-z0-9_-]{1,64}` |
+| Delay and duration | Two signed 32-bit tick counts. Delay 0–1,728,000 and duration 1–1,728,000 |
+| Type 1 tail | Minimum XYZ then maximum XYZ, six IEEE 754 doubles. Each minimum is strictly less than its maximum |
+| Type 2 tail | XYZ as three IEEE 754 doubles followed by a 32-bit float scale from 0.125 to 32 |
+
+Coordinates must be finite with absolute X and Z at most 30,000,000 and absolute Y at most 4,096. No trailing bytes. Age starts at zero on the first tick after receipt. Both time and zone bounds include the lower bound and exclude the upper bound. The first matching zone wins. Models render within 128 blocks. A new snapshot replaces the old one. Reconfiguration, level change and disconnect clear the scene. See [pack layout and example packets](HANDOFF.md#sending-a-scene).
+
+## Planned gameplay extensions
+
+The following features are proposals and are outside the v2 handshake.
 
 ## Remember
 The Fabric mod **ONLY** talks to **SAOMainServer** / **SAODungeonServer** over standard Minecraft Plugin Messaging Channels.

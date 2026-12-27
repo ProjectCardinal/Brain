@@ -27,6 +27,7 @@ const { getFloorSizeBlocks } = require('./anchors');
 const { SKILL_TREE } = require('./skills');
 const { createVerifier } = require('./auth');
 const { validateMods } = require('./neuron');
+const { networkIdentity } = require('./neuron-identity');
 const { log } = require('./util');
 
 const TRANSFER_TTL_MS = 15_000;
@@ -506,6 +507,13 @@ function createCardinal({
     }
   });
 
+  const identity = neuronKey && secret && !dev ? networkIdentity(neuronKey) : null;
+  app.get('/internal/neuron/identity', (req, res) => {
+    if (!identity) return res.status(503).json({ error: 'Neuron signing is disabled.' });
+    if (!['main', 'dungeon'].includes(source(req))) return res.status(403).json({ error: 'Invalid game node.' });
+    res.json(identity);
+  });
+
   // Only a signed Paper request for an already claimed player may attest a link.
   // This records compatibility, never a permission grant or evidence of client integrity.
   app.post('/internal/neuron/link', (req, res, next) => {
@@ -515,13 +523,14 @@ function createCardinal({
       if (node !== 'main' && node !== 'dungeon') throw new HttpError(403, 'Invalid game node.');
       const data = payload(req);
       const { uuid, nonce, version, protocol } = data;
-      if (Object.keys(data).length !== 4 || version !== '26.4' || protocol !== 1 ||
+      if (Object.keys(data).length !== 4 || version !== '26.4' || ![1, 2].includes(protocol) ||
           typeof uuid !== 'string' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(uuid) ||
           typeof nonce !== 'string' || !/^[a-f0-9]{64}$/.test(nonce)) {
         throw new HttpError(400, 'Invalid Neuron challenge.');
       }
       if (requirePlayer(uuid).ownerNode !== node) throw new HttpError(409, 'Inactive session for node.');
-      const message = Buffer.from(`projectcardinal:link/v1/26.4/${uuid}/${nonce}`, 'ascii');
+      const prefix = protocol === 2 ? 'projectcardinal:link/v2/26.4/07' : 'projectcardinal:link/v1/26.4';
+      const message = Buffer.from(`${prefix}/${uuid}/${nonce}`, 'ascii');
       const signature = crypto.sign(null, message, neuronKey).toString('base64');
       const now = Date.now();
       for (const [id, pending] of pendingReports) if (pending.until <= now) pendingReports.delete(id);
