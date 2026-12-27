@@ -14,7 +14,7 @@ The [menu and button audit](MENU_AUDIT.md) lists modified, inaccessible and unmo
 
 **Accessibility** keeps the player on the left and groups the 24 Minecraft options on the right. The player fades into a cyan skeleton. Hover or use Tab to focus on an area. Select **All categories** or press Escape to return to the overview. **Back** or Escape from the overview fades back to the player. Set **Motion → Distortion Effects** to zero to skip the fades and zoom.
 
-**Skin** previews your profile's wide or slim model. Toggle any of the seven layers to see it change. Drag the preview or use the arrow buttons to inspect the back. **Front** resets the angle. The cape appears only if the profile supplies one. Main hand changes your preference and the highlighted arm.
+**Skin** previews your profile's wide or slim model. Hover over a layer or focus it with the keyboard to turn the player toward that detail. **Cape** shows the back, sleeves and pant legs show their respective sides, and **Hat** and **Jacket** face forward. Toggle any layer to see it change. The cape appears only if your profile supplies one. The preview holds the last angle when you move away. Drag or use the arrows for manual rotation, or choose **Front** to reset. Zero Distortion Effects switches views instantly. Main hand changes your preference and highlights the selected arm.
 
 Hover over a category or use Tab to link the button to the profile skin. Sound targets the ear, Mouse the forearm, Controls the hand and Video the eye. The title menu and in-game Options share this panel. Use **More settings** for FOV, language, chat, resource packs, online options, telemetry and credits. Sound and Mouse adjust local Minecraft options. No preferences or skin data are sent to Brain.
 
