@@ -48,6 +48,8 @@ These channels describe the client in [Neuron PR #1](https://github.com/ProjectC
 
 Set the optional `NEURON_BLOCKED_MODS` environment variable on Brain to comma-separated Fabric IDs, for example `example_mod,another_mod`. Restart Brain after changes. An empty list still requires the report to include `neuron`. Notify players before connecting that the server receives their installed mod IDs, names and versions.
 
+The default 26.4 client bundles [No Chat Restrictions](README.md#bundled-client-mod) under Fabric ID `nochatrestrictions`. Blocking that ID rejects stock clients even when players disable its behavior in the config. Enforce your server's access and chat policies on the server. Opening Cartridges now skips the vanilla multiplayer notice. The first-use network approval and link protocol are unchanged.
+
 Create one receiver per connection and configuration. Keep the authenticated UUID and original 33-byte challenge from the link exchange. The following Node example illustrates the calls the Paper bridge must make.
 
 ```js

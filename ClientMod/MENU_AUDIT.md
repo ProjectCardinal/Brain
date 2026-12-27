@@ -12,7 +12,7 @@ Checked against the local client sources, Minecraft Java 26.4 screen classes and
 |---|---|---|
 | Link sequence | Space, Enter, Escape | Skip the animation. TOUCH, SIGHT, HEARING, SMELL, TASTE and OK are indicators. |
 | Themes | MonoChrome, Neon Green, Neuron, Sunset, Continue, Apply, Cancel, Escape, Use for session | Appears after linking when there is no saved choice. Continue saves the first choice. From Settings, Apply saves and Cancel or Escape discards the preview. Use for session appears if saving fails. |
-| Home | Cartridges, Settings | Cartridges replaces Multiplayer and respects account permissions. Settings replaces Options. |
+| Home | Cartridges, Settings | Cartridges opens the directory directly. Availability follows the client multiplayer check, which the bundled No Chat Restrictions mod changes by default. Settings replaces Options. |
 | Cartridges · empty | + Add Server, Back | A malformed directory disables adding until the file is repaired. |
 | Cartridges · saved | Previous, Next, Neighboring cartridge, Center cartridge, Connect, Edit, + Add Server, Back | Scroll or use arrows, A/D or numpad 4/6. The status is advisory. Center activates the entry. |
 | Add Server | Server name, Server address, Save, Cancel | Enter saves a focused field's form. Only the two fields are needed. |
@@ -76,6 +76,7 @@ These are option families in the local Sodium 0.9.4, Sodium Extra 0.9.9 and Sodi
 | Demo | Play Demo World, Reset Demo World, Delete, Cancel | No demo title buttons. |
 | Realms | Minecraft Realms, Realm list, Play, Configure, Invitations, Purchase or renew | No Realms entry. Its news preference may still appear in Online. |
 | Quick Play | Quick Play world, Quick Play server, Quick Play Realm | Redirected to Home. |
+| Third-Party Online Play | Do not show this screen again, Proceed, Back | Neuron routes directly to Cartridges. Network approval is separate. |
 | Vanilla multiplayer browser | Saved server row, LAN discovery, Move up, Move down, Join Server, Direct Connection, Add Server, Edit, Delete, Refresh, Back | Cartridges replaces this screen and uses its own directory. |
 | Direct connection and native server editor | Server name, Server address, Server Resource Packs preference, Join Server, Done, Cancel | Use the cartridge editor for names and addresses. No per-entry pack prompt setting. |
 | Connection and pack gates | Skip first approval, Silently replace network identity, Arbitrary server transfer, Accept invalid pack, Standard pack consent prompt for approved offers | Network approval and a fresh proof precede mod reports and packs. Invalid offers and transfers disconnect. |
@@ -87,7 +88,6 @@ These are option families in the local Sodium 0.9.4, Sodium Extra 0.9.9 and Sodi
 | Screen or section | Buttons and controls | Availability or destination |
 |---|---|---|
 | First-launch onboarding | Narrator, Music & Sounds, Accessibility, Language, Continue | Minecraft draws this page. Accessibility opens the new panel. Music & Sounds here opens the native sound page with the Sound options above and Done. |
-| Multiplayer safety | Do not show this screen again, Proceed, Back | Proceed opens Cartridges. |
 | Connection and configuration | Cancel, Acknowledge, Disconnect, Back to Server List, Back to Title Screen, Open Report Directory, Report to Server | Shown by stage, server code of conduct and disconnect reason. Return routes pass through Neuron. |
 | Confirmation and notices | Yes, No, Open in Browser, Copy to Clipboard, Copy Link, Cancel, Back, Done, Continue | Includes Remove, external links, privacy and file warnings. |
 | Video · quality without Sodium | Graphics, Biome Blend, Render Distance, Chunk Update Priority, Simulation Distance, Ambient Occlusion, Clouds, Particles, Mipmap Levels, Entity Shadows, Entity Distance, Menu Background Blur, Cloud Range, Cutout Leaves, Weather Radius, Texture Filtering, Anisotropy, Improved Fog, Improved Transparency | Native video fallback. |

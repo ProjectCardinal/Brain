@@ -6,7 +6,7 @@ The Fabric source, Gradle project and tests live in [ProjectCardinal/Neuron](htt
 
 Experimental client for Minecraft Java **26.4**. The linking animation runs once per launch. After the flight, TOUCH, SIGHT, HEARING, SMELL and TASTE each change to OK. These are visual effects only. No sensor data is collected.
 
-Press Space, Enter or Escape to skip, or set Distortion Effects to zero. Cartridges opens the configured ProjectCardinal server directory after the standard multiplayer warning. Settings opens the ProjectCardinal panel. Close the game with the window controls.
+Press Space, Enter or Escape to skip, or set Distortion Effects to zero. Cartridges opens the ProjectCardinal server directory directly. Neuron skips Minecraft's Third-Party Online Play notice without changing your vanilla preference. You still approve each new ProjectCardinal network on first connection. Settings opens the ProjectCardinal panel. Close the game with the window controls.
 
 ## First launch and themes
 
@@ -47,6 +47,14 @@ git switch --detach FETCH_HEAD
 After the PR merges, build from Neuron's main branch and skip the fetch and detached checkout. Run Gradle from the Neuron repository root. On Windows use `.\gradlew.bat build`. This runs the link, directory, menu coverage and preview tests and produces `build/libs/neuron-26.4.jar`. Use `./gradlew runClient` for a development launch.
 
 Install Fabric Loader 0.20.1 for Minecraft 26.4 in a separate profile. Put the Neuron jar and Fabric API 0.169.4+26.4 in its `mods` directory. Do not add this client mod to Paper.
+
+### Bundled client mod
+
+The Neuron JAR includes Aizistral's [No Chat Restrictions 1.5.0 for Fabric](https://modrinth.com/mod/no-chat-restrictions/version/zF8Tc7MC) ([source and license](https://github.com/Aizistral-Studios/No-Chat-Restrictions/tree/26.4.X)). No separate installation is needed.
+
+**Enabled by default**, this mod can make multiplayer and chat available even when account settings restrict them on the client. It also disables client telemetry and the profanity filter by default. It does not change the server's rules or Neuron's network verification.
+
+To retain the standard account checks, close Minecraft, set `enableMod` to `false` in `config/NoChatRestrictions.json` and restart. Fabric still loads the bundled mod and includes it in the inventory shared with approved networks.
 
 ## Cartridges
 
