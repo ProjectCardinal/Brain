@@ -50,14 +50,14 @@ Install Fabric Loader 0.20.1 for Minecraft 26.4 in a separate profile. Put the N
 
 ### Working on the client
 
-Open Neuron as a Gradle project with JDK 25. Gradle provides the Kotlin 2.4.20 compiler. Start in `src/main/kotlin/org/projectcardinal/neuron`.
+Open Neuron as a Gradle project with JDK 25. Gradle provides the Kotlin 2.4.20 compiler. Start in `src/main/kotlin/org/projectcardinal/neuron` for client logic. Keep mixins and accessors in Java and delegate to the Kotlin client.
 
 | Area | Starting points |
 | --- | --- |
 | Startup, themes and settings | `LinkScreen.kt`, `ThemeScreen.kt`, `SettingsScreen.kt` and `RigScreen.kt` |
 | Server directory and connection | `ServersScreen.kt`, `Neuron.kt`, `Link.kt` and `ModReport.kt` |
 | Dungeon effects and holograms | `SceneStream.kt` decodes updates, `DungeonScene.kt` selects nearby objects and `ScenePlayer.kt` applies them in Minecraft |
-| Minecraft and Sodium hooks | `mixin/` and `src/main/resources/neuron.mixins.json` |
+| Minecraft and Sodium hooks | `src/main/java/org/projectcardinal/neuron/mixin/` and `src/main/resources/neuron.mixins.json` |
 
 Run `./gradlew test` for the original Java regression suite and Kotlin packaging test. Test the built JAR in both a plain Fabric profile and one with Sodium installed when changing video hooks.
 

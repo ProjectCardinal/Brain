@@ -1,6 +1,6 @@
 # Neuron 26.4 integration handoff
 
-The Kotlin/JVM client and its tests live in [ProjectCardinal/Neuron](https://github.com/ProjectCardinal/Neuron/pull/1). Brain maintains this handoff, the [installation guide](README.md), the [menu audit](MENU_AUDIT.md) and the [protocol notes](protocol-spec.md).
+The Kotlin/JVM client, Java mixins and tests live in [ProjectCardinal/Neuron](https://github.com/ProjectCardinal/Neuron/pull/1). Brain maintains this handoff, the [installation guide](README.md), the [menu audit](MENU_AUDIT.md) and the [protocol notes](protocol-spec.md).
 
 The Kotlin migration preserves the Fabric mod ID, link v2, inventory v1, both scene channels and the local directory and theme files. The Java Paper adapter and Brain packet encoders need no changes. See the [client source guide](README.md#working-on-the-client) for the new file locations.
 
