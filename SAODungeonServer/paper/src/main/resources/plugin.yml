@@ -1,0 +1,19 @@
+name: CardinalBridge
+main: org.projectcardinal.bridge.CardinalBridge
+version: '26.4'
+api-version: '26.4'
+description: Neuron configuration handshake and per-player presentations
+commands:
+  cardinalscene:
+    description: Send the configured scene to one player
+    permission: cardinal.scene
+    usage: /cardinalscene <player> [zone shader]
+  cardinaltransfer:
+    description: Prepare a Brain handover and switch a player through Velocity
+    permission: cardinal.transfer
+    usage: /cardinaltransfer <player> <main|dungeon>
+permissions:
+  cardinal.transfer:
+    default: op
+  cardinal.scene:
+    default: op

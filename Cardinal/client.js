@@ -97,6 +97,12 @@ function createClient({
         uuid, nonce: challenge.subarray(1).toString('hex'), mods,
       });
     },
+    stage(uuid, challenge, definition) {
+      return request('POST','/internal/neuron/stage',{uuid,nonce:challenge.subarray(1).toString('hex'),definition});
+    },
+    action(uuid, challenge, action) {
+      return request('POST','/internal/neuron/action',{uuid,nonce:challenge.subarray(1).toString('hex'),request:action});
+    },
     registerScene(definition) {
       return request('POST', '/internal/neuron/scenes/register', definition);
     },

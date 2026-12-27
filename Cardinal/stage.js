@@ -1,0 +1,99 @@
+'use strict';
+
+// Per approved connection. A presentation grants no gameplay or administrative privileges.
+const ID = /^[a-z0-9_-]{1,64}$/;
+function check(ok) { if (!ok) throw new TypeError('Invalid Neuron stage'); }
+function id(s) { check(typeof s === 'string' && ID.test(s)); return s; }
+function text(s) { check(typeof s === 'string' && s.length <= 128 && !/[\x00-\x1f§]/.test(s)); }
+function point(p) { check(Array.isArray(p) && p.length === 3 && p.every(v=>Number.isFinite(v) && Math.abs(v)<=3e7)); }
+function rows(o,key,max) {
+  const a = o[key] === undefined ? [] : o[key];
+  check(Array.isArray(a) && a.length <= max && a.every(e=>e && typeof e === 'object' && !Array.isArray(e)));
+  return a;
+}
+function fields(o,keys,validate) {
+  for (const k of keys.split(' ')) if (Object.hasOwn(o,k)) validate(o[k]);
+}
+function numeric(n) { check(Number.isFinite(n)); }
+function environment(e) {
+  check(e && typeof e==='object' && !Array.isArray(e));
+  fields(e,'shader sky weather music ambience underwater sound particles bloom distortion',id);
+  fields(e,'light skyColor water fog',s=>check(typeof s==='string' && /^#[a-f0-9]{6}$/i.test(s)));
+  fields(e,'priority brightness time fogEnd intensity volume',numeric);
+}
+function stagePacket(definition,revision) {
+  check(definition && typeof definition==='object' && typeof definition.world==='string' &&
+    /^[a-z0-9_.-]{1,32}:[a-z0-9_./-]{1,96}$/.test(definition.world));
+  const state = structuredClone({...definition,v:1,revision});
+  const actions = new Map();
+  function grant(action,kind,entry) {
+    check(!actions.has(id(action)));
+    actions.set(action,{kind,entry});
+  }
+  fields(state,'floor title character quest notice open trail impact', text);
+  fields(state,'lock combat safe stamina choose shake',numeric);
+  fields(state,'environment',environment);
+  const zones = new Set(), objects = new Set();
+  for (const z of rows(state,'zones',64)) {
+    check(!zones.has(id(z.id))); zones.add(z.id);
+    point(z.from); point(z.to); environment(z);
+    check(z.from.every((v,i)=>v<z.to[i]));
+  }
+  for (const obj of rows(state,'objects',128)) {
+    check(!objects.has(id(obj.id))); objects.add(obj.id);
+    point(obj.at); fields(obj,'end',point);
+    if (obj.model) id(obj.model); else { text(obj.text); check(obj.text.trim()); }
+    fields(obj,'sound particle lod',id);
+    fields(obj,'period radius scale spin start duration follow bob opacity billboard',numeric);
+    for(const f of rows(obj,'frames',16)) id(f.model);
+    if (obj.action) grant(obj.action,'object',obj);
+  }
+  let last = -1;
+  for(const key of rows(state,'camera',64)) {
+    check(Number.isInteger(key.tick) && key.tick>last && key.tick<=2400);
+    last=key.tick; point(key.at); fields(key,'yaw pitch',numeric);
+    fields(key,'line',text); fields(key,'sound',id);
+  }
+  const names = new Set(['system','character','characters','logout','equipment','inventory','diagnostics','skills']);
+  for(const panel of rows(state,'panels',16)) {
+    check(!names.has(id(panel.id))); names.add(panel.id);
+    text(panel.title);
+    for(const row of rows(panel,'rows',48)) {
+      text(row.label); fields(row,'slot',numeric);
+      if (row.action) grant(row.action,'button',row);
+    }
+  }
+  for (const member of rows(state,'party',8)) { text(member.name); numeric(member.hp); }
+  for (const skill of rows(state,'skills',8)) {
+    text(skill.name); fields(skill,'cooldown',numeric); grant(skill.id,'skill',skill);
+  }
+  for (const role of rows(state,'characters',12)) {
+    text(role.name); fields(role,'details',text); grant(role.id,'character',role);
+  }
+  const raw = Buffer.from(JSON.stringify(state));
+  check(raw.length<=30000);
+  return {state,actions,frame:raw.toString('base64')};
+}
+
+function stageStream() {
+  let current, revision=0, last=-Infinity;
+  function sync(definition) {
+    const next = stagePacket(definition,revision+1);
+    current=next; revision++;
+    return {channel:'projectcardinal:stage',frame:next.frame,revision};
+  }
+  function action(request,now=Date.now()) {
+    if (!current || request?.revision!==revision || now-last<175) return null;
+    const item=current.actions.get(request.action);
+    if (!item) return null;
+    last=now;
+    const result={kind:item.kind,action:request.action};
+    if (item.kind==='character') {
+      const {camera,open,...base}=current.state;
+      result.update=sync({...base,character:item.entry.name,choose:0,notice:('Welcome, '+item.entry.name).slice(0,128)});
+    }
+    return result;
+  }
+  return {sync,action};
+}
+module.exports={stagePacket,stageStream};

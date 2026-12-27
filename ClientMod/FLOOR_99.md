@@ -1,0 +1,72 @@
+# Floor 99 · Cinder Relay
+
+This is a playable integration test for Minecraft 26.4. The fixture builds a platform, loads an original beacon model, spawns a stationary hostile mob and visits two overlapping shader zones. The sample is a small encounter test. A production dungeon still needs terrain, spawns, combat, progression and rewards from its game node.
+
+![The red room with a lock on a husk](proof/lock.png)
+
+[Camera intro](proof/intro.png) · [Red zone](proof/red.png) · [Ice sanctuary](proof/ice.png) · [System menu](proof/system.png) · [Orchid](proof/orchid.png) · [Play settings](proof/play.png) · [Recorded checks](proof/results.txt)
+
+## Repeat the test
+
+Use sibling checkouts named `Neuron` and `Brain`, JDK 25 with keytool, Node 22.5+ and a graphical desktop. Run from the parent folder. On Windows use `./Neuron/gradlew.bat` in place of `./Neuron/gradlew`.
+
+```sh
+npm --prefix Brain ci
+npm --prefix Brain test
+./Neuron/gradlew -p Neuron build
+./Neuron/gradlew -p Brain/SAODungeonServer/paper build
+./Neuron/gradlew -p Brain/ClientMod/floor-test runClient -PvirtualPad
+```
+
+Keep the window focused until it closes. Omit `-PvirtualPad` for the direct target-lock test. Run the [fixture](floor-test) only in its dedicated Gradle project. It writes a fresh world and replaces the test profile's options and theme. It generates a temporary loopback certificate trusted by this JVM only. The test preselects the ephemeral identity because an integrated world has no server list entry. No development switch is added to Neuron.
+
+The fixture drives the packaged client against a local integrated server and private Brain with an in-memory database. It checks the signed challenge, mod policy, HTTPS pack download and cache, loaded model, red effect at (400.5, 4, 294.5), hostile lock, ice at (412, 4, 303) and a Scout action that returns revision 2. The SDL test injects R3 and checks adaptive trigger, reset, LED and rumble output. Look for `FLOORCHECK PASS` and captures in `Brain/ClientMod/floor-test/run/screenshots`.
+
+Separate bridge tests run the Java HTTP client and mod frame reader against Brain. Separate menu walkthroughs covered plain Fabric and Sodium with extras. Live Paper configuration, Velocity routing and physical USB/Bluetooth feedback still need staging.
+
+## Run a Paper node
+
+1. Use the [operator setup](HANDOFF.md#operator-setup) to start a signed private Brain. Set the same `CARDINAL_SHARED_SECRET` in the Paper process environment. Keep the signing key on Brain. Use a private network for the service endpoint.
+2. Follow the [pack and registration commands](../SAODungeonServer/SCENES.md#try-the-sample). Publish the ZIP unchanged over HTTPS. Copy the generated manifest's `id` and `sha1` to the plugin config. Rebuilding identical inputs produces the same pack. The manifest includes per-file hashes for diagnostics. Minecraft downloads and caches whole ZIPs.
+3. Put `SAODungeonServer/paper/build/libs/cardinal-bridge-26.4.jar` in the Paper 26.4 plugins directory. Use [config.yml](../SAODungeonServer/paper/src/main/resources/config.yml) and [stage.json](../SAODungeonServer/example-scene/stage.json) under `plugins/CardinalBridge/`. Replace the three pack placeholders below and restart. Use the [client installation](README.md) on a separate Fabric profile.
+
+```yaml
+node: main
+brain: http://127.0.0.1:4928
+velocity: false
+packs:
+  - id: 'UUID from manifest'
+    url: 'https://your-host.example/floor-99.zip'
+    sha1: 'lowercase SHA-1 from manifest'
+scene: floor_99
+stage: true
+```
+
+4. Test direct online-mode Main first. The bridge waits for configuration proof and mod acceptance, then for every required pack to load. A failed pack or a 180-second pack timeout ends the connection. Put a platform beneath the test coordinates. The plugin sends effects and models only. It does not place test blocks or mobs. The sample config applies to every player and refreshes on world change. Disable the static scene and stage for per-instance deployments that use a game plugin to publish their own content.
+5. With `cardinal.scene` permission, run `/cardinalscene PlayerName` to resync. Try `/cardinalscene PlayerName boss_room ice` to change one room, then restore it with `/cardinalscene PlayerName boss_room red`. The higher-priority sanctuary still wins. Use **M → Link diagnostics** to inspect the current revision, effect and holograms.
+6. For a proxy use authenticated modern forwarding, restrict backend ports to the proxy and set `velocity: true` only on those backends. Set the second node to `dungeon`. Forward the status advertisement and configuration channels and keep a single public address. Verify fresh configuration on each switch, failed transfers, reconnects, stale quits, pack failure and disconnect cleanup. Enable the [Velocity compatibility channel](https://docs.papermc.io/velocity/dev/plugin-messaging/#bungeecord-channel-compatibility) as in [the example](../SAODungeonServer/velocity.toml.example). Test /cardinaltransfer PlayerName dungeon and the return to main with the cardinal.transfer permission. No live proxy is included in this test.
+
+## Integrate the game plugin
+
+Use the [bridge](../SAODungeonServer/paper/src/main/java/org/projectcardinal/bridge/CardinalBridge.java) on the game thread after pack acceptance. `present(player, definition)` publishes a full [Stage v1](protocol-spec.md#stage-v1) definition for the client's actual world. `edit(player, command)` sends a [scene v2](../SAODungeonServer/SCENES.md) sync or edit. HTTP work queues in order per player. `onAction((player, id) -> ...)` registers the game handler. The default sends a confirmation message. Validate proximity, cooldowns, ownership, instance and permissions again in the game handler before granting anything. The client may forge actions or a mod report.
+
+Call the built-in transfer(player, "dungeon") for the [Connect message](https://docs.papermc.io/paper/dev/plugin-messaging/) or use `prepareTransfer(player, "dungeon", connectProxy)` before a switch. The callback performs the actual connection through your proxy integration. Brain stores a short-lived single-use destination ticket. The receiving node admits the authenticated profile with a fresh lease and repeats the proof. The old node's late release cannot clear the new lease. Use `main` for the return trip. Release leases on disconnect. Leases live in process memory, so monitor failed releases and test backend crash recovery before production.
+
+## Player controls
+
+| Action | Keyboard | DualSense |
+| --- | --- | --- |
+| Open System | M | Options or touchpad click |
+| Lock or release a visible hostile mob | R | R3 |
+| Cycle target | V | D-pad right |
+| Use a nearby hologram | G | D-pad up |
+| Skip an intro | M or G | Circle |
+| Play settings | Settings → More settings → Play | D-pad down |
+| Walk, look, sprint | Minecraft bindings | Left stick, right stick, L3 |
+| Attack, use, select slot | Minecraft bindings | R2, L2, L1/R1 |
+| Jump, sneak, swap, inventory | Minecraft bindings | Cross, Circle, Square, Triangle |
+| Navigate, accept, cancel | Arrows, Enter, Escape | D-pad, Cross, Circle |
+
+The server enables lock with `lock: 1`. Acquisition needs line of sight, a hostile non-allied mob within 24 blocks and a direction within 60 degrees. Losing visibility, focus or range releases the target. Attacking requires manual input. Adjust trigger resistance from 0 to 4, rumble, dead zone and look speed in **Play → DualSense**. The status button tests rumble. With virtual controllers or input translation, verify SDL actually detects a DualSense.
+
+Drag HUD groups to move them and right-click to hide them. Character selection requires a second click and changes the current presentation. Persistent profiles, skill execution, inventory transactions and rewards belong to the server. **Manage slots** uses the native inventory. The display uses pack assets, screen tint, particles and vanilla sky types. It does not load arbitrary model programs or replace the lighting engine.

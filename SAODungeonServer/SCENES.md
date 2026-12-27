@@ -2,7 +2,7 @@
 
 Scene v2 lets the game node set a default effect, override it in rooms and place client-only models. Brain persists templates in SQLite. The game node chooses the template, instance and players and controls encounter changes. Neuron checks positions locally each tick. A player crossing a zone boundary requires no network round trip.
 
-The [Paper handoff](../ClientMod/HANDOFF.md) covers session ownership, verification, pack delivery and transfers. The [public protocol](../ClientMod/protocol-spec.md#scene-v2) gives the binary format. The [Java adapter](bridge/DungeonScenes.java) plugs into a server plugin that already implements the signed Brain HTTP client and an authenticated play connection. This repository does not contain that complete Paper plugin.
+The [Paper handoff](../ClientMod/HANDOFF.md) covers session ownership, verification, pack delivery and transfers. The [public protocol](../ClientMod/protocol-spec.md#scene-v2) gives the binary format. The [Java adapter](bridge/DungeonScenes.java) plugs into a server plugin that already implements the signed Brain HTTP client and an authenticated play connection. Use the [bundled Paper bridge](paper) and [Floor 99 guide](../ClientMod/FLOOR_99.md) for an implementation with pack checks and Stage v1 support.
 
 ## Try the sample
 
@@ -13,7 +13,7 @@ node scripts/neuron-scene.js SAODungeonServer/example-scene/floor_99.json
 node scripts/neuron-scene.js SAODungeonServer/example-scene/floor_99.json --pack floor-99.zip
 ```
 
-Publish the ZIP at an HTTPS URL accessible to players. Use the SHA-1 printed for that exact build. The packer refuses to overwrite an existing file. Keep the definition outside the ZIP. It is server data.
+Publish the ZIP at an HTTPS URL accessible to players. The adjacent ZIP.json manifest contains the ID, byte size, SHA-1, SHA-256 and per-file hashes. Use the ID and SHA-1 for that exact build. The packer refuses to overwrite an existing file. Keep the definition outside the ZIP. It is server data.
 
 To register or replace the template on your running private Brain, configure `CARDINAL_URL` and `CARDINAL_SHARED_SECRET` in the operator shell. Use a host with Neuron enabled in signed production mode. Back up the database before the first upgrade to schema 4.
 

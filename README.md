@@ -68,9 +68,11 @@ npm run check:anchors
 The [Neuron Fabric client](https://github.com/ProjectCardinal/Neuron) opens with a linking animation. On first launch, [choose a theme](ClientMod/README.md#first-launch-and-themes) before entering Cartridges or Settings.
 Brain maintains the [installation guide](ClientMod/README.md), [menu audit](ClientMod/MENU_AUDIT.md) and [public Neuron v2 protocol](ClientMod/protocol-spec.md).
 The [server handoff](ClientMod/HANDOFF.md) covers the private Brain signer, approved server directory, automatic resource packs, mod policy and both scene channels. [Dungeon scene v2](SAODungeonServer/SCENES.md) adds registered global and room effects, paginated sync, live updates, holograms and a buildable demo pack.
-Self-hosted networks generate their own identity on first signed startup. Players enter a name and public address and approve the network once. Joining requires a configuration-phase Paper bridge that is still pending.
+Self-hosted networks generate their own identity on first signed startup. Players enter a name and public address and approve the network once. Build the [Paper bridge](SAODungeonServer/paper) and follow the [Floor 99 walkthrough](ClientMod/FLOOR_99.md) for a working client test, server setup and outstanding proxy checks.
 
-## Neuron System Panel (planned)
+## Administrative System Panel (planned)
+
+The in-game M menu already offers character, inventory, skills and server-defined screens. The separate permission-gated administrative panel remains a proposal.
 
 Neuron may show an SAO-inspired **System** panel on the right side of the HUD, using the scoreboard area as a collapsible menu and quick-action surface. It is not a universal admin panel: users see only the command groups and actions granted to their current authenticated session. See [`ClientMod/NEURON_SYSTEM_PANEL.md`](ClientMod/NEURON_SYSTEM_PANEL.md) for the full design and protocol flow.
 

@@ -1,0 +1,11 @@
+node: main
+# Private, authenticated Brain endpoint. Read CARDINAL_SHARED_SECRET from the environment.
+brain: http://127.0.0.1:4928
+# Enable only behind a firewalled Velocity proxy with authenticated modern forwarding.
+velocity: false
+# Use one stable UUID and hash per content pack. Replace all three values together.
+packs: []
+# - { id: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', url: 'https://example.org/pack.zip', sha1: '40 lowercase hex digits' }
+# The dungeon must be registered on Brain. stage.json can be copied from example-scene.
+scene: ''
+stage: false

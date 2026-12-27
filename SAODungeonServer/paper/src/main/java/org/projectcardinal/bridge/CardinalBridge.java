@@ -1,0 +1,280 @@
+package org.projectcardinal.bridge;
+
+import com.google.gson.*;
+import com.destroystokyo.paper.event.server.PaperServerListPingEvent;
+import io.papermc.paper.connection.*;
+import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent;
+import java.nio.file.Files;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.BiConsumer;
+import net.kyori.adventure.text.Component;
+import org.bukkit.command.*;
+import org.bukkit.entity.Player;
+import org.bukkit.event.*;
+import org.bukkit.event.player.*;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.plugin.messaging.PluginMessageListener;
+
+/** One configuration queue and one ordered presentation queue per authenticated player. */
+public final class CardinalBridge extends JavaPlugin implements Listener, PluginMessageListener {
+    private static final String LINK="projectcardinal:link", MODS="projectcardinal:mods",
+        ACTION="projectcardinal:action", STAGE="projectcardinal:stage", SCENE=DungeonScenes.CHANNEL;
+    private record Frame(String channel,byte[] body) {}
+    private record Pack(UUID id,String url,byte[] hash) {}
+    private static final class Session {
+        final UUID uuid;
+        final String lease;
+        final Set<UUID> pending=new HashSet<>();
+        volatile Player player;
+        volatile boolean closed, ready;
+        String nonce;
+        long lastAction;
+        CompletableFuture<Void> tail=CompletableFuture.completedFuture(null);
+        Session(UUID uuid,String lease) {this.uuid=uuid; this.lease=lease;}
+    }
+    private final Map<PlayerConnection,BlockingQueue<Frame>> pending=new ConcurrentHashMap<>();
+    private final Map<UUID,Session> sessions=new ConcurrentHashMap<>();
+    private final ExecutorService workers=Executors.newVirtualThreadPerTaskExecutor();
+    private final List<Pack> packs=new ArrayList<>();
+    private CardinalHttp api;
+    private volatile String status;
+    private String dungeon;
+    private boolean stage, velocity;
+    private BiConsumer<Player,String> handler=(player,id)->player.sendMessage(Component.text("Selected "+id));
+
+    @Override public void onEnable() {
+        saveDefaultConfig();
+        velocity=getConfig().getBoolean("velocity");
+        if (!getServer().getOnlineMode() && !velocity)
+            throw new IllegalStateException("Use online mode or authenticated modern Velocity forwarding");
+        api=new CardinalHttp(getConfig().getString("brain"),getConfig().getString("node"),System.getenv("CARDINAL_SHARED_SECRET"));
+        dungeon=getConfig().getString("scene","");
+        stage=getConfig().getBoolean("stage");
+        for (var pack:getConfig().getMapList("packs")) {
+            String url=String.valueOf(pack.get("url")), hash=String.valueOf(pack.get("sha1"));
+            UUID id=UUID.fromString(String.valueOf(pack.get("id")));
+            if (!url.startsWith("https://") || !hash.matches("[a-f0-9]{40}") ||
+                packs.stream().anyMatch(p->p.id.equals(id)) || packs.size()>=16)
+                throw new IllegalArgumentException("Invalid resource pack");
+            packs.add(new Pack(id,url,HexFormat.of().parseHex(hash)));
+        }
+        var messenger=getServer().getMessenger();
+        if (velocity) messenger.registerOutgoingPluginChannel(this,"BungeeCord");
+        for (var c:List.of(LINK,SCENE,STAGE)) messenger.registerOutgoingPluginChannel(this,c);
+        for (var c:List.of(LINK,MODS,ACTION)) messenger.registerIncomingPluginChannel(this,c,this);
+        getServer().getPluginManager().registerEvents(this,this);
+        getServer().getScheduler().runTaskTimerAsynchronously(this,()-> {
+            try {status=api.call("/internal/neuron/identity",null).get("statusVersion").getAsString();}
+            catch(Exception ex) {status=null; getLogger().warning("Brain identity unavailable: "+ex.getMessage());}
+        },1,1200);
+    }
+
+    @EventHandler public void ping(PaperServerListPingEvent event) {
+        if (status!=null) event.setVersion(status);
+    }
+    private static Frame read(BlockingQueue<Frame> queue,String channel,long deadline) throws Exception {
+        var frame=queue.poll(Math.max(0,deadline-System.nanoTime()),TimeUnit.NANOSECONDS);
+        if (frame==null || !channel.equals(frame.channel)) throw new IllegalStateException("Configuration timeout or wrong channel");
+        return frame;
+    }
+
+    @EventHandler public void configure(AsyncPlayerConnectionConfigureEvent event) {
+        var c=event.getConnection();
+        var profile=c.getProfile();
+        var uuid=profile.getId();
+        var queue=new ArrayBlockingQueue<Frame>(130);
+        pending.put(c,queue);
+        Session s=null;
+        try {
+            var identity=api.call("/internal/neuron/identity",null);
+            var ticket=api.call("/internal/neuron/admit",Map.of("uuid",uuid,"username",profile.getName()));
+            s=new Session(uuid,ticket.get("lease").getAsString());
+            sessions.put(uuid,s);
+            c.sendPluginMessage(this,LINK,CardinalHttp.packet((byte)2,identity.get("publicKey").getAsString(),44));
+            s.nonce=CardinalHttp.nonce(read(queue,LINK,System.nanoTime()+TimeUnit.SECONDS.toNanos(65)).body);
+            var proof=api.call("/internal/neuron/link",Map.of("uuid",uuid,"nonce",s.nonce,"protocol",2,"version","26.4"));
+            c.sendPluginMessage(this,LINK,CardinalHttp.packet((byte)2,proof.get("signature").getAsString(),64));
+            var receiver=new ModFrames();
+            long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(12);
+            JsonArray mods;
+            do {mods=receiver.append(read(queue,MODS,deadline).body);} while(mods==null);
+            var decision=api.call("/internal/neuron/mods",Map.of("uuid",uuid,"nonce",s.nonce,"mods",mods));
+            if (!decision.get("allowed").getAsBoolean() || !c.isConnected()) throw new IllegalStateException("Mod policy denied");
+            Session check=s;
+            getServer().getScheduler().runTaskLater(this,()->{ if(check.player==null) release(check); },1200);
+        } catch(Exception ex) {
+            if (s!=null) release(s);
+            getLogger().warning("Configuration failed for "+uuid+": "+ex.getMessage());
+            c.disconnect(Component.text("ProjectCardinal configuration failed. Check Neuron and your mod list."));
+        } finally {pending.remove(c);}
+    }
+
+    @Override public void onPluginMessageReceived(String channel,PlayerConnection c,byte[] bytes) {
+        if (c instanceof PlayerGameConnection game) {
+            onPluginMessageReceived(channel,game.getPlayer(),bytes);
+            return;
+        }
+        var queue=pending.get(c);
+        if (queue!=null && (bytes.length>30000 || !queue.offer(new Frame(channel,bytes.clone()))))
+            c.disconnect(Component.text("Too many configuration frames."));
+    }
+    @Override public void onPluginMessageReceived(String channel,Player p,byte[] bytes) {
+        var s=sessions.get(p.getUniqueId());
+        if (!ACTION.equals(channel) || bytes.length>256 || s==null || s.player!=p || !s.ready) return;
+        long now=System.nanoTime();
+        if(now-s.lastAction<175_000_000L) return;
+        s.lastAction=now;
+        var copy=bytes.clone();
+        enqueue(s,()->{
+            var request=JsonParser.parseString(new String(copy,java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            var result=api.call("/internal/neuron/action",Map.of("uuid",s.uuid,"nonce",s.nonce,"request",request));
+            if (result.has("update")) send(s,STAGE,result.getAsJsonObject("update").get("frame").getAsString());
+            String id=result.get("action").getAsString();
+            onMain(s,()->handler.accept(p,id));
+        });
+    }
+
+    @EventHandler public void join(PlayerJoinEvent event) {
+        var p=event.getPlayer();
+        var s=sessions.get(p.getUniqueId());
+        if(s==null || s.closed || s.nonce==null) {p.kick(Component.text("Neuron configuration required."));return;}
+        s.player=p;
+        for (var pack:packs) s.pending.add(pack.id);
+        for (var pack:packs) p.addResourcePack(pack.id,pack.url,pack.hash,"ProjectCardinal assets",true);
+        if (s.pending.isEmpty()) ready(s);
+        else getServer().getScheduler().runTaskLater(this,()->{
+            if (!s.closed && !s.ready) p.kick(Component.text("Resource pack timeout."));
+        },3600);
+    }
+
+    @EventHandler public void pack(PlayerResourcePackStatusEvent event) {
+        var s=sessions.get(event.getPlayer().getUniqueId());
+        if (s==null || s.player!=event.getPlayer() || !s.pending.contains(event.getID())) return;
+        switch(event.getStatus()) {
+            case ACCEPTED, DOWNLOADED -> { }
+            case SUCCESSFULLY_LOADED -> { s.pending.remove(event.getID()); if(s.pending.isEmpty()) ready(s); }
+            default -> s.player.kick(Component.text("Required resource pack failed."));
+        }
+    }
+
+    @EventHandler public void worldChanged(PlayerChangedWorldEvent e) {
+        var p=e.getPlayer();
+        var s=sessions.get(p.getUniqueId());
+        if(s!=null && s.player==p && s.ready && !s.closed) refresh(s);
+    }
+
+    @EventHandler public void quit(PlayerQuitEvent e) {
+        var s=sessions.get(e.getPlayer().getUniqueId());
+        if(s!=null && s.player==e.getPlayer()) release(s);
+    }
+    private void release(Session s) {
+        if(!sessions.remove(s.uuid,s)) return;
+        s.closed=true;
+        workers.submit(()->{
+            try {api.call("/internal/neuron/release",Map.of("uuid",s.uuid,"lease",s.lease));}
+            catch(Exception ex) {getLogger().fine("Session ended or transferred: "+ex.getMessage());}
+        });
+    }
+
+    @Override public void onDisable() {
+        sessions.values().forEach(this::release);
+        workers.shutdown();
+    }
+
+    @FunctionalInterface private interface Work {void run() throws Exception;}
+    private synchronized void enqueue(Session s,Work job) {
+        if(s.closed || !s.ready) return;
+        s.tail=s.tail.handleAsync((v,e)->{
+            if(!s.closed) try {job.run();} catch(Exception ex) {
+                getLogger().warning("Presentation failed for "+s.uuid+": "+ex.getMessage());
+                onMain(s,()->s.player.sendMessage(Component.text("Presentation request failed.")));
+            }
+            return null;
+        },workers);
+    }
+    private void onMain(Session s,Runnable task) {
+        if(!s.closed) getServer().getScheduler().runTask(this,()->{
+            if(!s.closed && sessions.get(s.uuid)==s && s.player.isOnline()) task.run();
+        });
+    }
+    private void send(Session s,String channel,String encoded) {
+        byte[] packet=Base64.getDecoder().decode(encoded);
+        if(packet.length>30000) throw new IllegalArgumentException("Oversized packet");
+        onMain(s,()->s.player.sendPluginMessage(this,channel,packet));
+    }
+    private void scene(Session s,Map<String,?> command) throws Exception {
+        var response=api.call(DungeonScenes.ROUTE,Map.of("uuid",s.uuid,"nonce",s.nonce,"command",command));
+        for (var frame:response.getAsJsonArray("frames")) send(s,SCENE,frame.getAsString());
+    }
+    private void ready(Session s) {
+        s.ready=true;
+        refresh(s);
+    }
+    private void refresh(Session s) {
+        var world=s.player.getWorld().getKey().toString();
+        enqueue(s,()->{
+            if (!dungeon.isBlank()) scene(s,Map.of("action","SYNC_SCENE","dimension",world,
+                "instanceId","run_"+s.lease,"dungeonId",dungeon));
+            if (stage) {
+                var def=JsonParser.parseString(Files.readString(getDataFolder().toPath().resolve("stage.json"))).getAsJsonObject();
+                def.addProperty("world",world);
+                publish(s,def);
+            }
+        });
+    }
+    private void publish(Session s,JsonObject definition) throws Exception {
+        var result=api.call("/internal/neuron/stage",Map.of("uuid",s.uuid,"nonce",s.nonce,"definition",definition));
+        send(s,STAGE,result.get("frame").getAsString());
+    }
+    public void present(Player p,JsonObject definition) {
+        var s=active(p);
+        var copy=definition.deepCopy();
+        enqueue(s,()->publish(s,copy));
+    }
+    public void edit(Player p,JsonObject command) {
+        var s=active(p);
+        var copy=command.deepCopy();
+        enqueue(s,()->{
+            var result=api.call(DungeonScenes.ROUTE,Map.of("uuid",s.uuid,"nonce",s.nonce,"command",copy));
+            for(var frame:result.getAsJsonArray("frames")) send(s,SCENE,frame.getAsString());
+        });
+    }
+    private Session active(Player p) {
+        var s=sessions.get(p.getUniqueId());
+        if(s==null || s.player!=p || !s.ready || s.closed) throw new IllegalStateException("Not ready");
+        return s;
+    }
+    public void onAction(BiConsumer<Player,String> handler) {this.handler=Objects.requireNonNull(handler);}
+    public void prepareTransfer(Player p,String target,Runnable connectProxy) {
+        var s=active(p);
+        enqueue(s,()->{
+            api.call("/internal/neuron/prepare",Map.of("uuid",s.uuid,"lease",s.lease,"target",target));
+            onMain(s,connectProxy);
+        });
+    }
+    public void transfer(Player p,String target) {
+        if (!velocity || api.node.equals(target)) throw new IllegalStateException("No proxy route");
+        byte[] message=ProxySwitch.encode(target);
+        prepareTransfer(p,target,()->p.sendPluginMessage(this,"BungeeCord",message));
+    }
+    @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args) {
+        if (command.getName().equalsIgnoreCase("cardinaltransfer")) {
+            if (!velocity || args.length!=2 || !Set.of("main","dungeon").contains(args[1]) || args[1].equals(api.node)) return false;
+            var player=getServer().getPlayerExact(args[0]);
+            if (player==null) return false;
+            try { transfer(player,args[1]); }
+            catch (IllegalStateException ex) { sender.sendMessage(Component.text("Player is not ready.")); }
+            return true;
+        }
+        if(args.length!=1 && args.length!=3) return false;
+        var p=getServer().getPlayerExact(args[0]);
+        if(p==null) return false;
+        var s=sessions.get(p.getUniqueId());
+        if(s==null || s.player!=p || !s.ready) return false;
+        if(args.length==1) refresh(s);
+        else enqueue(s,()->scene(s,Map.of("action","UPDATE_AMBIENCE","instanceId","run_"+s.lease,
+                "zone",args[1],"shader",args[2],"transitionTicks",20)));
+        return true;
+    }
+}

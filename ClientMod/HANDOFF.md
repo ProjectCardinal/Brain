@@ -2,7 +2,7 @@
 
 The Kotlin/JVM client, Java mixins and tests live in [ProjectCardinal/Neuron](https://github.com/ProjectCardinal/Neuron/pull/1). Brain maintains this handoff, the [installation guide](README.md), the [menu audit](MENU_AUDIT.md) and the [protocol notes](protocol-spec.md).
 
-The Kotlin migration preserves the Fabric mod ID, link v2, inventory v1, both scene channels and the local directory and theme files. The Java Paper adapter and Brain packet encoders need no changes. See the [client source guide](README.md#working-on-the-client) for the new file locations.
+The Kotlin migration preserves the Fabric mod ID, link v2, inventory v1, both scene channels and the local directory and theme files. Stage v1 adds two optional play channels. See [Floor 99](FLOOR_99.md) for the bridge, HUD, controls, demo and test limits. See the [client source guide](README.md#working-on-the-client) for the new file locations.
 
 ## What runs where
 
@@ -12,7 +12,7 @@ The Kotlin migration preserves the Fabric mod ID, link v2, inventory v1, both sc
 | Private Brain | Check the owning node, sign the challenge, evaluate one inventory per link, audit decisions | Enabled on signed production hosts |
 | Dungeon scenes | Persist templates, issue per-link snapshots and edits | [Cardinal/scenes.js](../Cardinal/scenes.js) and [operator guide](../SAODungeonServer/SCENES.md) |
 | Game node helpers | Collect mod frames, send legacy snapshots or queue scene v2 | [v1 encoder](../Cardinal/neuron.js) and [Node adapter](../Cardinal/client.js) |
-| Paper bridge | Tie the channel to the authenticated Minecraft connection, claim and release sessions, offer packs | [Java scene adapter](../SAODungeonServer/bridge/DungeonScenes.java) ready to integrate. Full Paper plugin pending |
+| Paper bridge | Tie the channel to the authenticated Minecraft connection, claim and release sessions, offer packs | [Paper plugin](../SAODungeonServer/paper) built and HTTP adapter tested. Live Paper configuration still needs staging |
 | Velocity | Forward configuration traffic on the same authenticated connection | Requires integration testing |
 
 The link verifies continuity with a network the player approved. It grants no roles or gameplay permissions. A modified client can bypass its own menus. The server must still enforce every permission and never accept client-supplied identity. Keep Brain private. Never share a node secret, signing key or private service URL with Neuron.
@@ -23,14 +23,14 @@ The link verifies continuity with a network the player approved. It grants no ro
 2. Back up the identity privately with persistent server storage. Restrict access to the Brain service account, including Windows file permissions. A missing default file will generate a new identity. For a managed deployment, set `NEURON_KEY_FILE` to an existing Ed25519 private PEM. Startup rejects missing explicit files and corrupted keys. The optional `node scripts/neuron-key.js /private/path/cardinal.neuron.pem` command provisions a managed file. Never distribute the private file to clients, Paper nodes or proxies.
 3. Give players the public address. They can compare the network ID in the first-use dialog with the beginning of the fingerprint in Brain's startup log. Each independent host has its own identity. No central registration is required.
 4. Use one stable public proxy address and the same Brain service for every backend on a network. The forwarding proxy must authenticate the profile. A single direct server can use its own online-mode profile and the same bridge flow. Backend transfers use the existing one-time transfer token. Do not send an external Minecraft transfer packet.
-5. Implement a configuration-phase bridge on the chosen Paper and Velocity versions. A play-only listener is too late. The bundled Node adapter is a reference implementation for the server developer.
+5. Build and configure [CardinalBridge](FLOOR_99.md#run-a-paper-node). Verify configuration messages pass through Velocity before public deployment.
 
 ## Wire contract
 
 Use the [public protocol specification](protocol-spec.md) for byte layouts, feature flags, identity checks, timeouts and scene formats. Brain only accepts signed private requests from game nodes. Use [the existing signed headers](../Cardinal/auth.js) over the exact request body. The [reference client](../Cardinal/client.js) handles the signing.
 
 1. Fetch `await cardinal.neuronIdentity()` on the game node. This uses signed `GET /internal/neuron/identity` with an empty body. The HTTP result contains `protocol`, `version`, `features`, `publicKey` (Base64 SPKI), `fingerprint` and `statusVersion`. The helper also builds a binary `hello`. Set the Minecraft list-ping version name to `statusVersion` and preserve the game's numeric protocol. Refresh cached identity metadata on operator rotation.
-2. Derive the UUID and username from the authenticated profile. For a new player create a record with just those two fields. Claim the session with `POST /players/:uuid/join` or consume a single-use transfer token for a backend switch. Stop on ownership conflict.
+2. Derive the UUID and username from the authenticated profile. Send those two fields to POST /internal/neuron/admit. Brain creates new profiles on main, consumes prepared transfers on arrival and returns a connection lease. Use prepare and release with this lease. Do not mix legacy join/quit routes with bridge sessions. Stop on ownership conflict.
 3. Send `identity.hello` as the complete `projectcardinal:link` body during configuration. Allow time for first-use consent before expecting the challenge. Never request approval yourself on a floor change. On reconfiguration repeat the exchange with the same network identity and a fresh challenge.
 4. Require a 33-byte challenge beginning with byte 2. Send it to `await cardinal.neuronLink(uuid, challenge)` and return the resulting 65-byte proof unchanged to the same player. The adapter uses signed `POST /internal/neuron/link` with a body like the following.
 

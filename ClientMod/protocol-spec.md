@@ -1,6 +1,6 @@
 # Public Neuron protocol for Minecraft Java 26.4
 
-**Link version 2 · Mod inventory version 1 · Scene versions 1 and 2**
+**Link version 2 · Mod inventory version 1 · Scene versions 1 and 2 · Stage version 1**
 
 Independent hosts can implement this protocol without a central registry, a ProjectCardinal account or an issued certificate. Any compatible implementation can advertise and use it. Trust on first use remembers a network's identity for a local cartridge. It cannot establish who operates a new server, whether the software is genuine or whether a player has an unmodified client. Compare the network ID with the host over an independent channel if needed. Always enforce game permissions on the server.
 
@@ -98,6 +98,48 @@ Send edits only after the final page, on the same instance with the next consecu
 
 Example bytes for changing `boss_room` in `run_1` to `ice` over 40 ticks at revision 2 are `0204000000020572756e5f3109626f73735f726f6f6d036963650028`.
 
+## Stage v1
+
+These optional play channels supplement scene v2. Each body is one UTF-8 JSON object without a length prefix inside the Minecraft custom payload. Send after approval and successful pack application. Use the [full example](../SAODungeonServer/example-scene/stage.json) or start with this packet.
+
+```json
+{"v":1,"revision":1,"world":"minecraft:overworld","floor":"Floor 99","lock":1,"environment":{"fog":"#94272c","time":18000},"objects":[{"id":"gate","at":[400,5,300],"model":"xyz","action":"inspect"}]}
+```
+
+**Server → client** uses `projectcardinal:stage` with a maximum of 30,000 bytes. Each snapshot replaces the previous presentation, resets elapsed ticks, removes old displays, clears target lock and restarts any camera track. Use increasing positive integer revisions per approved session. The client ignores stale revisions for its active level and snapshots for other dimensions. Send a fresh snapshot after switching worlds. An envelope containing just `v`, `revision` and `world` clears Stage content. Scene v2 has its own lifecycle.
+
+Use plain text up to 128 characters, short labels where possible, lowercase IDs matching `[a-z0-9_-]{1,64}`, finite coordinates in XYZ order and 20 ticks per second. Each action ID must be unique across roles, skills, buttons and projections. Use 1 for an enabled flag and 0 for disabled.
+
+| Field | Behavior |
+| --- | --- |
+| `floor`, `title`, `character`, `quest`, `notice` | HUD labels and a temporary notification |
+| `stamina`, `combat`, `safe`, `lock` | Stamina fraction and flags for combat, safe zone and hostile mob lock |
+| `party`, `skills` | Up to eight entries each. Party has name and hp. Skills have id, name and initial cooldown in ticks. |
+| `characters`, `choose` | Up to 12 choices with id, name and optional details. Set choose to 1 to open the picker. |
+| `panels`, `open` | Up to 16 pages with id, title and up to 48 rows. Each row has label, optional inventory slot index and optional action ID. Set open to a custom page ID. |
+| `environment`, `zones` | Global settings with up to 64 zone overrides. Each has id, from inclusive, to exclusive, optional integer priority and the overridden fields. Highest priority wins, then lowest ID. |
+| `objects` | Up to 128 extra displays. Each needs id, at and either text or a model ID. |
+| `camera` | Up to 64 ordered keyframes with increasing integer tick from 0 through 2400, at, yaw and pitch in degrees, optional line and sound. Camera movement stays within 32 blocks of the player. Players can skip or disable the track. |
+| `trail`, `impact` | Particle IDs for swings and hits |
+
+Environment colors use `#RRGGBB` for fog, skyColor, water and light. Use fogEnd in blocks, time in day ticks, light with brightness from 0 to 95 for a screen tint, sky of overworld, void or end, and weather of clear, rain or snow. Shader fields name pack post effects under `assets/projectcardinal/post_effect/`. The underwater override takes precedence when submerged. Otherwise use shader, falling back to scene v2. Optional bloom and distortion name further effect passes. Reduced motion suppresses distortion. For the Floor 99 sample leave shader unset to keep scene v2 edits visible.
+
+The music and ambience fields crossfade looping sound events from `assets/projectcardinal/sounds.json`. Volume is 0 to 1. Use sound for a one-shot event on area entry, when a display appears or on a camera keyframe. Environment particles, object particle, trail and impact support ash, flame, snow, spark, petal, mist, soul, crit and rain.
+
+Display options include start and duration in ticks, radius up to 128 blocks, scale from 0.125 to 12, billboard, text opacity, spin in degrees per second, bob in blocks and a period of 4 to 12,000 ticks. Set end for a round trip, follow to an entity ID for relative coordinates, lod for a model beyond 32 blocks, or frames to up to 16 objects with a model ID each. An action can be requested within six blocks with line of sight. Recheck range on the game node.
+
+**Client → server** uses `projectcardinal:action` with a maximum of 256 bytes. A request such as `{"revision":1,"action":"inspect"}` contains only the revision and advertised action ID. Neuron waits four ticks between sends. Brain rejects unknown IDs, stale revisions and intervals below 175 ms. A role selection returns a replacement stage with the selected name and no intro. A repeated request may still arrive later. Enforce gameplay permissions and idempotency for rewards on the server.
+
+**Private node interface** uses the signed HTTP data envelope from the [handoff](HANDOFF.md). POST under `/internal/neuron/`. Only the game node knows the connected UUID, lease and challenge nonce. The client receives the decoded frame bytes.
+
+| Route | Request data | Result |
+| --- | --- | --- |
+| admit | uuid, username | Main admission or prepared transfer claim. Returns lease. |
+| prepare | uuid, lease, target | One-use transfer for main or dungeon with expiresInMs. Brain keeps the ticket. |
+| release | uuid, lease | Release only the current lease. A pending transfer can still complete. |
+| stage | uuid, nonce, definition | channel, revision, Base64 frame. Brain supplies v and revision. |
+| action | uuid, nonce, request | kind, action and optional update with a new frame. Rejects invalid sessions and unavailable actions. |
+
 ## Planned gameplay extensions
 
 The following features are proposals and are outside the v2 handshake.
@@ -107,7 +149,7 @@ The Fabric mod **ONLY** talks to **SAOMainServer** / **SAODungeonServer** over s
 It has **zero** knowledge of Cardinal's IP, port, or shared secret.
 
 ## Features
-1. **SAO HUD & Inventory Retexture** — Clean health bar, floor indicator, Col display, status icons.(Hypixel Skyblock*(Skyhanni) Based)
+1. Remaining inventory and HUD work includes a full container skin, Col and additional status icons.
 2. **Anti-Paralysis example for Keystroke Capture**:
    - Server sends `projectcardinal:status` payload (`PARALYZED`, `requiredPresses`, `durationTicks`).
    - Client listens for **Spacebar** edge presses (ignore key-repeat held spam!).

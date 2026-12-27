@@ -10,9 +10,9 @@ Press Space, Enter or Escape to skip, or set Distortion Effects to zero. Cartrid
 
 ## First launch and themes
 
-The first animation uses cyan. After it finishes or you skip it, select a card and choose **Continue**. **Neuron** is the default cyan theme. **MonoChrome** uses black and silver, **Neon Green** uses bright green on dark panels and **Sunset** uses peach and pink on plum.
+The first animation uses cyan. After it finishes or you skip it, select a card and choose **Continue**. **Neuron** is the default cyan theme. **MonoChrome** uses black and silver, **Neon Green** uses bright green on dark panels, **Sunset** uses peach and pink on plum, and **Orchid** blends pink into purple.
 
-![Four theme previews in the Neuron first-launch picker](neuron-themes.png)
+![Five themes with Orchid selected](proof/orchid.png)
 
 Open **Settings → Themes** to preview a different palette. **Apply** saves the change. **Cancel** or Escape keeps your previous choice. The palette covers Neuron menus, player effects and the next startup animation. Your skin and native Minecraft screens keep their colors.
 
@@ -90,7 +90,7 @@ Neuron records the verified public identity as a third field automatically. Exis
 
 The selected cartridge checks Minecraft's server status after scrolling stops. **First Visit** indicates a compatible advertisement, **Link Ready** a matching remembered ID. Other states include **Synchronizing**, **Outdated**, **Incompatible**, **Identity Changed** and **Offline**. Server status can be missing or inaccurate. Connect still performs the full exchange. See the [public protocol](protocol-spec.md).
 
-**Deployment dependency** — [the Paper and Velocity handoff](HANDOFF.md) describes the required configuration messages. Brain hosts the private signer and server-side reference adapter. A deployed Paper listener and a public endpoint are still required. Ordinary Minecraft servers and older ProjectCardinal nodes will fail the link check.
+Install the [Paper bridge](FLOOR_99.md#run-a-paper-node) on each backend and configure the [private Brain service](HANDOFF.md). Test proxy forwarding before opening a public endpoint. Ordinary Minecraft servers and older ProjectCardinal nodes will fail the link check.
 
 ## Resource packs
 
@@ -102,4 +102,8 @@ After the server pack loads, a compatible node can send a dungeon-wide effect, p
 
 Scene v2 supports 4,096 objects per snapshot and shows up to 128 nearby models within 128 blocks. See the [server setup, example pack and integration instructions](../SAODungeonServer/SCENES.md) and [public binary layout](protocol-spec.md#scene-v2). A connected game-node plugin is required.
 
-The planned HUD, input capture and [System Panel](NEURON_SYSTEM_PANEL.md) are separate features.
+## Play and controller settings
+
+Open **Settings → More settings → Play** to position and resize the HUD, switch to compact mode, adjust server audio, disable cinematics or set up DualSense. **Downloads** on the same More settings page lists known server packs and lets you confirm cache removal while disconnected. Cartridges display the server icon and description when available.
+
+Press **M** in a linked world for character selection, stats, inventory, equipment, skills, diagnostics and server panels. Use **R** to lock a visible hostile mob when enabled by the server, **V** to cycle and **G** to interact. See [gamepad mappings and screenshots](FLOOR_99.md). Gameplay permissions stay on the server. The [administrative panel](NEURON_SYSTEM_PANEL.md) and anti-paralysis input protocol are still proposals.

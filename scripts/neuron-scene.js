@@ -36,10 +36,28 @@ function buildPack(root, destination, definition) {
     }
     const pack = { description: 'ProjectCardinal ' + definition.id, min_format: [104, 0], max_format: [104, 0] };
     fs.writeFileSync(path.join(tmp, 'pack.mcmeta'), JSON.stringify({ pack }));
+    const files = {};
+    for (const relative of fs.readdirSync(assets,{recursive:true}).sort()) {
+      const file = path.join(assets,relative);
+      if (fs.statSync(file).isFile()) {
+        const contents = fs.readFileSync(file);
+        files[relative.split(path.sep).join('/')] = {
+          bytes:contents.length,sha256:createHash('sha256').update(contents).digest('hex')
+        };
+      }
+    }
     const zip = path.join(tmp, 'pack.zip');
-    execFileSync('jar', ['--create', '--no-manifest', '--file', zip, '-C', tmp, 'pack.mcmeta', '-C', tmp, 'assets']);
+    execFileSync('jar', ['--create', '--date=2000-01-01T00:00:00Z', '--no-manifest', '--file', zip, '-C', tmp, 'pack.mcmeta', '-C', tmp, 'assets']);
+    const contents=fs.readFileSync(zip);
+    const sha1=createHash('sha1').update(contents).digest('hex');
+    const sha256=createHash('sha256').update(contents).digest('hex');
+    // Stable content IDs let Minecraft reuse an unchanged bundle between floors.
+    const id=sha256.slice(0,32).replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/,'$1-$2-$3-$4-$5');
+    const manifest={id,sha1,sha256,bytes:contents.length,files};
+    if (fs.existsSync(destination+'.json')) throw Error('Manifest already exists');
     fs.copyFileSync(zip, destination, fs.constants.COPYFILE_EXCL);
-    console.log('Pack SHA-1', createHash('sha1').update(fs.readFileSync(zip)).digest('hex'));
+    fs.writeFileSync(destination+'.json',JSON.stringify(manifest,null,2)+'\n',{flag:'wx'});
+    console.log('Pack SHA-1',sha1,'UUID',id);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

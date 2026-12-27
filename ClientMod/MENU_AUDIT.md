@@ -11,7 +11,7 @@ Checked against the local client sources, Minecraft Java 26.4 screen classes and
 | Screen or section | Buttons and controls | Behavior |
 |---|---|---|
 | Link sequence | Space, Enter, Escape | Skip the animation. TOUCH, SIGHT, HEARING, SMELL, TASTE and OK are indicators. |
-| Themes | MonoChrome, Neon Green, Neuron, Sunset, Continue, Apply, Cancel, Escape, Use for session | Appears after linking when there is no saved choice. Continue saves the first choice. From Settings, Apply saves and Cancel or Escape discards the preview. Use for session appears if saving fails. |
+| Themes | MonoChrome, Neon Green, Neuron, Sunset, Orchid, Continue, Apply, Cancel, Escape, Use for session | Appears after linking when there is no saved choice. Continue saves the first choice. From Settings, Apply saves and Cancel or Escape discards the preview. Use for session appears if saving fails. |
 | Home | Cartridges, Settings | Cartridges opens the directory directly. Availability follows the client multiplayer check, which the bundled No Chat Restrictions mod changes by default. Settings replaces Options. |
 | Cartridges · empty | + Add Server, Back | A malformed directory disables adding until the file is repaired. |
 | Cartridges · saved | Previous, Next, Neighboring cartridge, Center cartridge, Connect, Edit, + Add Server, Back | Scroll or use arrows, A/D or numpad 4/6. The status is advisory. Center activates the entry. |
@@ -19,7 +19,12 @@ Checked against the local client sources, Minecraft Java 26.4 screen classes and
 | Edit Server | Server name, Server address, Forget trust, Save, Remove, Cancel | Renaming preserves trust. Address changes clear it. Forget trust appears only for remembered networks and requires confirmation. |
 | Network approval | Trust network, Cancel | First connection only. The address and abbreviated network ID appear alongside the mod reporting and pack notice. The same identity across floors and instances needs no new prompt. |
 | Settings | Video, Sound, Mouse, Controls, Skin, Accessibility, More settings, Themes, Back | Opens from Home or the pause menu. Hover or keyboard focus draws a line to the player. |
-| More settings | Field of View, Language, Chat, Resource packs, Online, Telemetry, Credits, Back | Native FOV slider. Telemetry requires permission. Destinations are listed below. |
+| More settings | Field of View, Language, Chat, Resource packs, Online, Telemetry, Credits, Play, Downloads, Back | Downloads requires disconnection. Telemetry requires permission. |
+| Play | Neuron HUD, Edit HUD layout, Position, Compact, Cinematics, Server audio, DualSense, Back | Local preferences |
+| HUD editor | Vitals, Objective, Target, Skills, scale, reset, back | Drag to move and right-click to toggle visibility. |
+| DualSense | Controller, Resistance, Rumble, Dead zone, Look speed, Status, Display & audio, Back | Status triggers a test pulse with rumble enabled. |
+| Downloads | Previous, Next, Clear cache, Confirm clear, Back | Known server pack entries only. |
+| In-game System | Character, Characters, Equipment, Inventory, Skills, Diagnostics, Settings, Logout, server panels, paging, Back | M on a verified connection. Server content varies by stage. The vanilla inventory remains available. |
 | Sound · 1 | Master Volume, Music, Jukebox/Note Blocks, Weather, Blocks, Hostile Mobs, Friendly Mobs, Next, Back | Volume sliders. Next advances through three pages. |
 | Sound · 2 | Players, Ambient/Environment, Narrator/Voice, UI, Device, Closed Captions, Directional Audio, Next, Back | Device choices depend on available outputs. |
 | Sound · 3 | Music Frequency, Music Toast, Next, Back | Next returns to page one. |

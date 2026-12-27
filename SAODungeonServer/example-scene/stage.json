@@ -1,0 +1,151 @@
+{
+  "world": "minecraft:overworld",
+  "floor": "Floor 99   /   Cinder",
+  "title": "Ash walker",
+  "quest": "Inspect the beacon",
+  "notice": "Sanctuary gate opened",
+  "lock": 1,
+  "combat": 1,
+  "stamina": 0.8,
+  "trail": "spark",
+  "impact": "crit",
+  "environment": {
+    "sky": "overworld",
+    "time": 18000,
+    "skyColor": "#431332",
+    "fog": "#94272c",
+    "fogEnd": 70,
+    "particles": "ash",
+    "weather": "clear",
+    "water": "#1f6390",
+    "underwater": "ice",
+    "light": "#fe6830",
+    "brightness": 12,
+    "ambience": "furnace",
+    "volume": 0.28
+  },
+  "zones": [
+    {
+      "id": "haven",
+      "from": [
+        410,
+        0,
+        300
+      ],
+      "to": [
+        415,
+        20,
+        310
+      ],
+      "priority": 4,
+      "skyColor": "#003a58",
+      "fog": "#4984ba",
+      "particles": "snow",
+      "light": "#2559aa",
+      "time": 14000,
+      "ambience": "wind",
+      "weather": "snow"
+    }
+  ],
+  "objects": [
+    {
+      "id": "gate",
+      "text": "[  CINDER RELAY  ]",
+      "at": [
+        400,
+        6.1,
+        300
+      ],
+      "scale": 1.35,
+      "action": "inspect",
+      "bob": 0.12,
+      "particle": "spark",
+      "radius": 45,
+      "opacity": 0.92
+    },
+    {
+      "id": "orb",
+      "at": [
+        411,
+        5,
+        308
+      ],
+      "model": "xyz",
+      "spin": 42,
+      "scale": 1.45,
+      "end": [
+        413,
+        5,
+        308
+      ],
+      "period": 110,
+      "particle": "soul"
+    }
+  ],
+  "camera": [
+    {
+      "tick": 0,
+      "at": [
+        397,
+        6,
+        295
+      ],
+      "yaw": -30,
+      "pitch": 13,
+      "line": "Floor 99    /    The Cinder Relay"
+    },
+    {
+      "tick": 55,
+      "at": [
+        400,
+        5.8,
+        295
+      ],
+      "yaw": 0,
+      "pitch": 8,
+      "line": "Find the sanctuary."
+    },
+    {
+      "tick": 85,
+      "at": [
+        400.5,
+        5.62,
+        294.5
+      ],
+      "yaw": 0,
+      "pitch": 0
+    }
+  ],
+  "characters": [
+    {
+      "id": "vanguard",
+      "name": "Vanguard",
+      "details": "Front line / shield"
+    },
+    {
+      "id": "scout",
+      "name": "Scout",
+      "details": "Ranged / light armour"
+    }
+  ],
+  "panels": [
+    {
+      "id": "relay",
+      "title": "Cinder relay",
+      "rows": [
+        {
+          "label": "Attune the beacon",
+          "type": "text"
+        },
+        {
+          "label": "Main slot",
+          "slot": 0
+        },
+        {
+          "label": "Inspect",
+          "action": "examine"
+        }
+      ]
+    }
+  ]
+}
