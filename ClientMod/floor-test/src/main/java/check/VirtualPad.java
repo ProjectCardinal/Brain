@@ -30,6 +30,8 @@ final class VirtualPad implements AutoCloseable {
     });
 
     VirtualPad() {
+        // Only this disposable test process injects virtual input while the window is unfocused.
+        SDLHints.SDL_SetHint(SDLHints.SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS,"1");
         if(!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) throw new AssertionError("SDL gamepad unavailable");
         try(var stack=MemoryStack.stackPush()) {
             var d=SDL_VirtualJoystickDesc.calloc(stack);
@@ -47,7 +49,11 @@ final class VirtualPad implements AutoCloseable {
         System.out.println("FLOORCHECK virtual SDL type="+SDL_GetGamepadTypeForID(id));
     }
     void lock(boolean down) {
-        SDL_SetJoystickVirtualButton(joystick,SDL_GAMEPAD_BUTTON_RIGHT_STICK,down);
+        if (!SDL_SetJoystickVirtualButton(joystick,SDL_GAMEPAD_BUTTON_RIGHT_STICK,down))
+            throw new AssertionError("Cannot send virtual R3");
+        SDL_UpdateGamepads();
+        if (SDL_GetJoystickButton(joystick,SDL_GAMEPAD_BUTTON_RIGHT_STICK)!=down)
+            throw new AssertionError("SDL did not deliver virtual R3="+down);
     }
     public void close() {
         SDL_CloseJoystick(joystick);

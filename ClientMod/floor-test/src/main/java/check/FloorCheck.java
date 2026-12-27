@@ -39,7 +39,7 @@ public final class FloorCheck implements ClientModInitializer {
     private volatile Throwable failure;
     private BufferedReader output;
     private PrintWriter input;
-    private int ticks, playing;
+    private int ticks, playing, skillFrames;
     private boolean started;
     private byte[] hello;
 
@@ -203,6 +203,7 @@ public final class FloorCheck implements ClientModInitializer {
         }
         if (playing==230 && mc.gui.screen() instanceof SystemPanel menu) {
             Screenshot.grab(mc.gameDirectory,"system.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
+            mc.getWindow().setWindowed(1080,720);
             mc.gui.setScreen(new SkillMap(menu));
         }
         if (mc.player==null || mc.level==null || (mc.gui.screen()!=null && !(mc.gui.screen() instanceof SystemPanel) && !(mc.gui.screen() instanceof SkillMap)) || !mc.hasSingleplayerServer()) return;
@@ -221,6 +222,18 @@ public final class FloorCheck implements ClientModInitializer {
         // Count the cinematic and input checks from delivery, not from world generation.
         if (playing==1 && (!Stage.INSTANCE.getStatus().equals("Revision 1") || Stage.INSTANCE.getMastery()==null)) return;
         if (playing>=124 && playing<134 && (!mc.isWindowActive() || Stage.INSTANCE.getFilming())) return;
+        if (playing==238 && mc.gui.screen() instanceof SkillMap map && skillFrames<90) {
+            var right=new net.minecraft.client.input.MouseButtonEvent(94,100,new net.minecraft.client.input.MouseButtonInfo(org.lwjgl.sdl.SDLMouse.SDL_BUTTON_RIGHT,0));
+            if (skillFrames==40 && (!right.isRightMouse() || !map.mouseClicked(right,false))) throw new AssertionError("Cannot turn skeleton");
+            if (skillFrames>=40 && skillFrames<86) {
+                double delta=skillFrames<63 ? 2.5 : -3.0;
+                if (!map.mouseDragged(right,delta,0)) throw new AssertionError("Turn failed");
+            }
+            if (skillFrames==86) map.mouseReleased(right);
+            String frame="skeleton-"+(100+skillFrames++)+".png";
+            Screenshot.grab(mc.gameDirectory,frame,mc.gameRenderer.mainRenderTarget(),1,msg->{});
+            return;
+        }
         if (++playing==1) {
             if (ConnectionState.INSTANCE.cached().isEmpty()) throw new AssertionError("Pack missing from cache");
             System.out.println("FLOORCHECK pack applied, controller "+DualSense.INSTANCE.getStatus());
@@ -241,7 +254,7 @@ public final class FloorCheck implements ClientModInitializer {
             });
         }
         // The fixture owns the camera during playback. Ignore desktop mouse movement before R3.
-        if (playing>=116 && playing<=126) { mc.player.setYRot(0); mc.player.setXRot(0); }
+        if (playing>=116 && playing<=127) { mc.player.setYRot(0); mc.player.setXRot(0); }
         if (playing==90) vitals(mc,4000,false);
         if (playing==65) Screenshot.grab(mc.gameDirectory,"intro.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
         if (playing==125 || playing==202) {
@@ -259,7 +272,7 @@ public final class FloorCheck implements ClientModInitializer {
         if (playing==128 && pad!=null) pad.lock(false);
         if (playing==129) {
             if(pad==null) TargetLock.INSTANCE.toggle(mc,false);
-            if (TargetLock.INSTANCE.getTarget()==null) throw new AssertionError("No hostile target at age "+Stage.INSTANCE.getAge()+", focus="+mc.isWindowActive());
+            if (TargetLock.INSTANCE.getTarget()==null) throw new AssertionError("No hostile target at age "+Stage.INSTANCE.getAge()+", focus="+mc.isWindowActive()+", yaw="+mc.player.getYRot()+", paused="+mc.isPaused());
             System.out.println("FLOORCHECK acquired hostile target");
         }
         if (playing==134) {
