@@ -55,6 +55,16 @@ class CardinalHttp(base: String, @JvmField val node: String, key: String?) : Aut
         return JsonParser.parseString(response.body()).asJsonObject
     }
 
+    fun panel(uuid: java.util.UUID, nonce: String, lease: String, intent: LinkWire.PanelRequest): ByteArray {
+        val session = mapOf("uuid" to uuid, "nonce" to nonce)
+        val descriptor = call("/internal/neuron/panel",session,lease)
+        val request = mapOf("descriptorRevision" to descriptor.get("revision").asInt,
+            "requestId" to intent.requestId, "actionId" to intent.actionId)
+        val result = call("/internal/neuron/panel-action",session + ("request" to request),lease)
+        require(result.get("requestId").asString == intent.requestId)
+        return json.toJson(result).toByteArray().also { require(it.size in 2..4096) }
+    }
+
     override fun close() = client.shutdown()
 
     companion object {

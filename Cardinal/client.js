@@ -6,7 +6,7 @@
  * (a Paper plugin, Skript bridge, etc.) must do on every request. Uses Node's built-in fetch.
  *
  *   const { createClient } = require('./Cardinal/client');
- *   const cardinal = createClient();                       // reads CARDINAL_SHARED_SECRET
+ *   const cardinal = createClient({node:'admin'});         // reads CARDINAL_NODE_SECRET
  *   await cardinal.post('/players', { uuid, username });   // sent on the wire as {"data": {...}}
  *
  * NEVER give this secret to the Fabric client mod.
@@ -31,10 +31,18 @@ function createClient({
   secret = process.env.CARDINAL_SHARED_SECRET || '',
   node = 'main',
   nodeKey = process.env.CARDINAL_NODE_SECRET || '',
+  approval = '',
   envelope = true,
   timeoutMs = 5000,
   fetchImpl = globalThis.fetch,
 } = {}) {
+  if (nodeKey) {
+    const url = new URL(baseUrl);
+    if (url.username || url.password || url.search || url.hash || url.pathname !== '/' ||
+        !(url.protocol === 'https:' || (url.protocol === 'http:' && ['localhost','127.0.0.1','[::1]'].includes(url.hostname))))
+      throw new TypeError('Use a private HTTPS origin or loopback for Brain');
+    baseUrl=url.origin;
+  }
   const leases = new Map();
   let lastTs = 0;
   // Strictly increasing timestamps, so two identical requests in the same millisecond still sign differently.
@@ -46,6 +54,7 @@ function createClient({
   async function request(method, path, body) {
     const raw = body === undefined ? '' : JSON.stringify(envelope ? { data: body } : body);
     const headers = { 'x-cardinal-node': node };
+    if (approval && nodeKey && node==='admin' && /^\/internal\/(authority|capabilities)\//.test(path)) headers['x-cardinal-approval'] = approval;
     if (nodeKey) {
       if (leases.has(body?.uuid)) headers['x-cardinal-lease'] = leases.get(body.uuid);
       const ts = String(Date.now());

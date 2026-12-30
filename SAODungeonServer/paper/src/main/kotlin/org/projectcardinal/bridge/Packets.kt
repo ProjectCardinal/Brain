@@ -28,6 +28,7 @@ class ModFrames {
 }
 
 sealed interface Intent {
+    data class Panel(val request: org.projectcardinal.protocol.LinkWire.PanelRequest) : Intent
     data class Action(val revision: Long, val action: String) : Intent
     data class Upgrade(val sequence: Long, val id: String, val node: Int) : Intent
 
@@ -46,6 +47,9 @@ sealed interface Intent {
         @JvmStatic fun decode(bytes: ByteArray): Intent {
             require(bytes.size in 1..256)
             val body = JsonParser.parseString(bytes.decodeToString(throwOnInvalidSequence=true)).asJsonObject
+            if (body.keySet() == setOf("panel","requestId")) {
+                return Panel(LinkWire.PanelRequest(body.get("panel").asString, body.get("requestId").asString))
+            }
             if (body.keySet() == setOf("upgrade")) {
                 val purchase = body.getAsJsonObject("upgrade")
                 require(purchase.keySet() == setOf("sequence","id","node"))

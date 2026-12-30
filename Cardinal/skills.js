@@ -41,6 +41,20 @@ function secret(skill, condition) {
   return {...skill, unique:true, condition};
 }
 
+const MAX_PROFICIENCY = 1000;
+
+const WEAPON_TYPES = new Set([
+  'one_handed_sword',
+  'light_sword',
+  'rapier',
+  'two_handed_sword',
+  'dagger',
+  'mace',
+  'spear',
+  'bow',
+  'unarmed',
+]);
+
 const SKILL_TREE = Object.freeze([
   node('iron_sword_basics','Swordcraft',0,[],'sword','Train with direct sword strikes. Both paths can be learned together.'),
   node('horizontal_arc','Horizontal Arc',120,['iron_sword_basics'],'slash','Sweep the blade across enemies in front of you.'),
@@ -184,6 +198,7 @@ function masterySnapshot(player) {
 }
 
 module.exports = {
+  WEAPON_TYPES, MAX_PROFICIENCY,
   trainWeapon,
   discover,
   masterySnapshot,

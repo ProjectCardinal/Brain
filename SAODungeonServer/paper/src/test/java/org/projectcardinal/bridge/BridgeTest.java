@@ -64,6 +64,12 @@ class BridgeTest {
             assertTrue(policy.get("allowed").getAsBoolean());
             var stage=api.call(route+"stage",Map.of("uuid",uuid,"nonce",nonce,"definition",Map.of("world","minecraft:overworld")),lease);
             assertEquals(1,stage.get("revision").getAsInt());
+            var id=UUID.randomUUID().toString();
+            var request=new org.projectcardinal.protocol.LinkWire.PanelRequest("player.profile.open",id);
+            var result=api.panel(uuid,nonce,lease,request);
+            var profile=com.google.gson.JsonParser.parseString(new String(result,StandardCharsets.UTF_8)).getAsJsonObject();
+            assertEquals(id,profile.get("requestId").getAsString());
+            assertEquals("BridgeTest",profile.getAsJsonObject("data").get("displayname").getAsString());
             long seq=0;
             for (String weapon : List.of("sword","archery","claymore")) {
                 var report=api.call(route+"mastery",Map.of("uuid",uuid,"nonce",nonce,"weapon",weapon,"sequence",++seq),lease);

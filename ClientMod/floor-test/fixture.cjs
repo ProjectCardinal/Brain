@@ -6,12 +6,15 @@ const { modReceiver } = require('../../Cardinal/neuron');
 const floor = require('../../SAODungeonServer/example-scene/floor_99.json');
 const crypto = require('node:crypto');
 const db = openDatabase(':memory:');
-const secret = crypto.randomBytes(32).toString('hex');
+const newKey = () => crypto.randomBytes(32).toString('hex');
+const nodeSecrets = {main:newKey(), admin:newKey()};
 console.log = console.error;
-const brain = createCardinal({ db, secret, neuronKey: crypto.generateKeyPairSync('ed25519').privateKey });
+const brain = createCardinal({ db, nodeSecrets, neuronKey: crypto.generateKeyPairSync('ed25519').privateKey });
 brain.hydrate();
 const server = brain.app.listen(0, '127.0.0.1', async () => {
-  const client = createClient({baseUrl:'http://127.0.0.1:'+server.address().port,secret});
+  const baseUrl='http://127.0.0.1:'+server.address().port;
+  const client = createClient({baseUrl,nodeKey:nodeSecrets.main});
+  const admin = createClient({baseUrl,node:'admin',nodeKey:nodeSecrets.admin});
   const receive = modReceiver();
   const reply = value => process.stdout.write(JSON.stringify(value)+'\n');
   let uuid, challenge;
@@ -20,9 +23,8 @@ const server = brain.app.listen(0, '127.0.0.1', async () => {
       const [command, data] = line.split(' ');
       if (command === 'init') {
         uuid = data;
-        await client.post('/players',{uuid,username:'FloorTest'});
-        await client.post('/players/'+uuid+'/join',{node:'main'});
-        await client.registerScene(floor);
+        await client.post('/internal/neuron/admit',{uuid,username:'FloorTest'});
+        await admin.registerScene(floor);
         reply((await client.neuronIdentity()).hello.toString('base64'));
       } else if (command === 'link') {
         challenge = Buffer.from(data,'base64');
@@ -51,6 +53,7 @@ const server = brain.app.listen(0, '127.0.0.1', async () => {
         for(const [id,count] of [['strength',5],['vitality',4],['defence',2],['stability',1],['dexterity',3]]) {
           for(let node=1;node<=count;node++) {
             const {sequence}=JSON.parse(Buffer.from(progress.frame,'base64'));
+            await require('node:timers/promises').setTimeout(165);
             progress=await client.upgrade(uuid,challenge,{id,node,sequence});
           }
         }

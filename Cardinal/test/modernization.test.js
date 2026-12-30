@@ -139,3 +139,151 @@ test('verified lease, v2, single-use challenge, expiry, rate and cross-session b
   await assert.rejects(c.main.action(uuid,valid,{id:'absent',revision:1}),{status:409});
   await assert.rejects(c.main.action(uuid,valid,{id:'absent',revision:1}),{status:429});
 });
+
+test('approved changes are isolated and persist along with equipment and proficiency',async t=>{
+  const c=await cluster(t), profile=user(), {uuid}=profile;
+  await c.admin.post('/players',profile);
+  const operator=createClient({baseUrl:c.baseUrl,node:'admin',nodeKey:nodeSecrets.admin,approval:approvalSecret});
+  const grant='/internal/authority/grant';
+  await assert.rejects(c.admin.post(grant,{uuid,authority:9}),{status:403});
+  await assert.rejects(c.main.post(grant,{uuid,authority:9}),{status:403});
+  await operator.post(grant,{uuid,authority:9});
+  await operator.post('/internal/capabilities/grant',{uuid,capability:'player.inspect'});
+  const item=await c.admin.post('/items',{itemname:'Trial Sword',maxcount:1,unique:true,tags:['sword','light']});
+  const path='/players/'+uuid;
+  await c.admin.post(path+'/inventory/grant',{itemId:item.internalId,count:1});
+  await c.admin.post(path+'/equipment/equip',{slot:'mainHand',itemId:item.internalId});
+  await assert.rejects(c.admin.post(path+'/equipment/equip',{slot:'offHand',itemId:item.internalId}),{status:403});
+  await c.admin.post(path+'/proficiency',{weaponType:'bow',amount:20});
+  await assert.rejects(c.admin.post(path+'/skills/unlock',{skillId:'dual_blades'}),{status:409});
+  await c.open();
+  const player=c.core.registry.getByUuid(uuid);
+  assert.equal(player.authority,9);
+  assert.equal(player.proficiency.get('bow'),20);
+  assert.equal(player.equipment.mainHand,item.internalId);
+  assert.ok(player.capabilities.has('player.inspect'));
+});
+
+test('scoped panel reads, command allowlist, stale descriptors and receipts',async t=>{
+  const c=await cluster(t), {uuid,challenge}=await login(c.main,user());
+  const session={uuid,nonce:challenge.subarray(1).toString('hex')};
+  const d=await c.main.post(route+'panel',session);
+  const request={actionId:'player.profile.open',descriptorRevision:d.revision,requestId:randomUUID()};
+  const run=extra=>c.main.post(route+'panel-action',{...session,request:{...request,...extra}});
+  await assert.rejects(run({authority:999}),{status:403});
+  c.offset+=200;
+  await assert.rejects(run({actionId:'item.summon'}),{status:403});
+  c.offset+=200;
+  assert.equal((await run()).data.displayname,'RelayTest');
+  c.offset+=200;
+  assert.equal((await run()).replayed,true);
+  c.offset+=200;
+  await assert.rejects(run({descriptorRevision:d.revision+1}),{status:409});
+});
+
+test('floor bounds, blend ring and resumable stamp store',async t=>{
+  const c=await cluster(t);
+  const plan=await c.main.get('/internal/worldgen/floor/1/anchors?blendWidth=16');
+  assert.equal(plan.floor,1);
+  assert.ok(plan.anchors.length>=16);
+  assert.equal(plan.anchors[0].blendRing.blendWidthBlocks,16);
+  await assert.rejects(c.main.get('/internal/worldgen/floor/101/anchors'),{status:400});
+  const {createStampStore,blendHeight}=require('../worldgen');
+  assert.equal(blendHeight(90,70,8,16),80);
+  const file=join(mkdtempSync(join(tmpdir(),'stamps-')),'state.json');
+  t.after(()=>rmSync(require('node:path').dirname(file),{recursive:true,force:true}));
+  createStampStore(file).markInProgress('anchor');
+  assert.ok(createStampStore(file).needsStamp('anchor'));
+  createStampStore(file).markStamped('anchor');
+  assert.ok(!createStampStore(file).needsStamp('anchor'));
+});
+
+test('migration unifies both v3 lineages, rejects future writers and is repeatable',t=>{
+  const {DatabaseSync}=require('node:sqlite');
+  const {MIGRATIONS,SCHEMA_VERSION}=require('../db');
+  const dir=mkdtempSync(join(tmpdir(),'lineage-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  for (const name of ['profiling','equipment']) {
+    const path=join(dir,name+'.sqlite');
+    const raw=new DatabaseSync(path);
+    for (const version of [1,2,name==='profiling'?3:7]) MIGRATIONS.find(m=>m.version===version).up(raw);
+    raw.exec('PRAGMA user_version=3');
+    if (name==='equipment') raw.exec("INSERT INTO players(id,uuid,username,displayname,updated_at,panel_revision) VALUES (1,'persist','Saved','Saved',1,8)");
+    raw.close();
+    for (let i=0;i<2;i++) {
+      const db=openDatabase(path);
+      assert.equal(db.schemaVersion,SCHEMA_VERSION);
+      assert.ok(db.profiling && db.advancedProfiling && db.ownership);
+      if (name==='equipment') assert.equal(db.loadPlayers()[0].panelRevision,8);
+      db.close();
+    }
+    const check=new DatabaseSync(path);
+    assert.deepEqual(check.prepare('PRAGMA foreign_key_check').all(),[]);
+    assert.equal(check.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
+    check.exec('PRAGMA user_version=1000');
+    check.close();
+    assert.throws(()=>openDatabase(path),/newer/);
+  }
+});
+
+test('operator scene publication and linked reads stay separate across floors',async t=>{
+  const c=await cluster(t);
+  const floor=require('../../SAODungeonServer/example-scene/floor_99.json');
+  await assert.rejects(c.main.registerScene(floor),{status:403});
+  assert.equal((await c.admin.registerScene(floor)).id,floor.id);
+  const profile=user();
+  const a=await login(c.main,profile);
+  const scene=(client,session)=>client.post(route+'scene',{
+    uuid:session.uuid,nonce:session.challenge.subarray(1).toString('hex'),
+    command:{action:'SYNC_SCENE',dungeonId:floor.id,instanceId:'trial',dimension:'minecraft:overworld'}
+  });
+  assert.ok((await scene(c.main,a)).frames.length);
+  await c.main.post(route+'prepare',{uuid:a.uuid,lease:a.lease,target:'dungeon'});
+  const b=await login(c.dungeon,profile);
+  await assert.rejects(scene(c.main,a),{status:409});
+  assert.ok((await scene(c.dungeon,b)).frames.length);
+});
+
+test('HTTP envelope rejects body changes, old timestamps and nonlocal plaintext configuration',async t=>{
+  const c=await cluster(t);
+  const raw=JSON.stringify({data:user()});
+  const nonce=randomBytes(16).toString('hex');
+  const send=async (stamp,body)=>{
+    const headers={'content-type':'application/json','x-cardinal-node':'admin','x-cardinal-nonce':nonce,
+      'x-cardinal-version':'2','x-cardinal-timestamp':stamp,
+      'x-cardinal-signature':signV2(nodeSecrets.admin,stamp,'admin',nonce,'POST','/players',raw)};
+    return (await fetch(c.baseUrl+'/players',{method:'POST',body,headers})).status;
+  };
+  assert.equal(await send(String(Date.now()-60000),raw),403);
+  const stamp=String(Date.now());
+  assert.equal(await send(stamp,raw+' '),403);
+  assert.equal(await send(stamp,raw),201);
+  assert.throws(()=>createClient({baseUrl:'http://remote.invalid',nodeKey:key()}));
+  assert.throws(()=>nodeKeys('{invalid input'),{message:'Invalid node registry JSON'});
+});
+
+test('operator setup is exclusive, produces isolated credentials and checks a real service',async t=>{
+  const {initialize}=require('../../scripts/init-config');
+  const {readFileSync}=require('node:fs');
+  const {parseEnv}=require('node:util');
+  const {execFile}=require('node:child_process');
+  const {promisify}=require('node:util');
+  const dir=mkdtempSync(join(tmpdir(),'operator-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const file=join(dir,'.env');
+  initialize(file);
+  assert.throws(()=>initialize(file),{code:'EEXIST'});
+  const env=parseEnv(readFileSync(file,'utf8'));
+  const registry=nodeKeys(env.CARDINAL_NODE_SECRETS);
+  assert.equal(new Set([...registry.values(),env.CARDINAL_ADMIN_APPROVAL_SECRET,
+    env.CARDINAL_PROFILING_APPROVAL_SECRET]).size,5);
+  const c=await cluster(t);
+  const cmd=promisify(execFile);
+  const {stdout}=await cmd(process.execPath,[require.resolve('../../scripts/check-health')],{
+    env:{...process.env,CARDINAL_URL:c.baseUrl,CARDINAL_NODE_SECRET:nodeSecrets.main}
+  });
+  assert.equal(stdout.trim(),'Signed health check passed.');
+  await assert.rejects(cmd(process.execPath,[require.resolve('../../scripts/check-health')],{
+    env:{...process.env,CARDINAL_URL:c.baseUrl,CARDINAL_NODE_SECRET:key()}
+  }),{code:1});
+});

@@ -145,6 +145,10 @@ function createCardinal({
         floor: row.floor,
         skills: new Map(row.skills.map((s) => [s.skill_id, { level: s.level, xp: s.xp }])),
         inventory: new Map(row.inventory.map((i) => [i.item_id, i.quantity])),
+        proficiency: new Map(row.proficiency.map(pr => [pr.weapon_type, pr.value])),
+        equipment: row.equipment,
+        capabilities: new Set(row.capabilities),
+        panelRevision: row.panelRevision,
         reactionSamples: row.reactionSamples,
         ownerNode: row.owner_node || 'main',
         registry,
@@ -254,6 +258,8 @@ function createCardinal({
   }
 
   // ------------------------------------------------------------------ health & ops
+  require('./services').install(app, {db, registry, requirePlayer, payload, source, approvalSecret, keys, clock, scenes});
+
   app.get('/health', (_req, res) => {
     res.json({
       status: 'ok',
@@ -651,7 +657,8 @@ function createCardinal({
 
   app.post('/internal/neuron/scenes/register', (req, res, next) => {
     try {
-      if (!identity || !['main', 'dungeon'].includes(source(req))) throw new HttpError(403, 'Invalid scene publisher.');
+      if (!identity || (keys ? source(req)!=='admin' : !['main','dungeon'].includes(source(req))))
+        throw new HttpError(403, 'Invalid scene publisher.');
       const definition = payload(req);
       const entries = validateScene(definition).size;
       db.saveScene(definition);
@@ -735,7 +742,7 @@ function createCardinal({
             general={...generalSnapshot(player,trees),accepted};
           }
           session.masteryRevision=(session.masteryRevision ?? 0)+1;
-          const message = {v:2,sequence:session.masteryRevision,trees,general};
+          const message = {v:2,sequence:session.masteryRevision,trees,general,panel:keys ? 1 : 0};
           return res.json({channel:'projectcardinal:mastery',frame:Buffer.from(JSON.stringify(message)).toString('base64')});
         }
         if (operation === 'vitals') return res.json(vitalsPacket(definition));

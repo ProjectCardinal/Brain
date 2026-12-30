@@ -74,7 +74,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         }
         var messenger=getServer().getMessenger();
         if (velocity) messenger.registerOutgoingPluginChannel(this,"BungeeCord");
-        for (var c:List.of(LINK,SCENE,STAGE,MASTERY,VITALS)) messenger.registerOutgoingPluginChannel(this,c);
+        for (var c:List.of(LINK,SCENE,STAGE,MASTERY,VITALS,"projectcardinal:panel")) messenger.registerOutgoingPluginChannel(this,c);
         for (var c:List.of(LINK,MODS,ACTION)) messenger.registerIncomingPluginChannel(this,c,this);
         getServer().getPluginManager().registerEvents(this,this);
         getServer().getScheduler().runTaskTimerAsynchronously(this,()-> {
@@ -154,6 +154,11 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         var copy=bytes.clone();
         enqueue(s,()->{
             var request=Intent.decode(copy);
+            if (request instanceof Intent.Panel panel) {
+                var result=api.panel(s.uuid,s.nonce,s.lease,panel.getRequest());
+                onMain(s,()->p.sendPluginMessage(this,"projectcardinal:panel",result));
+                return;
+            }
             if (request instanceof Intent.Upgrade data) {
                 mastery(s,Map.of("uuid",s.uuid,"nonce",s.nonce,"upgrade",data));
                 return;

@@ -72,8 +72,8 @@ async function main([source, option, output]) {
   console.log('Validated', def.id, entries.size, 'entries');
   if (option === '--pack') buildPack(path.dirname(source), output, def);
   if (option === '--register') {
-    if (!process.env.CARDINAL_SHARED_SECRET) throw new Error('Missing CARDINAL_SHARED_SECRET');
-    console.log('Registered', await createClient({ node: 'dungeon' }).registerScene(def));
+    if (!process.env.CARDINAL_NODE_SECRET) throw new Error('Missing admin CARDINAL_NODE_SECRET');
+    console.log('Registered', await createClient({ node: 'admin' }).registerScene(def));
   }
 }
 

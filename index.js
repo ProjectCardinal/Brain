@@ -5,7 +5,7 @@
  *
  * SECURITY BOUNDARY:
  *   Binds ONLY to 127.0.0.1:4928 by default (never expose publicly).
- *   Only SAOMainServer and SAODungeonServer hold CARDINAL_SHARED_SECRET.
+ *   Each node holds one key. Only Brain knows the full registry.
  *
  * Setup: npm install   Run: npm start   Test: npm test   Backup: npm run backup
  * All routes live in Cardinal/app.js (a factory, so tests can run them against an in-memory database).

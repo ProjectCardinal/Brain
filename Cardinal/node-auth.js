@@ -5,7 +5,9 @@ const { MAX_CLOCK_SKEW_MS } = require('./auth');
 const nodes = new Set(['main', 'dungeon', 'admin']);
 
 function nodeKeys(value) {
-  const keys = typeof value === 'string' ? JSON.parse(value) : value;
+  let keys;
+  try { keys = typeof value === 'string' ? JSON.parse(value) : value; }
+  catch { throw new TypeError('Invalid node registry JSON'); }
   if (!keys || typeof keys !== 'object' || Array.isArray(keys)) throw new TypeError('Invalid node registry');
   const entries = Object.entries(keys);
   if (!entries.length || entries.some(([id, key]) => !nodes.has(id) ||
