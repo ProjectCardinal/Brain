@@ -30,7 +30,7 @@ Hover over a category or use Tab to link the button to the profile skin. Sound t
 
 With Sodium installed, **Video** shows the registered options inside ProjectCardinal. Use the first row to switch mods, the second to select a category and **Prev** or **Next** to browse its settings. **Apply** uses Sodium's validation and save hooks. **Undo**, **Back** and Escape discard unapplied changes. Without Sodium, Video opens Minecraft's own video settings.
 
-Sodium is a compile-only dependency. Install compatible Fabric mods in the client profile to enable their options. This integration targets Sodium 0.9.4 for Minecraft 26.4 and uses its internal configuration model. Recheck the integration before upgrading Sodium. Add-ons and their dependencies are separate downloads.
+The default profile installs Sodium 0.9.4, Lithium 0.27.1, FerriteCore 9.0.0 and Distant Horizons 3.5.0 with Fabric API 0.169.4 for Minecraft 26.4. The profile pins downloads from Modrinth. Test the Video panel before upgrading Sodium because it uses Sodium's internal configuration model. Distant Horizons displays previously explored terrain or data from a compatible provider. Paper does not automatically send distant terrain.
 
 ## Build and install
 
@@ -46,7 +46,7 @@ git switch --detach FETCH_HEAD
 
 After the PR merges, build from Neuron's main branch and skip the fetch and detached checkout. Run Gradle from the Neuron repository root. On Windows use `.\gradlew.bat build`. This runs the link, directory, menu coverage and preview tests and produces `build/libs/neuron-26.4.jar`. Use `./gradlew runClient` for a development launch.
 
-Install Fabric Loader 0.20.1 for Minecraft 26.4 in a separate profile. Put the Neuron jar and Fabric API 0.169.4+26.4 in its `mods` directory. Replace any previous Neuron JAR. The client bundles the Kotlin standard library, so players do not need to install Fabric Language Kotlin for Neuron. Do not add this client mod to Paper.
+**Default install** — Import `build/distributions/neuron-26.4.mrpack` into a compatible launcher as a new instance. It contains Neuron and downloads the pinned mods on installation. For custom profiles, install Fabric Loader 0.20.1 for Minecraft 26.4, the standalone Neuron jar and Fabric API 0.169.4+26.4 instead. The standalone jar bundles Kotlin and leaves performance mods to the user. Do not add the profile to Paper.
 
 ### Working on the client
 

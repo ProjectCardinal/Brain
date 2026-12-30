@@ -37,6 +37,14 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         volatile Player player;
         volatile boolean closed, ready;
         int queued;
+        int presentation;
+        boolean guarded;
+        org.bukkit.scheduler.BukkitTask finish;
+        void cancelMovie() {
+            presentation++;
+            guarded=false;
+            if(finish!=null) {finish.cancel();finish=null;}
+        }
         long lastAction, trainingSequence;
         int lastTrainingTick = -10;
         CompletableFuture<Void> tail=CompletableFuture.completedFuture(null);
@@ -142,7 +150,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     }
     @Override public void onPluginMessageReceived(String channel,Player p,byte[] bytes) {
         var s=sessions.get(p.getUniqueId());
-        if (!ACTION.equals(channel) || bytes.length>256 || s==null || s.player!=p || !s.ready) return;
+        if (!ACTION.equals(channel) || bytes.length>256 || s==null || s.player!=p || !s.ready || s.guarded) return;
         long now=System.nanoTime();
         if(now-s.lastAction<175_000_000L) return;
         s.lastAction=now;
@@ -196,34 +204,42 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         s.player.sendPluginMessage(this,INSTALL,new byte[]{1,(byte)packs.size(),
             (byte)(packs.size()-s.pending.size()),(byte)(canon ? 1 : 0)});
     }
-    private boolean installing(Player p) {
+    private boolean restricted(Player p) {
         var s=sessions.get(p.getUniqueId());
-        return s!=null && s.player==p && !s.ready && !s.closed;
+        return s!=null && s.player==p && (!s.ready || s.guarded) && !s.closed;
     }
     @EventHandler public void waitForAssets(PlayerMoveEvent e) {
-        if(installing(e.getPlayer()) && e.hasChangedPosition()) e.setCancelled(true);
+        if(restricted(e.getPlayer()) && e.hasChangedPosition() && !(e instanceof PlayerTeleportEvent)) e.setCancelled(true);
     }
     @EventHandler public void waitForAssets(PlayerInteractEvent e) {
-        if(installing(e.getPlayer())) e.setCancelled(true);
+        if(restricted(e.getPlayer())) e.setCancelled(true);
     }
     @EventHandler public void waitForAssets(PlayerInteractEntityEvent e) {
-        if(installing(e.getPlayer())) e.setCancelled(true);
+        if(restricted(e.getPlayer())) e.setCancelled(true);
     }
     @EventHandler public void waitForAssets(org.bukkit.event.entity.EntityDamageEvent e) {
-        if(e.getEntity() instanceof Player p && installing(p)) e.setCancelled(true);
-        if(e instanceof EntityDamageByEntityEvent hit && hit.getDamager() instanceof Player p && installing(p))
-            e.setCancelled(true);
+        if(e.getEntity() instanceof Player p && restricted(p)) e.setCancelled(true);
+        if(e instanceof EntityDamageByEntityEvent hit) {
+            var attacker=hit.getDamager();
+            if(attacker instanceof Player p && restricted(p)) e.setCancelled(true);
+            if(attacker instanceof org.bukkit.entity.Projectile arrow && arrow.getShooter() instanceof Player p && restricted(p))
+                e.setCancelled(true);
+        }
     }
     @EventHandler public void waitForAssets(org.bukkit.event.block.BlockBreakEvent e) {
-        if(installing(e.getPlayer())) e.setCancelled(true);
+        if(restricted(e.getPlayer())) e.setCancelled(true);
     }
     @EventHandler public void waitForAssets(org.bukkit.event.block.BlockPlaceEvent e) {
-        if(installing(e.getPlayer())) e.setCancelled(true);
+        if(restricted(e.getPlayer())) e.setCancelled(true);
+    }
+    @EventHandler public void died(org.bukkit.event.entity.PlayerDeathEvent event) {
+        var s=sessions.get(event.getEntity().getUniqueId());
+        if(s!=null && s.player==event.getEntity()) s.cancelMovie();
     }
     @EventHandler public void worldChanged(PlayerChangedWorldEvent e) {
         var p=e.getPlayer();
         var s=sessions.get(p.getUniqueId());
-        if(s!=null && s.player==p && s.ready && !s.closed) refresh(s);
+        if(s!=null && s.player==p && s.ready && !s.closed) {s.cancelMovie(); refresh(s);}
     }
 
     @EventHandler public void quit(PlayerQuitEvent e) {
@@ -233,6 +249,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     private synchronized void release(Session s) {
         if(!sessions.remove(s.uuid,s)) return;
         s.closed=true;
+        s.cancelMovie();
         var pendingWrites=s.tail;
         workers.submit(()->{
             pendingWrites.handle((v,e)->null).join();
@@ -385,13 +402,104 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             if (stage) {
                 var def=JsonParser.parseString(Files.readString(getDataFolder().toPath().resolve("stage.json"))).getAsJsonObject();
                 def.addProperty("world",world);
-                publish(s,def);
+                publish(s,def,new Screening(1));
             }
         });
     }
-    private void publish(Session s,JsonObject definition) throws Exception {
+    private void publish(Session s,JsonObject definition,Screening group) throws Exception {
         var result=s.play("stage",Map.of("definition",definition));
-        send(s,STAGE,result.get("frame").getAsString());
+        byte[] bytes=Base64.getDecoder().decode(result.get("frame").getAsString());
+        if(bytes.length>30000) throw new IllegalArgumentException("Oversized stage");
+        var frame=JsonParser.parseString(new String(bytes,java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+        onMain(s,()->{
+            if(!s.player.getWorld().getKey().toString().equals(frame.get("world").getAsString())) return;
+            s.cancelMovie();
+            if(!frame.has("cinematic")) s.player.sendPluginMessage(this,STAGE,bytes);
+            else group.arrive(s,frame,definition.getAsJsonObject("cinematic").get("skip").getAsString().equals("after_first"));
+        });
+    }
+    private record Seat(Session link,int epoch,JsonObject frame,boolean first) {
+        boolean valid(org.bukkit.World world) {
+            return !link.closed && link.presentation==epoch && link.player.isOnline() &&
+                !link.player.isDead() && link.player.getWorld()==world;
+        }
+    }
+    // All mutable group state runs on the main thread, after Brain has authorized each viewer.
+    private final class Screening {
+        final int count;
+        final List<Seat> seats=new ArrayList<>();
+        boolean aborted;
+        Screening(int count) {this.count=count;}
+        void arrive(Session s,JsonObject frame,boolean first) {
+            var next=new Seat(s,s.presentation,frame,first);
+            if(aborted) {fallback(next,"Group unavailable.");return;}
+            seats.add(next);
+            if(seats.size()==1 && count>1) {
+                getServer().getScheduler().runTaskLater(CardinalBridge.this,()->{
+                    if(seats.size()<count) abort("Group unavailable.");
+                },200);
+            }
+            if(seats.size()!=count) return;
+            var world=s.player.getWorld();
+            Set<Long> route;
+            try {route=CameraPath.chunks(frame);}
+            catch(IllegalArgumentException ex) {abort("Camera route too large.");return;}
+            for(long key:route) {
+                int x=(int)key,z=(int)(key>>32);
+                for(var seat:seats) {
+                    var p=seat.link.player;
+                    var loc=p.getLocation();
+                    int range=Math.min(p.getClientViewDistance(),p.getSendViewDistance());
+                    if(range>0 && (Math.abs((loc.getBlockX()>>4)-x)>range || Math.abs((loc.getBlockZ()>>4)-z)>range)) {
+                        abort("Camera route exceeds a viewer's render distance.");
+                        return;
+                    }
+                }
+            }
+            // Load existing terrain only. Never generate chunks or enlarge a player's view distance.
+            for(long key:route) world.getChunkAtAsync((int)key,(int)(key>>32),false);
+            long deadline=world.getGameTime()+100;
+            getServer().getScheduler().runTaskTimer(CardinalBridge.this,task->{
+                if(seats.stream().anyMatch(seat->!seat.valid(world))) {task.cancel();abort("Group changed.");return;}
+                if(world.getGameTime()>=deadline) {task.cancel();abort("Camera terrain unavailable.");return;}
+                for(var seat:seats) for(long key:route) if(!seat.link.player.isChunkSent(key)) return;
+                task.cancel();
+                long start=world.getGameTime()+10;
+                for(var seat:seats) play(seat,world,start);
+            },1,2);
+        }
+        void abort(String message) {
+            aborted=true;
+            for(var seat:seats) fallback(seat,message);
+        }
+        void fallback(Seat seat,String message) {
+            var p=seat.link.player;
+            if(!seat.valid(p.getWorld()) || !p.getWorld().getKey().toString().equals(seat.frame.get("world").getAsString())) return;
+            // Keep the approved revision, panels and environment. A failed tour never counts as watched.
+            var frame=seat.frame.deepCopy();
+            for(var key:List.of("camera","ultimate","cinematic")) frame.remove(key);
+            p.sendPluginMessage(CardinalBridge.this,STAGE,frame.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            p.sendMessage(Component.text(message));
+        }
+        void play(Seat seat,org.bukkit.World world,long start) {
+            var s=seat.link;
+            var frame=seat.frame;
+            frame.addProperty("startGameTick",start);
+            var bytes=frame.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            if(bytes.length>30000) throw new IllegalArgumentException("Oversized scheduled stage");
+            var policy=frame.getAsJsonObject("cinematic");
+            var camera=frame.getAsJsonArray("camera");
+            long ticks=camera.get(camera.size()-1).getAsJsonObject().get("tick").getAsLong();
+            s.player.sendPluginMessage(CardinalBridge.this,STAGE,bytes);
+            s.guarded=policy.get("protect").getAsBoolean();
+            s.finish=getServer().getScheduler().runTaskLater(CardinalBridge.this,()->{
+                if(!seat.valid(world)) return;
+                s.finish=null;
+                s.guarded=false;
+                if(seat.first && !policy.get("skippable").getAsBoolean())
+                    enqueue(s,()->s.play("cinematic-end",Map.of("revision",frame.get("revision").getAsInt())));
+            },ticks+11);
+        }
     }
     /** Call on changes to party health, RPG stats, clock or entity reputation. */
     public void vitals(Player p,JsonObject definition) {
@@ -409,7 +517,19 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     public void present(Player p,JsonObject definition) {
         var s=active(p);
         var copy=definition.deepCopy();
-        enqueue(s,()->publish(s,copy));
+        enqueue(s,()->publish(s,copy,new Screening(1)));
+    }
+    /** Call on the main thread for a same-world party. Each viewer gets their own skip policy. */
+    public void presentTogether(Collection<Player> viewers,JsonObject definition) {
+        if(!getServer().isPrimaryThread() || !definition.has("cinematic") || viewers.isEmpty())
+            throw new IllegalArgumentException("Expected a cinematic and viewers on the main thread");
+        var party=viewers.stream().distinct().map(this::active).toList();
+        var world=party.getFirst().player.getWorld();
+        if(party.stream().anyMatch(s->s.player.getWorld()!=world)) throw new IllegalArgumentException("Mixed worlds");
+        var copy=definition.deepCopy();
+        copy.addProperty("world",world.getKey().toString());
+        var group=new Screening(party.size());
+        for(var s:party) enqueue(s,()->publish(s,copy,group));
     }
     public void edit(Player p,JsonObject command) {
         var s=active(p);

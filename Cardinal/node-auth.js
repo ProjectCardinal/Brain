@@ -49,7 +49,7 @@ function allowed(node, method, path) {
   if (method === 'GET') return path === '/internal/neuron/identity' ||
     /^\/internal\/worldgen\/floor\/\d+\/anchors$/.test(path);
   if (method !== 'POST') return false;
-  return /^\/internal\/neuron\/(admit|link|mods|scene|stage|action|vitals|mastery|prepare|release|heartbeat|cancel|panel|panel-action)$/.test(path);
+  return /^\/internal\/neuron\/(admit|link|mods|scene|stage|cinematic-end|action|vitals|mastery|prepare|release|heartbeat|cancel|panel|panel-action)$/.test(path);
 }
 
 module.exports = { nodeKeys, signV2, equal, verifier, allowed };

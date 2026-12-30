@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 plugins { id 'net.fabricmc.fabric-loom' version '1.20.2' }
 group = 'org.projectcardinal.test'
 version = '1.0.0'
@@ -49,5 +50,16 @@ tasks.named('runClient') {
     systemProperty 'javax.net.ssl.trustStore', file('build/trust.p12').absolutePath
     systemProperty 'javax.net.ssl.trustStorePassword','floorcheck'
     systemProperty 'check.pad', project.hasProperty('virtualPad')
+    systemProperty 'check.profile', project.hasProperty('performanceMods')
+    if (project.hasProperty('performanceMods')) {
+        // Use the exact files pinned by the release profile. Loom already supplies Fabric API.
+        def index = new groovy.json.JsonSlurper().parse(file('../../../Neuron/pack/modrinth.index.json'))
+        index.files.findAll { !it.path.startsWith('mods/fabric-api-') }.each { entry ->
+            def mod = new File(file(project.property('performanceMods')),new File(entry.path).name)
+            if (MessageDigest.getInstance('SHA-512').digest(mod.bytes).encodeHex().toString()!=entry.hashes.sha512)
+                throw new GradleException("Profile hash mismatch for ${entry.path}")
+            classpath files(mod)
+        }
+    }
     args '--width', '1080', '--height', '720'
 }

@@ -658,7 +658,8 @@ function createCardinal({
       const allowed = ids.has('neuron') && !blocked.length;
       db.logAudit({ playerUuid: uuid, source: node, action: 'neuron.mods_checked',
         detail: { count: mods.length, allowed, blocked } });
-      if (allowed && pending.protocol === 2) scenes.set(uuid, { node, nonce, encode: sceneStream(), stage: stageStream() });
+      if (allowed && pending.protocol === 2) scenes.set(uuid, { node, nonce, encode: sceneStream(),
+        stage: stageStream(id=>db.hasWatched(uuid,id),id=>db.markWatched(uuid,id)) });
       res.json({ allowed, blocked });
     } catch (err) {
       next(err);
@@ -696,7 +697,7 @@ function createCardinal({
   });
 
   // The node resolves the connected UUID and retains the nonce. Clients submit only revision and ID.
-  for (const operation of ['stage','action','mastery','vitals']) {
+  for (const operation of ['stage','cinematic-end','action','mastery','vitals']) {
     app.post('/internal/neuron/' + operation, (req,res,next) => {
       try {
         const {uuid,nonce,definition,request} = payload(req);
@@ -757,6 +758,7 @@ function createCardinal({
         }
         if (operation === 'vitals') return res.json(vitalsPacket(definition));
         if (operation === 'stage') return res.json(session.stage.sync(definition));
+        if (operation === 'cinematic-end') return res.json({recorded:session.stage.complete(payload(req).revision)});
         const result = session.stage.action(request);
         if (!result) throw new HttpError(409,'Unknown, stale or repeated action.');
         db.logAudit({playerUuid:uuid,source:session.node,action:'neuron.action',

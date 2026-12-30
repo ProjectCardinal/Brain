@@ -251,18 +251,42 @@ public final class FloorCheck implements ClientModInitializer {
         }
     }
 
+    private void gate(net.minecraft.server.level.ServerLevel world) {
+        for (int dx=-13; dx<=13; dx++) {
+            int column=Math.abs(dx);
+            boolean tower=column>=5 && column<=9;
+            int top=tower?15:8;
+            for (int dz=0; dz<=(tower?4:1); dz++) for (int h=0; h<=top; h++) {
+                if(column<3 && h<6-column/2 || h==top && (dx+dz)%2!=0) continue;
+                var block=h>=top-1 || h==1 || tower && (column==5 || column==9) ? Blocks.DEEPSLATE_TILES :
+                    tower && column==7 && (h==10 || h==11 || h==5) ? Blocks.OCHRE_FROGLIGHT :
+                    column<4 ? Blocks.POLISHED_ANDESITE : Blocks.STONE_BRICKS;
+                world.setBlockAndUpdate(new BlockPos(410+dx,4+h,308+dz),block.defaultBlockState());
+            }
+        }
+        for(int z=280;z<308;z++) for(int x=407;x<=413;x++)
+            world.setBlockAndUpdate(new BlockPos(x,3,z),(x==407||x==413?Blocks.DEEPSLATE_TILES:Blocks.STONE).defaultBlockState());
+    }
     private void showStage(Minecraft mc,String name) {
         var server=mc.getSingleplayerServer();
         server.execute(()->{
             var player=server.getPlayerList().getPlayers().getFirst();
             player.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.DIAMOND_SWORD));
-            ServerPlayNetworking.send(player,new Stage.Message(Base64.getDecoder().decode(request(name,new byte[0]).getAsString())));
+            var packet=Base64.getDecoder().decode(request(name,new byte[0]).getAsString());
+            if(name.equals("citadel")) {
+                gate(player.level());
+                var stage=JsonParser.parseString(new String(packet,java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+                stage.addProperty("startGameTick",player.level().getGameTime()+20);
+                packet=stage.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            }
+            ServerPlayNetworking.send(player,new Stage.Message(packet));
         });
     }
     private void capture(Minecraft mc,String name) {
         Screenshot.grab(mc.gameDirectory,name+".png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
     }
     private net.minecraft.world.entity.monster.zombie.Husk victim;
+    private int tour;
     private void showcase(Minecraft mc) {
         if(playing==422 && !Stage.INSTANCE.getStatus().equals("Revision 3")) return;
         var server=mc.getSingleplayerServer();
@@ -324,6 +348,23 @@ public final class FloorCheck implements ClientModInitializer {
         if(n==212) {
             if(Stage.INSTANCE.getFilming()) throw new AssertionError("Camera did not return");
             System.out.println("FLOORCHECK finisher returned to gameplay");
+            showStage(mc,"citadel");
+        }
+        if(n==213) {
+            if(tour==0 && !Stage.INSTANCE.getFilming()) {playing--;return;}
+            if(Stage.INSTANCE.getFilming()) {
+                if(Stage.INSTANCE.skip()) throw new AssertionError("Skipped mandatory first viewing");
+                if(tour==2) {
+                    var pos=Stage.camera(0);
+                    if(pos==null || mc.player.distanceToSqr(pos[0],pos[1],pos[2])<=1024) throw new AssertionError("Short camera");
+                }
+                if(tour%2==0) capture(mc,"citadel-"+(100+tour/2));
+                tour++;
+                playing--;
+                return;
+            }
+            if(tour<225) throw new AssertionError("Early camera return");
+            System.out.println("FLOORCHECK scheduled citadel first viewing "+tour+" ticks, beyond 32 blocks, returned");
             server.execute(()->{
                 var player=server.getPlayerList().getPlayers().getFirst();
                 player.setGameMode(GameType.SURVIVAL);
@@ -349,6 +390,8 @@ public final class FloorCheck implements ClientModInitializer {
     private void tick(Minecraft mc) {
         if (++ticks>2400 || (started && mc.gui.screen() instanceof net.minecraft.client.gui.screens.DisconnectedScreen)) { mc.stop(); throw new AssertionError("FLOORCHECK timeout " + mc.gui.screen()); }
         if (!started && mc.gui.overlay()==null && mc.gui.screen() instanceof LinkScreen) {
+            if(Boolean.getBoolean("check.profile")) for(String id:List.of("sodium","lithium","distanthorizons","ferritecore"))
+                if(!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(id)) throw new AssertionError(id);
             started=true;
             try {
                 host = new PackHost();

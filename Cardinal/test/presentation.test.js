@@ -52,8 +52,24 @@ test('mandatory playback is bounded and opt-in',()=>{
  assert.equal(stagePacket(stage,1).state.ultimate,undefined);
  assert.equal(stagePacket({...stage,ultimate:true},1).state.ultimate,true);
  for(const bad of [{ultimate:'true'},{camera:[]},{camera:camera.slice(1)},{camera:camera.slice(0,1)},
-    {camera:[camera[0],{...camera[1],tick:201}]}])
+    {camera:[camera[0],{...camera[1],tick:2147483647}]}])
    assert.throws(()=>stagePacket({...stage,ultimate:true,...bad},1));
+});
+test('Brain resolves first viewing, cancellation and protected playback per revision',()=>{
+ const seen=new Set(), stream=stageStream(id=>seen.has(id),id=>seen.add(id));
+ const stage={world:'minecraft:overworld',camera:[{tick:0,at:[0,0,0]},{tick:6000,at:[96,10,0]}],
+   cinematic:{id:'city',skip:'after_first',protect:true}};
+ const read=()=>JSON.parse(Buffer.from(stream.sync(stage).frame,'base64')).cinematic;
+ assert.deepEqual(read(),{id:'city',skippable:false,protect:true});
+ assert.equal(read().skippable,false);
+ assert.equal(stream.complete(1),false);
+ assert.equal(stream.complete(2),true);
+ assert.equal(stream.complete(2),false);
+ assert.deepEqual(read(),{id:'city',skippable:true,protect:false});
+ for(const bad of [{ultimate:true},{startGameTick:0},{cinematic:{...stage.cinematic,skip:'sometimes'}},
+   {cinematic:{...stage.cinematic,protect:1}},{cinematic:{...stage.cinematic,skippable:true}}])
+   assert.throws(()=>stagePacket({...stage,...bad},1));
+ assert.equal(stagePacket({...stage,ultimate:true,cinematic:{id:'boss',skip:'never'}},1).state.cinematic.skippable,false);
 });
 test('both perspectives reference packaged models and end together',()=>{
  const scenes=['attacker','victim'].map(role=>stagePacket(finisher(uuid,[400,5,300],role),1).state);

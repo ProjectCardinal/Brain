@@ -8,6 +8,14 @@ import org.junit.jupiter.api.Timeout;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BridgeTest {
+    @Test void preflightCoversIntermediateAndNegativeChunks() {
+        var stage=com.google.gson.JsonParser.parseString("""
+            {"camera":[{"at":[-1,5,0]},{"at":[33,6,0]},{"at":[33,5,-2]}]}
+            """).getAsJsonObject();
+        assertEquals(Set.of(4294967295L,0L,1L,2L,(-1L<<32)|2L),CameraPath.chunks(stage));
+        stage.getAsJsonArray("camera").add(com.google.gson.JsonParser.parseString("{\"at\":[100000,0,0]}"));
+        assertThrows(IllegalArgumentException.class,()->CameraPath.chunks(stage));
+    }
     private byte[] report() {
         byte[] body="[{\"id\":\"neuron\",\"name\":\"Neuron\",\"version\":\"26.4\"}]".getBytes(StandardCharsets.UTF_8);
         return ByteBuffer.allocate(body.length+5).put((byte)1).putShort((short)0).putShort((short)1).put(body).array();

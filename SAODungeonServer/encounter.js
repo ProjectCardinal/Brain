@@ -55,4 +55,12 @@ function finisher(uuid,[x,y,z],role='attacker') {
  return {world:'minecraft:overworld',environment:{time:13000,weather:'clear',fog:'#404a79',fogEnd:24},
     avatars:[actor],objects,camera:shots,cinematicObjects:true,ultimate:true};
 }
-module.exports={outfit,wardrobe,finisher};
+// An introductory flyover for present() or presentTogether().
+function citadel([x,y,z]) {
+ const shot=(tick,a,b,c,pitch,line='')=>camera(tick,[x+a,y+b,z+c],Math.atan2(a,-c)*180/Math.PI,pitch,line);
+ return {world:'minecraft:overworld',cinematic:{id:'citadel_gate_v1',skip:'after_first',protect:true},
+   environment:{time:11900,weather:'clear'},
+   camera:[shot(0,-24,20,-30,22,'The Citadel'),shot(65,-10,14,-28,16),
+     shot(130,8,9,-21,10),shot(185,7,4,-12,0),shot(230,0,2,-6,-16,'The western gate')]};
+}
+module.exports={outfit,wardrobe,finisher,citadel};

@@ -78,6 +78,24 @@ async function login(client,profile) {
   return {uuid,lease,challenge};
 }
 
+test('completed introductions survive a restart and belong to one player',async t=>{
+  const c=await cluster(t), u=user();
+  const {uuid,challenge,lease}=await login(c.main,u);
+  const intro={world:'minecraft:overworld',cinematic:{id:'citadel',skip:'after_first',protect:true},
+    camera:[{tick:0,at:[0,64,0]},{tick:6000,at:[80,64,0]}]};
+  const play=async p=>{
+    const {frame}=await c.main.stage(p.uuid,p.challenge,intro);
+    return JSON.parse(Buffer.from(frame,'base64')).cinematic.skippable;
+  };
+  assert.equal(await play({uuid,challenge}),false);
+  await assert.rejects(c.dungeon.cinematicEnd(uuid,challenge,1));
+  assert.deepEqual(await c.main.cinematicEnd(uuid,challenge,1),{recorded:true});
+  await c.main.post(route+'release',{uuid,lease});
+  await c.open();
+  assert.equal(await play(await login(c.main,u)),true);
+  assert.equal(await play(await login(c.main,user())),false);
+});
+
 test('one concurrent reservation, durable destination, stale release and restart recovery',async t=>{
   const c=await cluster(t), u=user();
   const {uuid,lease}=await login(c.main,u);

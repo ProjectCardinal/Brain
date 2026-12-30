@@ -39,6 +39,8 @@ const server = brain.app.listen(0, '127.0.0.1', async () => {
         }
       } else if (command === 'stage') {
         reply((await client.stage(uuid,challenge,require('../../SAODungeonServer/example-scene/stage.json'))).frame);
+      } else if (command === 'citadel') {
+        reply((await client.stage(uuid,challenge,require('../../SAODungeonServer/encounter').citadel([410,4,308]))).frame);
       } else if (command === 'wardrobe' || command === 'finale') {
         const demo=require('../../SAODungeonServer/encounter');
         const stage=command==='wardrobe' ? demo.wardrobe(uuid) : demo.finisher(uuid,[410,4,309]);

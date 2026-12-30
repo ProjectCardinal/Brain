@@ -21,7 +21,7 @@ function environment(e) {
   fields(e,'light skyColor water fog',s=>check(typeof s==='string' && /^#[a-f0-9]{6}$/i.test(s)));
   fields(e,'priority brightness time fogEnd intensity volume',numeric);
 }
-function stagePacket(definition,revision) {
+function stagePacket(definition,revision,seen=()=>false) {
   check(definition && typeof definition==='object' && typeof definition.world==='string' &&
     /^[a-z0-9_.-]{1,32}:[a-z0-9_./-]{1,96}$/.test(definition.world));
   const state = structuredClone({...definition,v:1,revision});
@@ -74,13 +74,24 @@ function stagePacket(definition,revision) {
     for(const f of rows(obj,'frames',16)) id(f.model);
     if (obj.action) grant(obj.action,'object');
   }
+  // Only the bridge can schedule a validated packet on its world clock.
+  check(!Object.hasOwn(state,'startGameTick'));
   let last = -1;
   for(const key of rows(state,'camera',64)) {
-    check(Number.isInteger(key.tick) && key.tick>last && key.tick<=2400);
+    check(Number.isInteger(key.tick) && key.tick>last && key.tick<=2147483646);
     last=key.tick; point(key.at); fields(key,'yaw pitch',numeric);
     fields(key,'line',text); fields(key,'sound',id);
   }
-  if (state.ultimate) check(last>0 && last<=200 && state.camera[0].tick===0);
+  if (state.ultimate || state.cinematic!==undefined) check(last>0 && state.camera[0].tick===0);
+  if (state.cinematic!==undefined) {
+    const c=state.cinematic;
+    check(c && typeof c==='object' && Object.keys(c).every(k=>['id','skip','protect'].includes(k)));
+    id(c.id);
+    check(['always','never','after_first'].includes(c.skip) && (!state.ultimate || c.skip==='never'));
+    fields(c,'protect',value=>check(typeof value==='boolean'));
+    const skippable=c.skip==='always' || (c.skip==='after_first' && seen(c.id));
+    state.cinematic={id:c.id,skippable,protect:!skippable && c.protect===true};
+  }
   const names = new Set(['system','character','characters','mastery','logout','equipment','inventory','diagnostics','skills']);
   for(const panel of rows(state,'panels',16)) {
     check(!names.has(id(panel.id))); names.add(panel.id);
@@ -101,15 +112,18 @@ function stagePacket(definition,revision) {
     text(skill.name); fields(skill,'cooldown',numeric); grant(skill.id,'skill');
   }
   const raw = Buffer.from(JSON.stringify(state));
-  check(raw.length<=30000);
+  // Paper appends a world-clock start tick after terrain preflight.
+  check(raw.length<=(state.cinematic ? 29960 : 30000));
   return {state,actions,frame:raw.toString('base64')};
 }
 
-function stageStream() {
+function stageStream(seen=()=>false,record=()=>{}) {
   let current, revision=0, last=-Infinity;
   function sync(definition) {
-    const next = stagePacket(definition,revision+1);
+    const next = stagePacket(definition,revision+1,seen);
     current=next; revision++;
+    if(definition.cinematic?.skip==='after_first' && !next.state.cinematic.skippable)
+      current.pending=next.state.cinematic.id;
     return {channel:'projectcardinal:stage',frame:next.frame,revision};
   }
   function action(request,now=Date.now()) {
@@ -119,7 +133,13 @@ function stageStream() {
     last=now;
     return {kind:item.kind,action:request.action};
   }
-  return {sync,action};
+  function complete(number) {
+    if (!current?.pending || number!==revision) return false;
+    record(current.pending);
+    delete current.pending;
+    return true;
+  }
+  return {sync,action,complete};
 }
 // Complete time/party/marker refresh, independent of floor and camera state.
 function vitalsPacket(input) {

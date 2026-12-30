@@ -28,6 +28,8 @@ After the party sequence, the fixture queues the default inventory binding. It c
 
 Separate bridge tests run the Kotlin HTTP client and mod frame reader against Brain. Separate menu walkthroughs covered plain Fabric and Sodium with extras. Live Paper configuration, Velocity routing and physical USB/Bluetooth feedback still need staging.
 
+Add `"-PperformanceMods=/absolute/path/to/installed/mods"` to the fixture launch to exercise the default profile. The test checks the four performance jars against the SHA-512 values in Neuron's pack index and loads them on the test classpath. Loom supplies Fabric API. Use a separate instance and leave the fixture's own run/mods clear of duplicate copies. After the finisher the [Citadel gate flyover](proof/citadel.gif) exercises a scheduled, mandatory 230-tick camera path beginning more than 32 blocks away. The fixture uses an integrated server and simulates Paper's world-clock stamp.
+
 ## Courtyard capture
 
 After the dungeon checks, the test clears the active scene and moves the same player to daylight. It uses two equipped armor stands as player and criminal stand-ins, a villager for the NPC and a husk for the monster. The two party records are simulated by the test game node. The verified connection receives health snapshots at 3595, 1850, 420 and 3595 out of 4000. Only the 1850 snapshot includes a 12-tick stun. Check that the lightning badge is absent at the start, appears during that stun and clears before the red bar.

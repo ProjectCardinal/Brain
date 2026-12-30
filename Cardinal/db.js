@@ -203,6 +203,12 @@ const MIGRATIONS = [
       `);
     },
   },
+  { version:8, name:'Completed cinematic introductions', up(db) {
+    db.exec(`CREATE TABLE cinematic_views (
+      uuid TEXT NOT NULL REFERENCES players(uuid) ON DELETE CASCADE,
+      cinematic TEXT NOT NULL, PRIMARY KEY(uuid,cinematic)
+    ) WITHOUT ROWID`);
+  }},
 ];
 
 const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
@@ -605,6 +611,12 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
       return pruneAuditStmt.run(Math.max(1, Math.floor(keepRows))).changes;
     },
 
+    hasWatched(uuid,id) {
+      return !!db.prepare('SELECT 1 FROM cinematic_views WHERE uuid=? AND cinematic=?').get(uuid,id);
+    },
+    markWatched(uuid,id) {
+      db.prepare('INSERT INTO cinematic_views VALUES (?,?) ON CONFLICT DO NOTHING').run(uuid,id);
+    },
     saveScene(definition) {
       db.prepare('INSERT INTO neuron_scenes VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET definition=excluded.definition')
         .run(definition.id, JSON.stringify(definition));

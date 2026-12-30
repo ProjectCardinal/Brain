@@ -1,5 +1,29 @@
 # Neuron 26.4 integration handoff
 
+## Shipping a city or boss introduction
+
+Deploy Brain, Paper and Neuron together. Back up SQLite before schema 8 adds `cinematic_views`. Earlier clients can reject longer shots or ignore mandatory playback. The new [default client profile](README.md#build-and-install) installs performance mods through the launcher. Server content remains stage data and approved resource packs.
+
+Start with [citadel](../SAODungeonServer/encounter.js) or author a stage like this one. Replace the coordinates and world before use. The last key below ends at 90 seconds.
+
+```json
+{
+  "world": "minecraft:overworld",
+  "cinematic": {"id":"capital_west_v1","skip":"after_first","protect":true},
+  "camera": [
+    {"tick":0,"at":[386,24,278],"yaw":-39,"pitch":22,"line":"The Citadel"},
+    {"tick":900,"at":[410,13,290],"yaw":0,"pitch":12},
+    {"tick":1800,"at":[410,6,302],"yaw":0,"pitch":-16}
+  ]
+}
+```
+
+On the game thread use `bridge.present(player, definition)` or `bridge.presentTogether(party, definition)` with a Gson JsonObject. For automatic entry use the Paper stage.json setting. Use distinct versioned IDs across floors. Brain resolves [skip policy](../PROTOCOL_SPEC.md) per player. Paper records a first viewing after its timer expires on the same active revision. This tracks server time, not proof that a client rendered every frame. A direct HTTP game node must call `cinematic-end` itself.
+
+Paper preloads existing chunks along the path and waits up to 100 ticks for them to be sent to all participants. Keep the route inside every viewer's full render distance. Split routes traversing more than 128 chunks. Distant LODs are scenery and cannot serve as full camera chunks. A preflight failure drops the camera while retaining the rest of the stage. Successful groups start on one world clock with a ten-tick lead. For protected mandatory shots the bridge blocks damage, movement, interaction, building and stage input from dispatch through the final tick. Replacement, world change, death or disconnect cancels protection. End an interrupted sequence by publishing the ordinary stage again. Use a game plugin to coordinate boss AI, rewards and combat timing.
+
+The integrated Minecraft test covers one scheduled flyover. Before a public rollout, check two Paper clients with different viewing histories, low render distance, interruption and reconnect. Compare the start tick on both clients and verify damage resumes after cancellation.
+
 Read [Wardrobe, equipment, installations and finishers](WARDROBE.md) for the presentation update, operating limits and deployment instructions.
 
 Read [client boundaries](CLIENT_BOUNDARIES.md) for the current content workflow, server-defined skill icons, optional XP and trigger cues, and decisions still needed for streamed player animations. Configure appearance on Brain and put the corresponding textures in the server pack. Update both components together to see the new presentation. The existing bridge carries the optional fields without another channel.
