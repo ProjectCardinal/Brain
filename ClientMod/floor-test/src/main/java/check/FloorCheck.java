@@ -168,7 +168,8 @@ public final class FloorCheck implements ClientModInitializer {
         var definition=new JsonObject();
         definition.addProperty("level",16);
         definition.addProperty("xp",playing>=145 ? 55 : 40);
-        if (playing==270) {
+        // Wait until the courtyard has loaded before timing the controller pulse.
+        if (playing==291) {
             definition.add("feedback",JsonParser.parseString(
                 "{\"id\":1,\"left\":90,\"right\":0,\"ticks\":12,\"pulseMs\":80}"));
         }
@@ -471,6 +472,7 @@ public final class FloorCheck implements ClientModInitializer {
         // Count the cinematic and input checks from delivery, not from world generation.
         if (playing==1 && (!Stage.INSTANCE.getStatus().equals("Revision 1") || Stage.INSTANCE.getMastery()==null)) return;
         if (playing>=124 && playing<134 && (!mc.isWindowActive() || Stage.INSTANCE.getFilming())) return;
+        if (pad!=null && playing==290 && !mc.isWindowActive()) return;
         if (playing==238 && mc.gui.screen() instanceof SkillMap map && skillFrames<168) {
             int split=map.width-Math.clamp(map.width/3,115,178);
             int row=Math.clamp((map.height-67)/8,18,26);
@@ -555,7 +557,19 @@ public final class FloorCheck implements ClientModInitializer {
         if (playing==145) vitals(mc,4000,false);
         if (playing==166) Screenshot.grab(mc.gameDirectory,"xp-pulse.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
         if (playing==65) Screenshot.grab(mc.gameDirectory,"intro.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
-        if (Boolean.getBoolean("check.profile") && playing>=116 && playing<=210) capture(mc,"layers-"+playing);
+        if (playing==166) server.execute(()->{
+            var player=server.getPlayerList().getPlayers().getFirst();
+            player.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.GOLDEN_SWORD));
+            player.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.APPLE));
+        });
+        if (playing>=167 && playing<=204) mc.gui.toastManager().clear();
+        if (playing==184) mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND,net.minecraft.world.item.component.SwingAnimation.DEFAULT,false);
+        if (playing==205) server.execute(()->{
+            var player=server.getPlayerList().getPlayers().getFirst();
+            player.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
+            player.setItemSlot(EquipmentSlot.OFFHAND,ItemStack.EMPTY);
+        });
+        if (playing>=116 && playing<=204) capture(mc,(Boolean.getBoolean("check.profile")?"layers-":"vanilla-")+playing);
         if (playing==125 || playing==202) {
             if (!Stage.INSTANCE.getStatus().equals("Revision 1")) throw new AssertionError(Stage.INSTANCE.getStatus());
             String expected=playing==125?"red":"ice";

@@ -195,6 +195,8 @@ Environment colors use `#RRGGBB` for fog, skyColor, water and light. Use fogEnd 
 
 The supported client keeps the player's Iris selection local. After world rendering, Neuron moves the verified server's resolved effects to the end of the post-processing list in primary, bloom, distortion order, removing duplicates. The HUD follows. This rule concerns valid, loaded Minecraft post-effects. It does not stack two complete Iris packs, bypass reduced motion, or attest to pixels on a modified client.
 
+The client blends only first-person hand and held-item pixels with their color immediately before the server passes. The final mix is 35% processed and 65% original. Depth coverage follows the rendered geometry and leaves the world at full strength. The server sends the same stage and scene payloads. Keep essential warnings on the HUD, independent of held-item tint.
+
 The music and ambience fields crossfade looping sound events from `assets/projectcardinal/sounds.json`. Volume is 0 to 1. Use sound for a one-shot event on area entry, when a display appears or on a camera keyframe. Environment particles, object particle, trail and impact support ash, flame, snow, spark, petal, mist, soul, crit and rain.
 
 Display options include start and duration in ticks, radius up to 128 blocks, scale from 0.125 to 12, billboard, text opacity, spin in degrees per second, bob in blocks and a period of 4 to 12,000 ticks. Set end for a round trip, follow to an entity ID for relative coordinates, lod for a model beyond 32 blocks, or frames to up to 16 objects with a model ID each. An action can be requested within six blocks with line of sight. Recheck range on the game node.

@@ -36,6 +36,8 @@ The profile run writes a test-only Iris selection to the fixture's own run/confi
 
 After a successful run, execute `java VerifyLayers.java` from `ClientMod/floor-test` to sample the captured pixels. The [zone transition](proof/shader-layers.gif) shows the patch turning red and then blue. The final outdoor capture must be white again.
 
+The [first-person test](proof/hand-and-items.gif) starts with an empty arm, equips a golden sword and an apple, then swings the sword. The verifier checks both held items above the hotbar for colors beyond the full ice filter's red-channel ceiling while the calibration patch still receives the entire effect. Launch without `-PperformanceMods` for the standalone path. Compare `vanilla-125.png` and `vanilla-202.png` against the corresponding `layers-` frames. The random test profile can change skin color between launches.
+
 ## Courtyard capture
 
 After the dungeon checks, the test clears the active scene and moves the same player to daylight. It uses two equipped armor stands as player and criminal stand-ins, a villager for the NPC and a husk for the monster. The two party records are simulated by the test game node. The verified connection receives health snapshots at 3595, 1850, 420 and 3595 out of 4000. Only the 1850 snapshot includes a 12-tick stun. Check that the lightning badge is absent at the start, appears during that stun and clears before the red bar.
