@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neuron / Wardrobe and combat</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0b1018;color:#edf6fa;font:16px/1.5 system-ui,sans-serif;margin:0}
+main{max-width:1120px;margin:auto;padding:32px 20px}
+header,nav,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+header,footer{color:#8de7ed;border-bottom:1px solid #35444f;padding-bottom:16px;font:14px Consolas,monospace}
+h1{font-weight:560;font-size:clamp(32px,6vw,62px);letter-spacing:-.045em;line-height:1.1;margin:42px 0 14px}
+p{max-width:68ch;margin:0 0 22px;color:#adbec8}
+nav{justify-content:flex-start;gap:18px}
+a{color:#8fe0eb;text-underline-offset:4px}
+#gallery{display:grid;grid-template-columns:1fr 1fr;gap:32px 18px;margin:36px 0}
+figure{margin:0;min-width:0}
+img{width:100%;height:auto;aspect-ratio:3/2;display:block;background:#192331;border:1px solid #394a5a}
+figcaption{color:#adbec8;font-size:14px}
+strong{display:block;font-size:18px;line-height:1.35;font-weight:550;margin:12px 0 5px;color:white}
+button{color:#0b1018;background:#8fe0eb;padding:10px 17px;cursor:pointer;border:0;border-radius:3px;font-weight:600}
+button:hover{background:white}
+footer{border-top:1px solid #35444f;border-bottom:0;padding:18px 0}
+@media(max-width:670px){#gallery{grid-template-columns:1fr}}
+</style>
+<main>
+<header><span>PROJECT CARDINAL &nbsp; / &nbsp; NEURON</span><span>MINECRAFT JAVA &nbsp; 26.4</span></header>
+<h1>Wardrobe and combat</h1>
+<p>In-game captures from the Floor 99 test world. Open a frame at full resolution or switch between stills and motion. The encounter, shop inventory and death tests use scripted events.</p>
+<nav><button id="toggle" type="button">Play GIFs</button><a href="verification.txt">Test results</a></nav>
+<section id="gallery" aria-label="In-game captures"></section>
+<footer><span>Floor 99 / Local integrated server</span><a href="#top">Back to top</a></footer>
+</main>
+<script>
+const rows=[
+ ['cape','wardrobe','Wayfarer hat and Tide cloak','The camera orbits a player wearing separate head, chest and back models.'],
+ ['strike','first-person','First-person strike','A sword swing changes the held item pose while the player keeps control of aim.'],
+ ['cuts','winter-requiem','Winter Requiem','A scripted finisher with a changing viewpoint, a distant figure and a return to play.'],
+ ['respawn','fracture','Fractured glass','A separate player death with the normal respawn option.'],
+ ['hat',null,'Front view','The hat and chest emblem are cosmetic attachments.'],
+ ['shop',null,'Wayfarer supplies','The game node supplies prices and models. The example has no payment handler.'],
+ ['memory',null,'The apparition','A stage model appears during the last part of the sequence.'],
+ ['canon',null,'Canon mode','The same death with the server policy set to hide Respawn.'],
+ ['install',null,'Installing assets','The test announces one pack and waits for successful loading over HTTPS.'],
+ ['skills',null,'Skill art','A server-supplied item model alongside the existing skill icons.']
+];
+const gallery=document.getElementById('gallery'),toggle=document.getElementById('toggle');
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function render(){
+ gallery.replaceChildren();
+ for(const [still,gif,name,desc] of rows){
+   const figure=document.createElement('figure');
+   const src=playing && gif ? gif+'.gif' : still+'.png';
+   figure.innerHTML='<a href="'+src+'"><img src="'+src+'" alt="'+name+'"></a><figcaption><strong>'+name+'</strong>'+desc+' <a href="'+still+'.png">PNG</a>'+(gif?' · <a href="'+gif+'.gif">GIF</a>':'')+'</figcaption>';
+   gallery.append(figure);
+ }
+ toggle.textContent=playing?'Show stills':'Play GIFs';
+}
+toggle.onclick=()=>{playing=!playing;render()};
+render();
+</script>
+</html>

@@ -1,0 +1,54 @@
+Neuron   57 passing
+org.projectcardinal.neuron.AdaptiveClientTest  3
+org.projectcardinal.neuron.BundledModsTest  1
+org.projectcardinal.neuron.DirectoryTest  3
+org.projectcardinal.neuron.FieldMenuTest  2
+org.projectcardinal.neuron.KotlinPackagingTest  2
+org.projectcardinal.neuron.LinkTest  6
+org.projectcardinal.neuron.MenuCoverageTest  2
+org.projectcardinal.neuron.PlayTest  13
+org.projectcardinal.neuron.PresentationTest  4
+org.projectcardinal.neuron.PreviewTest  4
+org.projectcardinal.neuron.SceneStreamTest  5
+org.projectcardinal.neuron.SkillProjectionTest  3
+org.projectcardinal.neuron.SkinRotationTest  4
+org.projectcardinal.neuron.ThemePreferenceTest  5
+Brain/SAODungeonServer/paper   5 passing
+org.projectcardinal.bridge.BridgeTest  5
+
+Brain (serial test run)
+ℹ tests 88
+ℹ suites 0
+ℹ pass 88
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66407.67
+First run under concurrent builds failed the 150 ms wall-clock test. The test now checks the injected server clock at 149 ms and 150 ms. The first Paper run timed out during the signed HTTP integration test. No production timeout or rate limit was relaxed.
+
+Minecraft Java 26.4, disposable integrated world with Brain
+signed link and mod policy passed
+HTTPS served 18595 bytes
+pack applied, controller Searching
+red + model at (400.5, 4.0, 294.5)
+acquired hostile target
+ice + model at (412.0, 4.0, 303.0)
+pack agility icon and fallback received
+General purchase and prerequisite passed
+one player [sword=541+20, archery=702+10, claymore=350+60]
+connected tree and one discovered unique
+action "examine"
+courtyard and party status updates received
+camera offset 0.101112485 / 0.039448608 degrees, player aim unchanged
+E menu, cursor, sound, trees, inventory and return passed
+wardrobe received
+finisher returned to gameplay
+normal and canon death controls passed
+PASS
+
+In-game captures use a scripted test sequence. Install counts were sent by the local harness around a real HTTPS load. Shop rows are display examples. The finisher tests the attacker camera, then a scripted mob kill. The player death was triggered separately. Canon mode was simulated with the policy packet on the same death. No live Paper server, real second client, permanent elimination or live purchases tested.
+first-person.gif   600,400,1.600000,24
+fracture.gif   600,400,2.210000,31
+wardrobe.gif   600,400,4.060000,65
+winter-requiem.gif   600,400,5.100000,102
