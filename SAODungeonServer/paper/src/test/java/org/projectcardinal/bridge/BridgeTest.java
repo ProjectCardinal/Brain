@@ -13,6 +13,16 @@ class BridgeTest {
         return ByteBuffer.allocate(body.length+5).put((byte)1).putShort((short)0).putShort((short)1).put(body).array();
     }
 
+    @Test void typedActionsOnly() {
+        assertInstanceOf(Intent.Action.class,Intent.decode("{\"revision\":2,\"action\":\"examine\"}".getBytes()));
+        assertInstanceOf(Intent.Upgrade.class,Intent.decode("{\"upgrade\":{\"id\":\"agility\",\"sequence\":1,\"node\":2}}".getBytes()));
+        for (String invalid: List.of("{}", "{\"revision\":1,\"action\":\"x\",\"uuid\":\"fake\"}",
+                "{\"revision\":1.5,\"action\":\"x\"}", "{\"revision\":1,\"action\":\"x\",\"role\":9}"))
+            assertThrows(RuntimeException.class, ()->Intent.decode(invalid.getBytes()));
+        assertThrows(IllegalArgumentException.class,()->new CardinalHttp("http://remote.invalid","main","a".repeat(32)));
+        assertThrows(IllegalArgumentException.class,()->CardinalHttp.nonce(new byte[33]));
+    }
+
     @Test void velocityConnectFrame() throws Exception {
         for (var target : List.of("main","dungeon")) {
             var input = new java.io.DataInputStream(new java.io.ByteArrayInputStream(ProxySwitch.encode(target)));
@@ -43,19 +53,20 @@ class BridgeTest {
             assertEquals(46,hello.length);
             var uuid=UUID.randomUUID();
             var admit=api.call(route+"admit",Map.of("uuid",uuid,"username","BridgeTest"));
+            var lease=admit.get("lease").getAsString();
             var challenge=new byte[33];
             new java.security.SecureRandom().nextBytes(challenge);
             challenge[0]=2;
             var nonce=CardinalHttp.nonce(challenge);
-            var link=api.call(route+"link",Map.of("uuid",uuid,"nonce",nonce,"protocol",2,"version","26.4"));
+            var link=api.call(route+"link", Map.of("uuid",uuid,"nonce",nonce,"protocol",2,"version","26.4"),lease);
             assertEquals(65,CardinalHttp.packet((byte)2,link.get("signature").getAsString(),64).length);
-            var policy=api.call(route+"mods",Map.of("uuid",uuid,"nonce",nonce,"mods",new ModFrames().append(report())));
+            var policy=api.call(route+"mods",Map.of("uuid",uuid,"nonce",nonce,"mods",new ModFrames().append(report())),lease);
             assertTrue(policy.get("allowed").getAsBoolean());
-            var stage=api.call(route+"stage",Map.of("uuid",uuid,"nonce",nonce,"definition",Map.of("world","minecraft:overworld")));
+            var stage=api.call(route+"stage",Map.of("uuid",uuid,"nonce",nonce,"definition",Map.of("world","minecraft:overworld")),lease);
             assertEquals(1,stage.get("revision").getAsInt());
             long seq=0;
             for (String weapon : List.of("sword","archery","claymore")) {
-                var report=api.call(route+"mastery",Map.of("uuid",uuid,"nonce",nonce,"weapon",weapon,"sequence",++seq));
+                var report=api.call(route+"mastery",Map.of("uuid",uuid,"nonce",nonce,"weapon",weapon,"sequence",++seq),lease);
                 assertEquals("projectcardinal:mastery",report.get("channel").getAsString());
                 var raw=Base64.getDecoder().decode(report.get("frame").getAsString());
                 var trees=com.google.gson.JsonParser.parseString(new String(raw,StandardCharsets.UTF_8))

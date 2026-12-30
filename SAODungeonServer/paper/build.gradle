@@ -1,4 +1,17 @@
-plugins { id 'java' }
+plugins {
+    id 'java'
+    id 'org.jetbrains.kotlin.jvm' version '2.4.20'
+}
+configurations { embedded }
+def wireRoot = file(findProperty('neuronProtocol') ?: '../../../Neuron/protocol/src/main/kotlin')
+if (!wireRoot.isDirectory()) throw new GradleException('Check out the matching Neuron sibling or set -PneuronProtocol=/path/to/protocol/src/main/kotlin')
+sourceSets.main.kotlin.srcDir wireRoot
+kotlin { jvmToolchain(25) }
+jar {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from { configurations.embedded.collect { zipTree(it) } }
+    exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', '**/module-info.class'
+}
 group = 'org.projectcardinal'
 version = '26.4'
 repositories {
@@ -6,6 +19,7 @@ repositories {
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
 }
 dependencies {
+    embedded('org.jetbrains.kotlin:kotlin-stdlib:2.4.20') { transitive = false }
     compileOnly 'io.papermc.paper:paper-api:26.4.build.71-alpha'
     compileOnly 'com.google.code.gson:gson:2.14.0'
     testImplementation 'com.google.code.gson:gson:2.14.0'

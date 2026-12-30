@@ -38,7 +38,9 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         final Set<UUID> pending=new HashSet<>();
         volatile Player player;
         volatile boolean closed, ready;
-        String nonce;
+        volatile String nonce;
+        int queued;
+        volatile boolean approved;
         long lastAction, trainingSequence;
         int lastTrainingTick = -10;
         CompletableFuture<Void> tail=CompletableFuture.completedFuture(null);
@@ -59,7 +61,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         velocity=getConfig().getBoolean("velocity");
         if (!getServer().getOnlineMode() && !velocity)
             throw new IllegalStateException("Use online mode or authenticated modern Velocity forwarding");
-        api=new CardinalHttp(getConfig().getString("brain"),getConfig().getString("node"),System.getenv("CARDINAL_SHARED_SECRET"));
+        api=new CardinalHttp(getConfig().getString("brain"),getConfig().getString("node"),System.getenv("CARDINAL_NODE_SECRET"));
         dungeon=getConfig().getString("scene","");
         stage=getConfig().getBoolean("stage");
         for (var pack:getConfig().getMapList("packs")) {
@@ -77,8 +79,20 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         getServer().getPluginManager().registerEvents(this,this);
         getServer().getScheduler().runTaskTimerAsynchronously(this,()-> {
             try {status=api.call("/internal/neuron/identity",null).get("statusVersion").getAsString();}
-            catch(Exception ex) {status=null; getLogger().warning("Brain identity unavailable: "+ex.getMessage());}
+            catch(Exception ex) {status=null; getLogger().warning("Brain identity unavailable");}
         },1,1200);
+        getServer().getScheduler().runTaskTimer(this,()-> {
+            for (var s:sessions.values()) {
+                if (!s.approved || s.player==null || s.closed) continue;
+                workers.submit(()->{
+                    try {
+                        api.call("/internal/neuron/heartbeat",Map.of("uuid",s.uuid,"lease",s.lease));
+                    } catch(Exception ex) {
+                        onMain(s,()->s.player.kick(Component.text("Cardinal session ended. Please reconnect.")));
+                    }
+                });
+            }
+        },600,600);
     }
 
     @EventHandler public void ping(PaperServerListPingEvent event) {
@@ -104,19 +118,20 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             sessions.put(uuid,s);
             c.sendPluginMessage(this,LINK,CardinalHttp.packet((byte)2,identity.get("publicKey").getAsString(),44));
             s.nonce=CardinalHttp.nonce(read(queue,LINK,System.nanoTime()+TimeUnit.SECONDS.toNanos(65)).body);
-            var proof=api.call("/internal/neuron/link",Map.of("uuid",uuid,"nonce",s.nonce,"protocol",2,"version","26.4"));
+            var proof=api.call("/internal/neuron/link",Map.of("uuid",uuid,"nonce",s.nonce,"protocol",2,"version","26.4"),s.lease);
             c.sendPluginMessage(this,LINK,CardinalHttp.packet((byte)2,proof.get("signature").getAsString(),64));
             var receiver=new ModFrames();
             long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(12);
             JsonArray mods;
             do {mods=receiver.append(read(queue,MODS,deadline).body);} while(mods==null);
-            var decision=api.call("/internal/neuron/mods",Map.of("uuid",uuid,"nonce",s.nonce,"mods",mods));
+            var decision=api.call("/internal/neuron/mods",Map.of("uuid",uuid,"nonce",s.nonce,"mods",mods),s.lease);
             if (!decision.get("allowed").getAsBoolean() || !c.isConnected()) throw new IllegalStateException("Mod policy denied");
+            s.approved=true;
             Session check=s;
             getServer().getScheduler().runTaskLater(this,()->{ if(check.player==null) release(check); },1200);
         } catch(Exception ex) {
             if (s!=null) release(s);
-            getLogger().warning("Configuration failed for "+uuid+": "+ex.getMessage());
+            getLogger().warning("Configuration failed ("+ex.getClass().getSimpleName()+")");
             c.disconnect(Component.text("ProjectCardinal configuration failed. Check Neuron and your mod list."));
         } finally {pending.remove(c);}
     }
@@ -138,14 +153,12 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         s.lastAction=now;
         var copy=bytes.clone();
         enqueue(s,()->{
-            var request=JsonParser.parseString(new String(copy,java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
-            // Never pass client-supplied hit reports, UUIDs or stat values to Brain.
-            if (request.has("upgrade")) {
-                var data=request.getAsJsonObject("upgrade");
+            var request=Intent.decode(copy);
+            if (request instanceof Intent.Upgrade data) {
                 mastery(s,Map.of("uuid",s.uuid,"nonce",s.nonce,"upgrade",data));
                 return;
             }
-            var result=api.call("/internal/neuron/action",Map.of("uuid",s.uuid,"nonce",s.nonce,"request",request));
+            var result=api.call("/internal/neuron/action",Map.of("uuid",s.uuid,"nonce",s.nonce,"request",request),s.lease);
             String id=result.get("action").getAsString();
             onMain(s,()->handler.accept(p,id));
         });
@@ -154,7 +167,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     @EventHandler public void join(PlayerJoinEvent event) {
         var p=event.getPlayer();
         var s=sessions.get(p.getUniqueId());
-        if(s==null || s.closed || s.nonce==null) {p.kick(Component.text("Neuron configuration required."));return;}
+        if(s==null || s.closed || !s.approved) {p.kick(Component.text("Neuron configuration required."));return;}
         s.player=p;
         for (var pack:packs) s.pending.add(pack.id);
         for (var pack:packs) p.addResourcePack(pack.id,pack.url,pack.hash,"ProjectCardinal assets",true);
@@ -191,7 +204,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         workers.submit(()->{
             pendingWrites.handle((v,e)->null).join();
             try {api.call("/internal/neuron/release",Map.of("uuid",s.uuid,"lease",s.lease));}
-            catch(Exception ex) {getLogger().fine("Session ended or transferred: "+ex.getMessage());}
+            catch(Exception ex) {getLogger().fine("Session ended or transferred");}
         });
     }
 
@@ -201,6 +214,11 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             release(s);
         }
         workers.shutdown();
+        Thread.startVirtualThread(()->{
+            try { workers.awaitTermination(30,TimeUnit.SECONDS); }
+            catch(InterruptedException ex) { Thread.currentThread().interrupt(); }
+            finally { api.close(); }
+        });
     }
 
     @FunctionalInterface private interface Work {void run() throws Exception;}
@@ -209,14 +227,19 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     private synchronized void enqueue(Session s,boolean persistOnQuit,Work job) {
         if(s.closed || !s.ready) return;
         // Submit immediately so executor shutdown still drains accepted hits before lease release.
+        if (s.queued>=64) {
+            onMain(s,()->s.player.kick(Component.text("Cardinal queue full. Please reconnect.")));
+            return;
+        }
+        s.queued++;
         var previous=s.tail;
         s.tail=CompletableFuture.runAsync(()->{
             previous.handle((v,e)->null).join();
             if(persistOnQuit || !s.closed) try {job.run();} catch(Exception ex) {
-                getLogger().warning("Presentation failed for "+s.uuid+": "+ex.getMessage());
+                getLogger().warning("Session request failed ("+ex.getClass().getSimpleName()+")");
                 onMain(s,()->s.player.sendMessage(Component.text("Presentation request failed.")));
             }
-        },workers);
+        },workers).whenComplete((v,e)->{ synchronized(CardinalBridge.this) { s.queued--; } });
     }
     private void onMain(Session s,Runnable task) {
         if(!s.closed) getServer().getScheduler().runTask(this,()->{
@@ -229,7 +252,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         onMain(s,()->s.player.sendPluginMessage(this,channel,packet));
     }
     private void scene(Session s,Map<String,?> command) throws Exception {
-        var response=api.call(DungeonScenes.ROUTE,Map.of("uuid",s.uuid,"nonce",s.nonce,"command",command));
+        var response=api.call(DungeonScenes.ROUTE,Map.of("uuid",s.uuid,"nonce",s.nonce,"command",command),s.lease);
         for (var frame:response.getAsJsonArray("frames")) send(s,SCENE,frame.getAsString());
     }
     private void ready(Session s) {
@@ -238,7 +261,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         refresh(s);
     }
     private void mastery(Session s,Map<String,?> body) throws Exception {
-        var result=api.call("/internal/neuron/mastery",body);
+        var result=api.call("/internal/neuron/mastery",body,s.lease);
         String encoded=result.get("frame").getAsString();
         var frame=JsonParser.parseString(new String(Base64.getDecoder().decode(encoded),
                 java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
@@ -329,7 +352,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         });
     }
     private void publish(Session s,JsonObject definition) throws Exception {
-        var result=api.call("/internal/neuron/stage",Map.of("uuid",s.uuid,"nonce",s.nonce,"definition",definition));
+        var result=api.call("/internal/neuron/stage",Map.of("uuid",s.uuid,"nonce",s.nonce,"definition",definition),s.lease);
         send(s,STAGE,result.get("frame").getAsString());
     }
     /** Call on changes to party health, RPG stats, clock or entity reputation. */
@@ -337,7 +360,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         var s=active(p);
         var copy=definition.deepCopy();
         enqueue(s,()->{
-            var result=api.call("/internal/neuron/vitals",Map.of("uuid",s.uuid,"nonce",s.nonce,"definition",copy));
+            var result=api.call("/internal/neuron/vitals",Map.of("uuid",s.uuid,"nonce",s.nonce,"definition",copy),s.lease);
             send(s,VITALS,result.get("frame").getAsString());
         });
     }
@@ -354,7 +377,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         var s=active(p);
         var copy=command.deepCopy();
         enqueue(s,()->{
-            var result=api.call(DungeonScenes.ROUTE,Map.of("uuid",s.uuid,"nonce",s.nonce,"command",copy));
+            var result=api.call(DungeonScenes.ROUTE,Map.of("uuid",s.uuid,"nonce",s.nonce,"command",copy),s.lease);
             for(var frame:result.getAsJsonArray("frames")) send(s,SCENE,frame.getAsString());
         });
     }
@@ -368,7 +391,13 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         var s=active(p);
         enqueue(s,()->{
             api.call("/internal/neuron/prepare",Map.of("uuid",s.uuid,"lease",s.lease,"target",target));
-            onMain(s,connectProxy);
+            onMain(s,()->{
+                try { connectProxy.run(); }
+                catch(RuntimeException failed) {
+                    enqueue(s,()->api.call("/internal/neuron/cancel",Map.of("uuid",s.uuid,"lease",s.lease)));
+                    p.sendMessage(Component.text("Unable to switch servers."));
+                }
+            });
         });
     }
     public void transfer(Player p,String target) {
