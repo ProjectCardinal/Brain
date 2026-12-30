@@ -387,10 +387,41 @@ public final class FloorCheck implements ClientModInitializer {
         if(n==273) {System.out.println("FLOORCHECK PASS"); mc.stop();}
     }
     private int installTicks;
+    private int shaderMenu;
+    private LinkScreen home;
+    private void shaderShortcut(Minecraft mc) {
+        var screen=mc.gui.screen();
+        switch(++shaderMenu) {
+            case 1 -> {
+                home=(LinkScreen)screen;
+                mc.gui.setScreen(new SettingsScreen(home));
+            }
+            case 10 -> capture(mc,"shader-settings");
+            case 12 -> {
+                var button=screen.children().stream().filter(c->c instanceof net.minecraft.client.gui.components.Button b &&
+                    "Shaders".equals(b.getMessage().getString())).map(c->(net.minecraft.client.gui.components.Button)c)
+                    .findFirst().orElseThrow();
+                var click=new net.minecraft.client.input.MouseButtonEvent(button.getX()+8,button.getY()+8,
+                    new net.minecraft.client.input.MouseButtonInfo(org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LEFT,0));
+                if(!screen.mouseClicked(click,false)) throw new AssertionError("Shader shortcut did not respond");
+            }
+            case 24 -> {
+                if(!screen.getClass().getName().startsWith("net.irisshaders.iris.")) throw new AssertionError("Iris menu unavailable");
+                capture(mc,"shader-packs");
+                System.out.println("FLOORCHECK settings opened Iris");
+            }
+            case 26 -> mc.gui.setScreen(home);
+        }
+    }
     private void tick(Minecraft mc) {
         if (++ticks>2400 || (started && mc.gui.screen() instanceof net.minecraft.client.gui.screens.DisconnectedScreen)) { mc.stop(); throw new AssertionError("FLOORCHECK timeout " + mc.gui.screen()); }
+        if (!started && mc.gui.overlay()==null && Boolean.getBoolean("check.profile") && shaderMenu<26 &&
+            (shaderMenu!=0 || mc.gui.screen() instanceof LinkScreen)) {
+            shaderShortcut(mc);
+            return;
+        }
         if (!started && mc.gui.overlay()==null && mc.gui.screen() instanceof LinkScreen) {
-            if(Boolean.getBoolean("check.profile")) for(String id:List.of("sodium","lithium","distanthorizons","ferritecore"))
+            if(Boolean.getBoolean("check.profile")) for(String id:List.of("sodium","lithium","distanthorizons","ferritecore","entityculling","ixeris","iris"))
                 if(!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(id)) throw new AssertionError(id);
             started=true;
             try {
@@ -524,11 +555,23 @@ public final class FloorCheck implements ClientModInitializer {
         if (playing==145) vitals(mc,4000,false);
         if (playing==166) Screenshot.grab(mc.gameDirectory,"xp-pulse.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
         if (playing==65) Screenshot.grab(mc.gameDirectory,"intro.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
+        if (Boolean.getBoolean("check.profile") && playing>=116 && playing<=210) capture(mc,"layers-"+playing);
         if (playing==125 || playing==202) {
             if (!Stage.INSTANCE.getStatus().equals("Revision 1")) throw new AssertionError(Stage.INSTANCE.getStatus());
             String expected=playing==125?"red":"ice";
             if (!("projectcardinal:"+expected).equals(String.valueOf(ScenePlayer.activeEffect())))
                 throw new AssertionError("Expected "+expected+" at "+mc.player.position()+" got "+ScenePlayer.activeEffect());
+            var applied=mc.gameRenderer.getAppliedPostEffects();
+            if(applied.isEmpty() || !applied.getLast().equals(ScenePlayer.activeEffect()) ||
+                Collections.frequency(applied,ScenePlayer.activeEffect())!=1) throw new AssertionError("Effect order "+applied);
+            if(Boolean.getBoolean("check.profile")) {
+                try {
+                    var api=Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+                    if(!Boolean.TRUE.equals(api.getMethod("isShaderPackInUse").invoke(api.getMethod("getInstance").invoke(null))))
+                        throw new AssertionError("Iris test pack inactive");
+                    System.out.println("FLOORCHECK active Iris pack, final effect "+applied.getLast());
+                } catch(ReflectiveOperationException e) {throw new AssertionError(e);}
+            }
             boolean model=false;
             for(var e:mc.level.entitiesForRendering()) if(e instanceof net.minecraft.world.entity.Display.ItemDisplay && e.getId()<0) model=true;
             if(!model) throw new AssertionError("Missing floor model");
@@ -588,6 +631,11 @@ public final class FloorCheck implements ClientModInitializer {
         }
         if (playing>=271 && playing<=370) { mc.player.setYRot(0); mc.player.setXRot(0); }
         if (playing==285 && !Stage.INSTANCE.getStatus().equals("Revision 2")) { playing--; return; }
+        if (playing==302 && Boolean.getBoolean("check.profile")) {
+            if(mc.gameRenderer.getAppliedPostEffects().stream().anyMatch(i->i.getNamespace().equals("projectcardinal")))
+                throw new AssertionError("Server shader lingered after exit");
+            capture(mc,"layers-clear");
+        }
         if (playing==291) vitals(mc,1850,true);
         if (playing==310) vitals(mc,420,true);
         if (playing==326) Screenshot.grab(mc.gameDirectory,"critical.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});

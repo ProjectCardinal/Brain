@@ -34,6 +34,8 @@ The Kotlin migration preserves the Fabric mod ID, link v2, inventory v1, both sc
 
 ## Client presentation
 
+Use a Minecraft post-effect in the server resource pack for essential dungeon color or visibility cues. Neuron applies the verified server's selected effects last in the world post-processing list, above an Iris-rendered scene. A personal pack may implement its own sky, fog and lighting. Those earlier world features do not have the same precedence guarantee. Keep important information in the HUD or a final effect. Test the profile with and without a personal pack and use the [Floor 99 test](FLOOR_99.md) for regression checks. Server distribution does not require Iris shaderpacks or a new network message.
+
 The [cartridge gallery](neuron-cartridges.png) and [settings preview](proof/settings.png) use local artwork. The client reads the selected entry’s existing Minecraft status description and icon. The fallback cover follows list position and can change when another entry is removed. Cover art conveys no trust information. This UI revision requires no new packets, resource packs, server configuration or saved-directory migration.
 
 ## What runs where

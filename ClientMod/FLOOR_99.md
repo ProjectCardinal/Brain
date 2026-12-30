@@ -28,7 +28,13 @@ After the party sequence, the fixture queues the default inventory binding. It c
 
 Separate bridge tests run the Kotlin HTTP client and mod frame reader against Brain. Separate menu walkthroughs covered plain Fabric and Sodium with extras. Live Paper configuration, Velocity routing and physical USB/Bluetooth feedback still need staging.
 
-Add `"-PperformanceMods=/absolute/path/to/installed/mods"` to the fixture launch to exercise the default profile. The test checks the four performance jars against the SHA-512 values in Neuron's pack index and loads them on the test classpath. Loom supplies Fabric API. Use a separate instance and leave the fixture's own run/mods clear of duplicate copies. After the finisher the [Citadel gate flyover](proof/citadel.gif) exercises a scheduled, mandatory 230-tick camera path beginning more than 32 blocks away. The fixture uses an integrated server and simulates Paper's world-clock stamp.
+Add `"-PperformanceMods=/absolute/path/to/installed/mods"` to the fixture launch to exercise the default profile. The test checks seven jars against the SHA-512 values in Neuron's pack index and loads them on the test classpath. Loom supplies Fabric API. Use a separate instance and leave the fixture's own run/mods clear of duplicate copies. After the finisher the [Citadel gate flyover](proof/citadel.gif) exercises a scheduled, mandatory 230-tick camera path beginning more than 32 blocks away. The fixture uses an integrated server and simulates Paper's world-clock stamp.
+
+### Verifying personal shaders and server priority
+
+The profile run writes a test-only Iris selection to the fixture's own run/config directory. It opens Settings → Shaders, checks that Iris is active, verifies each server effect appears exactly once at the end of the applied list and checks that the server pass clears outdoors. The [personal test pack](floor-test/probe/final.fsh) draws a white patch near the top right of the world view. Only the fixture uses this pack. Production profiles keep the player's selection.
+
+After a successful run, execute `java VerifyLayers.java` from `ClientMod/floor-test` to sample the captured pixels. The [zone transition](proof/shader-layers.gif) shows the patch turning red and then blue. The final outdoor capture must be white again.
 
 ## Courtyard capture
 

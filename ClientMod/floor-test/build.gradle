@@ -42,6 +42,16 @@ tasks.register('prepareFloor', Exec) {
         copy { from clientJar; into 'run/mods' }
         file('run/config').mkdirs()
         file('run/config/neuron-theme.txt').text='neuron'
+        if (project.hasProperty('performanceMods')) {
+            copy { from 'probe'; into 'run/shaderpacks/CardinalProbe/shaders' }
+            copy {
+                from 'probe'
+                include 'gbuffers_entities.*'
+                rename { it.replace('entities','hand') }
+                into 'run/shaderpacks/CardinalProbe/shaders'
+            }
+            file('run/config/iris.properties').text='enableShaders=true\nshaderPack=CardinalProbe\n'
+        }
         file('run/options.txt').text='tutorialStep:none\nonboardAccessibility:false\nresourcePacks:["vanilla"]\nrenderDistance:4\nsimulationDistance:5\npauseOnLostFocus:false\n'
     }
 }

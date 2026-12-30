@@ -30,7 +30,9 @@ Hover over a category or use Tab to link the button to the profile skin. Sound t
 
 With Sodium installed, **Video** shows the registered options inside ProjectCardinal. Use the first row to switch mods, the second to select a category and **Prev** or **Next** to browse its settings. **Apply** uses Sodium's validation and save hooks. **Undo**, **Back** and Escape discard unapplied changes. Without Sodium, Video opens Minecraft's own video settings.
 
-The default profile installs Sodium 0.9.4, Lithium 0.27.1, FerriteCore 9.0.0 and Distant Horizons 3.5.0 with Fabric API 0.169.4 for Minecraft 26.4. The profile pins downloads from Modrinth. Test the Video panel before upgrading Sodium because it uses Sodium's internal configuration model. Distant Horizons displays previously explored terrain or data from a compatible provider. Paper does not automatically send distant terrain.
+The default profile installs Sodium 0.9.4, Lithium 0.27.1, FerriteCore 9.0.0, Distant Horizons 3.5.0, Entity Culling 1.12.3, Ixeris 4.7.1 and Iris 1.12.5 with Fabric API 0.169.4 for Minecraft 26.4. The profile pins downloads from Modrinth. Test the Video panel before upgrading Sodium because it uses Sodium's internal configuration model. Distant Horizons displays previously explored terrain or data from a compatible provider. Paper does not automatically send distant terrain.
+
+Choose **Settings → Shaders** to open Iris and select a personal pack. Iris is optional for standalone clients. Neuron keeps the active personal pack in place when a server applies a post-effect. The server controls the last world effects, before GUI rendering. Servers cannot select local Iris packs.
 
 ## Build and install
 
