@@ -1,4 +1,9 @@
 node: main
+# Only mapped worlds record exploration. Replace the sample names for each server.
+maps:
+  - { world: world, floor: 1, scope: floor }
+  - { world: labyrinth_1, floor: 1, scope: labyrinth }
+  - { world: boss_1, floor: 1, scope: boss }
 # Hide respawn and end a death-respawn session. Persistent elimination is a game policy.
 CANON: false
 # Private, authenticated Brain endpoint. Read CARDINAL_NODE_SECRET from the environment.

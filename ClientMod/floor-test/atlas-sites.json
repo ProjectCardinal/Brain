@@ -1,0 +1,10 @@
+{
+  "1:floor": {"points":[
+    {"id":"ridge","type":"enemy","name":"Ridge patrol","x":2000,"z":-8000,"level":50,"detail":"Approach from the east"},
+    {"id":"pass","type":"spawn","name":"Wolf pass","x":-6000,"z":4000},
+    {"id":"den","type":"boss","name":"Den","x":8000,"z":-12000}
+  ]},
+  "1:labyrinth": {"bounds":{"minX":-512,"minZ":-512,"width":1024,"depth":1024},
+      "points":[{"id":"gate","type":"boss","name":"Boss gate","x":80,"z":40}]},
+  "1:boss": {"points":[{"id":"centre","type":"boss","name":"Arena","x":0,"z":0}]}
+}

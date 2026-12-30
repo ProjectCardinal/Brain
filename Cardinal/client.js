@@ -133,6 +133,9 @@ function createClient({
     stage(uuid, challenge, definition) {
       return request('POST','/internal/neuron/stage',{uuid,nonce:challenge.subarray(1).toString('hex'),definition});
     },
+    cartography(uuid, challenge, fields) {
+      return request('POST','/internal/neuron/cartography',{...fields,uuid,nonce:challenge.subarray(1).toString('hex')});
+    },
     cinematicEnd(uuid, challenge, revision) {
       return request('POST','/internal/neuron/cinematic-end',{uuid,nonce:challenge.subarray(1).toString('hex'),revision});
     },

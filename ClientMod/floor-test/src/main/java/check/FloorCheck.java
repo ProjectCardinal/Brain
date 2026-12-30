@@ -103,6 +103,17 @@ public final class FloorCheck implements ClientModInitializer {
                 ctx.server().execute(() -> ctx.packetListener().completeTask(task));
             }
         });
+        if(Boolean.getBoolean("check.atlas")) ServerPlayNetworking.registerGlobalReceiver(Atlas.INSTANCE.getREQUEST(), (packet,ctx) -> {
+            var frame=Base64.getDecoder().decode(request("atlas",packet.getBytes()).getAsString());
+            var snapshot=JsonParser.parseString(new String(frame,java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            if(snapshot.has("edition")) printed=snapshot.get("level").getAsInt()==100;
+            if(snapshot.get("elapsed").getAsInt()==30000) {
+                if(snapshot.getAsJsonArray("cells").size()!=625) throw new AssertionError("Incomplete study");
+                revealed=true;
+            }
+            if(snapshot.getAsJsonArray("marks").size()<8) throw new AssertionError("Missing sites");
+            ServerPlayNetworking.send(ctx.player(),new Atlas.Result(frame));
+        });
         ServerPlayNetworking.registerGlobalReceiver(Stage.INSTANCE.getACTION(), (packet,ctx) -> {
             if (JsonParser.parseString(new String(packet.getBytes(),java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject().has("upgrade")) {
                 var frame=request("upgrade",packet.getBytes()).getAsString();
@@ -283,6 +294,32 @@ public final class FloorCheck implements ClientModInitializer {
             ServerPlayNetworking.send(player,new Stage.Message(packet));
         });
     }
+    private boolean atlasStarted;
+    private volatile boolean printed,revealed;
+    private int atlasTicks;
+    private void atlasDemo(Minecraft mc) {
+        int n=atlasTicks++;
+        if(n==0) { mc.gui.setScreen(new AtlasScreen(null)); return; }
+        if(!(mc.gui.screen() instanceof AtlasScreen a)) throw new AssertionError("Atlas closed");
+        if(n==30 || n==80) {
+            if(n==80 && !printed) throw new AssertionError("Chart did not publish");
+            int pitch=Math.min((a.width-174)/25,(a.height-64)/25);
+            int y=(a.height-25*pitch)/2;
+            int x=(a.width-25*pitch)/2+25*pitch+28;
+            a.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(x,y+(n==30?1:7)*Math.clamp((25*pitch-4)/10,13,24)+6,
+                new net.minecraft.client.input.MouseButtonInfo(org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LEFT,0)),false);
+        }
+        if(n>=12 && n<72 && n%2==0) capture(mc,"field-"+(100+n/2));
+        if(n>=80 && n<740 && n%10==0) capture(mc,"study-"+(100+n/10));
+        if(n==755) {
+            if(!revealed) throw new AssertionError("Study did not complete");
+            capture(mc,"revealed");
+        }
+        if(n==775) {
+            System.out.println("FLOORCHECK PASS atlas");
+            mc.stop();
+        }
+    }
     private void capture(Minecraft mc,String name) {
         Screenshot.grab(mc.gameDirectory,name+".png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
     }
@@ -440,6 +477,7 @@ public final class FloorCheck implements ClientModInitializer {
             mc.createWorldOpenFlows().createFreshLevel("floor-"+System.currentTimeMillis(),settings,new WorldOptions(1234L,false,false),
                 lookup -> lookup.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),mc.gui.screen());
         }
+        if(atlasStarted) { atlasDemo(mc); return; }
         if (playing>=422) { showcase(mc); return; }
         if (playing>=370) { fieldMenuCheck(mc); return; }
         if (playing==230 && mc.gui.screen() instanceof SystemPanel menu) {
@@ -469,6 +507,7 @@ public final class FloorCheck implements ClientModInitializer {
         }
         if (failure!=null) throw new AssertionError(failure);
         if (!loaded || Stage.INSTANCE.getInstalling() || mc.gui.overlay()!=null) return;
+        if(Boolean.getBoolean("check.atlas")) { atlasStarted=true; return; }
         // Count the cinematic and input checks from delivery, not from world generation.
         if (playing==1 && (!Stage.INSTANCE.getStatus().equals("Revision 1") || Stage.INSTANCE.getMastery()==null)) return;
         if (playing>=124 && playing<134 && (!mc.isWindowActive() || Stage.INSTANCE.getFilming())) return;

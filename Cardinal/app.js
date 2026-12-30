@@ -697,7 +697,7 @@ function createCardinal({
   });
 
   // The node resolves the connected UUID and retains the nonce. Clients submit only revision and ID.
-  for (const operation of ['stage','cinematic-end','action','mastery','vitals']) {
+  for (const operation of ['stage','cinematic-end','action','mastery','vitals','cartography']) {
     app.post('/internal/neuron/' + operation, (req,res,next) => {
       try {
         const {uuid,nonce,definition,request} = payload(req);
@@ -710,6 +710,7 @@ function createCardinal({
           if (now < (session.nextInput || 0)) throw new HttpError(429,'Input budget exhausted.');
           session.nextInput=now+150;
         }
+        if (operation === 'cartography') return res.json(db.cartography(uuid,payload(req),session,clock()));
         if (operation === 'mastery') {
           const player = requirePlayer(uuid);
           const {weapon,sequence,feat,upgrade} = payload(req);

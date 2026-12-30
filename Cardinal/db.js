@@ -209,11 +209,33 @@ const MIGRATIONS = [
       cinematic TEXT NOT NULL, PRIMARY KEY(uuid,cinematic)
     ) WITHOUT ROWID`);
   }},
+  { version:9, name:'Field surveys and transferable chart editions', up(db) {
+    db.exec(`
+      CREATE TABLE cartographers (
+        uuid TEXT PRIMARY KEY REFERENCES players(uuid) ON DELETE CASCADE,
+        level INTEGER NOT NULL DEFAULT 1 CHECK (level BETWEEN 1 AND 100)
+      );
+      CREATE TABLE surveys (
+        uuid TEXT REFERENCES cartographers(uuid) ON DELETE CASCADE,
+        floor INTEGER, scope TEXT, data TEXT NOT NULL, PRIMARY KEY(uuid,floor,scope)
+      ) WITHOUT ROWID;
+      CREATE TABLE editions (
+        id INTEGER PRIMARY KEY, author TEXT NOT NULL, floor INTEGER, scope TEXT, data TEXT NOT NULL
+      );
+      CREATE TABLE map_items (
+        token TEXT PRIMARY KEY, edition INTEGER NOT NULL REFERENCES editions(id),
+        issuer TEXT NOT NULL, pending INTEGER NOT NULL DEFAULT 1, claimed TEXT
+      );
+      CREATE UNIQUE INDEX one_delivery ON map_items(issuer) WHERE pending=1;
+      CREATE INDEX map_receipts ON map_items(claimed,edition);
+      CREATE INDEX map_authors ON editions(author,floor,scope);
+    `);
+  }},
 ];
 
 const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
 
-function openDatabase(dbPath = DEFAULT_DB_PATH) {
+function openDatabase(dbPath = DEFAULT_DB_PATH, {mapSites}={}) {
   if (dbPath !== ':memory:') {
     fs.mkdirSync(path.dirname(path.resolve(dbPath)), { recursive: true });
   }
@@ -434,6 +456,7 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
     /** Runs fn inside a single transaction (joins an outer one if already inside). */
     transaction: tx,
     ownership: require('./ownership').ownership(db,tx),
+    cartography: require('./cartography').store(db,tx,mapSites),
     claimNonce(node, nonce, expiry, now) {
       return tx(() => {
         db.prepare('DELETE FROM signed_requests WHERE expiry < ?').run(now);

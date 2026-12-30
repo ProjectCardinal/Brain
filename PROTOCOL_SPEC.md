@@ -2,6 +2,24 @@
 
 This is the normative contract. The client-facing layers retain the deployed link and play encodings. The new server-only HTTP v2 is independently versioned. The game client never has operator or node credentials.
 
+## Field atlas v1
+
+Optional play channels within an approved Neuron v2 link. Paper advertises `projectcardinal:map_request`. Neuron hides Maps on older servers. Both channels use a single raw UTF-8 JSON object per payload, with no length prefix inside the packet. Version 1 uses a 25 × 25 grid, west to east then north to south. Cell 0 is northwest, 624 southeast. A page is identified by an integer floor 1–100 and a scope of `floor`, `labyrinth` or `boss`.
+
+| Client intent on map_request (≤256 bytes) | Fields in addition to v=1 and op |
+| --- | --- |
+| open | Omit floor and scope to locate the player. Otherwise send both. Optional zero-based page selects the edition, newest first. |
+| publish | floor, scope. Print personal fieldwork. |
+| copy | floor, scope, page and the selected edition id. Revalidated against the player's library. |
+| pin | floor, scope, at and label. Rally, Defend, Flank, Retreat or Shortcut. Repeat to remove. |
+| study, stop | floor, scope. Pulse study every 15 client ticks while held. Stop on release or closing. A different intent, reconnect, page identity change or gap over two seconds resets time. |
+
+Signed node POST `/internal/neuron/cartography` requires the active lease, uuid and approved nonce. Paper nests the intent under `request` and supplies `position:{floor,scope,x,z}` from the mapped world when available. Never unpack client fields into the outer object. The server alone can submit `visit` for discovery, `claim` with an outer `receipt` read from a physical chart, or a delivery acknowledgement with outer `delivered` token and no request. Study uses elapsed Brain time, never client duration. Visits and acknowledgements return empty objects. A spent receipt gives `spent:true` and throttling gives `busy:true`.
+
+Relay only decoded `frame` bytes on `projectcardinal:map` (≤30000 bytes). Each response replaces the open page. It contains v, floor, scope, at (−1 when elsewhere), level, elapsed (0–30000 ms), notice, fresh (publishable), cells (discovered indices), marks (at, type, name, optional detail), page, older and optional edition (id, author, required). Mark types are town, quest, labyrinth, boss, spawn, enemy and pin. Marker visibility is independent of terrain coverage. Location details are resolved against the viewer's skill at read time. The bridge handles outer consumed, notice and optional delivery (token, floor, scope, edition). Never accept a token on the client intent channel.
+
+SQLite schema 9 records immutable editions, a bearer receipt per item, pending delivery, the original author, claimant and independent personal and imported surveys. The issuer has at most one pending delivery. A claim atomically consumes a receipt and unions knowledge into its recorded page. Duplicate paper can exist after an interrupted delivery, but only one redemption succeeds. See [operating instructions](ClientMod/HANDOFF.md#cartography).
+
 ## Server authentication v2
 
 Use HTTPS with a verified certificate outside literal loopback. No redirects. Send uncompressed UTF-8 JSON, normally {"data":{...}}, with Content-Type application/json. GET has zero body bytes. Do not reserialize after signing. The transport signs the exact origin-form path and query as transmitted, including percent encoding. Use canonical paths and uppercase verbs. Bodies are limited to 1 MiB.

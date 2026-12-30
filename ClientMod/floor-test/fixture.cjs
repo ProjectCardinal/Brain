@@ -5,7 +5,7 @@ const { createClient } = require('../../Cardinal/client');
 const { modReceiver } = require('../../Cardinal/neuron');
 const floor = require('../../SAODungeonServer/example-scene/floor_99.json');
 const crypto = require('node:crypto');
-const db = openDatabase(':memory:');
+const db = openDatabase(':memory:',{mapSites:require('./atlas-sites.json')});
 const newKey = () => crypto.randomBytes(32).toString('hex');
 const nodeSecrets = {main:newKey(), admin:newKey()};
 console.log = console.error;
@@ -37,6 +37,29 @@ const server = brain.app.listen(0, '127.0.0.1', async () => {
           if (!result.allowed) throw Error('Mod policy rejected');
           reply(true);
         }
+      } else if(command==='atlas') {
+        const intent=JSON.parse(Buffer.from(data,'base64'));
+        const position={floor:1,scope:'floor',x:0,z:0};
+        // Replay a walking route using trusted visits. The client receives only real Brain frames.
+        if(intent.floor===undefined) {
+          const sim={};
+          let now=1;
+          const act=(pos,op,extra={})=>db.cartography(uuid,{position:pos,request:{v:1,op,...extra}},sim,now+=300);
+          for(let i=2;i<=99;i++) {
+            const p={...position,floor:i};
+            const {delivery}=act(p,'publish');
+            db.cartography(uuid,{delivered:delivery.token},sim,now);
+          }
+          for(const [x,z] of [[-7,0],[-6,3],[-3,3],[-2,4],[0,2],[3,6],[3,8],[5,1],[4,2],
+            [0,-9],[0,-5],[-1,-2],[2,-4],[-2,-7],[4,-6]]) {
+            for(let i=0;i<=10;i++) act({...position,x:x*i*200,z:z*i*200},'visit');
+          }
+          act(position,'pin',{at:260,label:'Flank'});
+          act(position,'pin',{at:365,label:'Rally'});
+        }
+        const result=await client.cartography(uuid,challenge,{position,request:intent});
+        if(result.delivery) await client.cartography(uuid,challenge,{delivered:result.delivery.token});
+        reply(result.frame);
       } else if (command === 'stage') {
         reply((await client.stage(uuid,challenge,require('../../SAODungeonServer/example-scene/stage.json'))).frame);
       } else if (command === 'citadel') {

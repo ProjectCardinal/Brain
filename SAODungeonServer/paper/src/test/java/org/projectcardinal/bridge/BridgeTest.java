@@ -120,6 +120,15 @@ class BridgeTest {
             second.heartbeat();
             assertThrows(IllegalArgumentException.class,()->second.play("mastery",Map.of("uuid",uuid)));
             assertTrue(second.play("mastery",Map.of()).has("frame"));
+            var chart=second.play("cartography",Map.of("request",Map.of("v",1,"op","publish"),
+                "position",Map.of("floor",1,"scope","floor","x",0,"z",0)));
+            String token=chart.getAsJsonObject("delivery").get("token").getAsString();
+            assertFalse(new String(java.util.Base64.getDecoder().decode(chart.get("frame").getAsString()),
+                java.nio.charset.StandardCharsets.UTF_8).contains(token));
+            second.play("cartography",Map.of("delivered",token));
+            var claim=api.call(route+"cartography",Map.of("uuid",uuid,"nonce",nonce,
+                "request",Map.of("v",1,"op","claim"),"receipt",token),lease);
+            assertTrue(claim.get("consumed").getAsBoolean());
             second.prepare("dungeon");
             second.cancel();
             second.release();

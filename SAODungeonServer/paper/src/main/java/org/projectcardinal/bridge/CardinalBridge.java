@@ -28,6 +28,8 @@ import org.bukkit.plugin.messaging.PluginMessageListener;
 
 /** One configuration queue and one ordered presentation queue per authenticated player. */
 public final class CardinalBridge extends JavaPlugin implements Listener, PluginMessageListener {
+    private static final String MAP="projectcardinal:map", MAP_REQUEST="projectcardinal:map_request";
+    private MapItems atlas;
     private static final String LINK="projectcardinal:link", MODS="projectcardinal:mods",
         VITALS="projectcardinal:vitals", MASTERY="projectcardinal:mastery", ACTION="projectcardinal:action", STAGE="projectcardinal:stage", SCENE=DungeonScenes.CHANNEL;
     private record Frame(String channel,byte[] body) {}
@@ -38,7 +40,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         volatile boolean closed, ready;
         int queued;
         int presentation;
-        boolean guarded;
+        boolean guarded, studying;
         org.bukkit.scheduler.BukkitTask finish;
         void cancelMovie() {
             presentation++;
@@ -46,6 +48,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             if(finish!=null) {finish.cancel();finish=null;}
         }
         long lastAction, trainingSequence;
+        Map<String,?> lastSurvey=Map.of();
         int lastTrainingTick = -10;
         CompletableFuture<Void> tail=CompletableFuture.completedFuture(null);
         Session(CardinalHttp api,UUID uuid,String name) {super(api,uuid,name);}
@@ -78,7 +81,19 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
                 throw new IllegalArgumentException("Invalid resource pack");
             packs.add(new Pack(id,url,HexFormat.of().parseHex(hash)));
         }
+        atlas=new MapItems(this);
         var messenger=getServer().getMessenger();
+        messenger.registerOutgoingPluginChannel(this,MAP);
+        messenger.registerIncomingPluginChannel(this,MAP_REQUEST,this);
+        getServer().getScheduler().runTaskTimer(this,()-> {
+            for (var s:sessions.values()) {
+                if(!s.ready || s.closed || s.guarded || s.player==null || s.player.isDead()) continue;
+                var pos=atlas.position(s.player);
+                if(pos.isEmpty() || pos.equals(s.lastSurvey)) continue;
+                s.lastSurvey=pos;
+                enqueue(s,()->s.play("cartography",Map.of("request",Map.of("v",1,"op","visit"),"position",pos)));
+            }
+        },60,60);
         messenger.registerOutgoingPluginChannel(this,INSTALL);
         if (velocity) messenger.registerOutgoingPluginChannel(this,"BungeeCord");
         for (var c:List.of(LINK,SCENE,STAGE,MASTERY,VITALS,"projectcardinal:panel")) messenger.registerOutgoingPluginChannel(this,c);
@@ -150,7 +165,12 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     }
     @Override public void onPluginMessageReceived(String channel,Player p,byte[] bytes) {
         var s=sessions.get(p.getUniqueId());
-        if (!ACTION.equals(channel) || bytes.length>256 || s==null || s.player!=p || !s.ready || s.guarded) return;
+        if ((!ACTION.equals(channel) && !MAP_REQUEST.equals(channel)) || bytes.length>256 || s==null || s.player!=p || !s.ready || s.guarded) return;
+        if(MAP_REQUEST.equals(channel)) {
+            try { mapRequest(s,atlas.decode(bytes),null); }
+            catch(RuntimeException ignored) { /* discard invalid intents */ }
+            return;
+        }
         long now=System.nanoTime();
         if(now-s.lastAction<175_000_000L) return;
         s.lastAction=now;
@@ -212,7 +232,46 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         if(restricted(e.getPlayer()) && e.hasChangedPosition() && !(e instanceof PlayerTeleportEvent)) e.setCancelled(true);
     }
     @EventHandler public void waitForAssets(PlayerInteractEvent e) {
-        if(restricted(e.getPlayer())) e.setCancelled(true);
+        if(restricted(e.getPlayer())) { e.setCancelled(true); return; }
+        if(!e.getAction().isRightClick()) return;
+        var token=atlas.token(e.getItem());
+        if(token==null) return;
+        e.setCancelled(true);
+        var s=sessions.get(e.getPlayer().getUniqueId());
+        if(s!=null && s.ready && s.player==e.getPlayer() && !s.closed)
+            mapRequest(s,JsonParser.parseString("{\"v\":1,\"op\":\"claim\"}").getAsJsonObject(),token);
+    }
+    private void mapRequest(Session s,JsonObject request,String token) {
+        long now=System.nanoTime();
+        boolean stop="stop".equals(request.get("op").getAsString());
+        if((stop ? !s.studying : now-s.lastAction<175_000_000L) || s.player.isDead()) return;
+        s.studying="study".equals(request.get("op").getAsString());
+        if(!stop) s.lastAction=now;
+        var pos=atlas.position(s.player);
+        if(pos.isEmpty() && !request.has("floor") && token==null) {
+            request.addProperty("floor",1);
+            request.addProperty("scope","floor");
+        }
+        var body=new HashMap<String,Object>();
+        body.put("request",request);
+        if(!pos.isEmpty()) body.put("position",pos);
+        if(token!=null) body.put("receipt",token);
+        enqueue(s,()->{
+            var result=s.play("cartography",body);
+            if(result.has("busy")) return;
+            if(result.has("frame")) send(s,MAP,result.get("frame").getAsString());
+            onMain(s,()->{
+                if(token!=null && (result.has("spent") || result.get("consumed").getAsBoolean())) {
+                    atlas.consume(s.player,token);
+                    s.player.sendMessage(Component.text(result.has("spent")?"This chart has already been used.":result.get("notice").getAsString()));
+                }
+                if(!result.has("delivery")) return;
+                var d=result.getAsJsonObject("delivery");
+                if(atlas.deliver(s.player,d))
+                    enqueue(s,()->s.play("cartography",Map.of("delivered",d.get("token").getAsString())));
+                else s.player.sendMessage(Component.text("Make inventory space and reopen Maps to collect your chart."));
+            });
+        });
     }
     @EventHandler public void waitForAssets(PlayerInteractEntityEvent e) {
         if(restricted(e.getPlayer())) e.setCancelled(true);

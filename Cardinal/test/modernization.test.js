@@ -78,6 +78,40 @@ async function login(client,profile) {
   return {uuid,lease,challenge};
 }
 
+test('a signed chart crosses players, survives restart and can only be claimed once',async t=>{
+  const c=await cluster(t);
+  const author=user(),reader={...user(),username:'MapReader'};
+  const a=await login(c.main,author), b=await login(c.main,reader);
+  const position={floor:1,scope:'floor',x:0,z:0};
+  const call=(p,op,extra={})=>{
+    c.offset+=200;
+    return c.main.cartography(p.uuid,p.challenge,{position,request:{v:1,op},...extra});
+  };
+  const frame=r=>JSON.parse(Buffer.from(r.frame,'base64'));
+  await assert.rejects(call({...a,challenge:b.challenge},'publish'),{status:409});
+  await assert.rejects(call(a,'publish',{request:{v:2,op:'publish'}}),{status:400});
+  const first=await call(a,'publish');
+  assert.equal(frame(first).level,2);
+  const receipt=first.delivery.token;
+  assert.ok(!JSON.stringify(frame(first)).includes(receipt));
+  assert.equal((await call(a,'open')).delivery.token,receipt);
+  await c.main.cartography(a.uuid,a.challenge,{delivered:receipt});
+  assert.ok(!(await call(a,'publish')).delivery);
+  const here={...position,x:9664,z:1312};
+  assert.equal(frame(await call(b,'open',{position:here})).marks[0].name,'Tolbana');
+  const learned=frame(await call(b,'claim',{receipt,position:{...position,floor:2}}));
+  assert.equal(learned.floor,1);
+  assert.equal(learned.level,1);
+  assert.equal(learned.edition.required,50);
+  assert.deepEqual(learned.marks.map(p=>p.name),['Town of Beginnings','Tolbana']);
+  assert.equal((await call(a,'claim',{receipt})).spent,true);
+  await c.main.post(route+'release',{uuid:b.uuid,lease:b.lease});
+  await c.open();
+  const rejoined=await login(c.main,reader);
+  assert.equal(frame(await call(rejoined,'open',{position:here})).marks.length,2);
+  assert.equal((await call(rejoined,'claim',{receipt})).spent,true);
+});
+
 test('completed introductions survive a restart and belong to one player',async t=>{
   const c=await cluster(t), u=user();
   const {uuid,challenge,lease}=await login(c.main,u);
