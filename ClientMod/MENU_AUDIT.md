@@ -4,6 +4,18 @@ This inventory follows the local Fabric client from launch through a multiplayer
 
 Settings, Skin and Accessibility share a character preview against the selected landscape. Neuron styles the option buttons and sliders on its own screens. Minecraft still handles their input, tooltips and narration. The pause menu itself remains vanilla.
 
+On linked servers, **E** follows the inventory binding and opens a non-pausing field menu. The cursor is free, the background uses the configured menu blur, and Screen Effects controls the subtle camera drift. **E** or **Esc** returns to play. The System Panel remains available through **M**. Containers and server-controlled mounted inventory keep their original input.
+
+| Field menu | Actions |
+|---|---|
+| Profile | Character, Equipment, Items, Skin |
+| Inventory | Open the native survival or creative inventory directly |
+| Skills | Skill trees, up to three discipline shortcuts and Abilities when supplied. Character is available if no skills are present. |
+| World | Up to two server shortcuts, System for all server panels, Connection, Log out with confirmation |
+| Settings | Display, Sound, Controls, Accessibility, All settings |
+
+Back collapses the shortcut column. Arrow keys or the D-pad move focus. Enter or confirm activates the focused button.
+
 Checked against the local client sources, Minecraft Java 26.4 screen classes and English option labels. This is a static inventory. Repeating rows such as individual servers, packs, trades, game rules and server-authored choices are listed by their template. Mods, account permissions, platform and server data can change those rows at runtime. Display-only graphics and loading messages are identified where they could be mistaken for buttons.
 
 ## Modified

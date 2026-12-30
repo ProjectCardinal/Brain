@@ -41,6 +41,7 @@ public final class FloorCheck implements ClientModInitializer {
     private BufferedReader output;
     private PrintWriter input;
     private int ticks, playing, skillFrames, settle;
+    private float baseYaw, basePitch;
     private boolean started;
     private byte[] hello;
 
@@ -188,6 +189,64 @@ public final class FloorCheck implements ClientModInitializer {
         });
     }
 
+    private void menuClick(Minecraft mc, String label) {
+        if (!(mc.gui.screen() instanceof FieldMenu menu)) throw new AssertionError("Expected field menu");
+        var button = menu.children().stream()
+            .filter(c -> c instanceof net.minecraft.client.gui.components.Button b && label.equals(b.getMessage().getString()))
+            .map(c -> (net.minecraft.client.gui.components.Button)c).findFirst().orElseThrow();
+        var click = new net.minecraft.client.input.MouseButtonEvent(button.getX()+8,button.getY()+8,
+            new net.minecraft.client.input.MouseButtonInfo(org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LEFT,0));
+        if (!menu.mouseClicked(click,false)) throw new AssertionError(label);
+        menu.mouseReleased(click);
+    }
+
+    private void fieldMenuCheck(Minecraft mc) {
+        var screen = mc.gui.screen();
+        switch (++playing) {
+            case 382 -> {
+                if (!(screen instanceof FieldMenu menu) || mc.mouseHandler.isMouseGrabbed() || menu.isPauseScreen())
+                    throw new AssertionError("Field menu did not release the cursor");
+                if (mc.player.getYRot()!=baseYaw || mc.player.getXRot()!=basePitch)
+                    throw new AssertionError("Menu changed player aim");
+                var camera=mc.gameRenderer.mainCamera();
+                float yaw=camera.yRot()-baseYaw, pitch=camera.xRot()-basePitch;
+                if (Math.abs(yaw)>.15f || Math.abs(pitch)>.10f)
+                    throw new AssertionError("Unbounded menu camera offset");
+                System.out.println("FLOORCHECK camera offset "+yaw+" / "+pitch+" degrees, player aim unchanged");
+                Screenshot.grab(mc.gameDirectory,"field-settings.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
+            }
+            case 385 -> menuClick(mc,"Sound");
+            case 388 -> {
+                if (!(screen instanceof InputPanel)) throw new AssertionError("Sound shortcut");
+                screen.onClose();
+            }
+            case 392 -> menuClick(mc,"Skills");
+            case 402 -> Screenshot.grab(mc.gameDirectory,"field-skills.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
+            case 404 -> menuClick(mc,"Skill trees");
+            case 407 -> {
+                if (!(screen instanceof SkillMap)) throw new AssertionError("Skill shortcut");
+                screen.onClose();
+            }
+            case 410 -> {
+                if (!(screen instanceof FieldMenu)) throw new AssertionError("Menu return");
+                screen.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_E,0,0,false));
+            }
+            case 413 -> {
+                if (screen!=null || !mc.mouseHandler.isMouseGrabbed()) throw new AssertionError("E did not restore gameplay");
+                KeyMapping.click(mc.options.keyInventory.getDefaultKey());
+            }
+            case 419 -> menuClick(mc,"Inventory");
+            case 422 -> {
+                if (!(screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen))
+                    throw new AssertionError("Missing creative inventory");
+                screen.onClose();
+                System.out.println("FLOORCHECK E menu, cursor, sound, trees, inventory and return passed");
+                System.out.println("FLOORCHECK PASS");
+                mc.stop();
+            }
+        }
+    }
+
     private void tick(Minecraft mc) {
         if (++ticks>2400 || (started && mc.gui.screen() instanceof net.minecraft.client.gui.screens.DisconnectedScreen)) { mc.stop(); throw new AssertionError("FLOORCHECK timeout " + mc.gui.screen()); }
         if (!started && mc.gui.overlay()==null && mc.gui.screen() instanceof LinkScreen) {
@@ -207,6 +266,7 @@ public final class FloorCheck implements ClientModInitializer {
             mc.createWorldOpenFlows().createFreshLevel("floor-"+System.currentTimeMillis(),settings,new WorldOptions(1234L,false,false),
                 lookup -> lookup.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),mc.gui.screen());
         }
+        if (playing>=370) { fieldMenuCheck(mc); return; }
         if (playing==230 && mc.gui.screen() instanceof SystemPanel menu) {
             Screenshot.grab(mc.gameDirectory,"system.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
             mc.getWindow().setWindowed(1080,720);
@@ -374,8 +434,9 @@ public final class FloorCheck implements ClientModInitializer {
         if (playing==370) {
             if (!Stage.INSTANCE.getStatus().equals("Revision 2")) throw new AssertionError("Vitals reset the stage");
             System.out.println("FLOORCHECK courtyard and party status updates received");
-            System.out.println("FLOORCHECK PASS");
-            mc.stop();
+            baseYaw=mc.player.getYRot();
+            basePitch=mc.player.getXRot();
+            KeyMapping.click(mc.options.keyInventory.getDefaultKey());
         }
     }
 }
