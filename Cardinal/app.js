@@ -35,6 +35,16 @@ const { networkIdentity } = require('./neuron-identity');
 const { log } = require('./util');
 
 const TRANSFER_TTL_MS = 15_000;
+// Check the fully revealed catalog before any client spends a point or earns XP.
+{
+  const full = {skills:new Map(SKILL_TREE.map(s=>[s.id,{level:1000,xp:0}]))};
+  const trees = masterySnapshot(full);
+  const general = generalSnapshot(full,trees);
+  for (const t of general.tracks) t.owned = t.nodes.map((_,i)=>i+1);
+  const worst = {v:2,sequence:Number.MAX_SAFE_INTEGER,trees,general:{...general,accepted:false},panel:1};
+  if (Buffer.byteLength(JSON.stringify(worst)) + 64 > 16384)
+    throw Error('Mastery catalog too large for a 16 KiB snapshot. Shorten presentation fields.');
+}
 const RESERVED_VARS = new Set(['dualBladesHolderUuid']);
 const VAR_KEY_RE = /^[A-Za-z0-9_.-]{1,64}$/;
 const MAX_VAR_JSON_BYTES = 16 * 1024;

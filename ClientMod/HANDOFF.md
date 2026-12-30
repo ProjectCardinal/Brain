@@ -1,5 +1,7 @@
 # Neuron 26.4 integration handoff
 
+Read [client boundaries](CLIENT_BOUNDARIES.md) for the current content workflow, server-defined skill icons, optional XP and trigger cues, and decisions still needed for streamed player animations. Configure appearance on Brain and put the corresponding textures in the server pack. Update both components together to see the new presentation. The existing bridge carries the optional fields without another channel.
+
 The Kotlin/JVM client, Java mixins and tests live in [ProjectCardinal/Neuron](https://github.com/ProjectCardinal/Neuron/pull/1). Brain maintains this handoff, the [installation guide](README.md), the [menu audit](MENU_AUDIT.md) and the [protocol notes](../PROTOCOL_SPEC.md).
 
 The Kotlin migration preserves the Fabric mod ID, link v2, inventory v1, both scene channels and the local directory and theme files. Stage, weapon mastery and live status use separate play channels. See [Floor 99](FLOOR_99.md) for the bridge, HUD, controls, demo and test limits. See the [client source guide](README.md#working-on-the-client) for the new file locations.

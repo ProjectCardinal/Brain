@@ -1,5 +1,7 @@
 # Floor 99 · Cinder Relay
 
+The adaptive client check captures `red.png` with quiet personal vitals, `xp-pulse.png` after an XP increase, `agility.png` after receiving the server texture, and `critical.png` at 420 of 4000 health. With `-PvirtualPad` it also requires a separate L2 resistance report with R2 released. The older animated recordings below predate the adaptive HUD.
+
 This is a playable integration test for Minecraft 26.4. The fixture builds a platform, loads an original beacon model, spawns a stationary hostile mob and visits two overlapping shader zones. The sample is a small encounter test. A production dungeon still needs terrain, spawns, combat, progression and rewards from its game node.
 
 ![The red room with a lock on a husk](proof/lock.png)

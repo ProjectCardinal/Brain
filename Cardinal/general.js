@@ -1,4 +1,5 @@
 'use strict';
+const {decorate} = require('./skill-appearance');
 
 // Coordinates in tenths of a grid cell. Parents are one-based within the
 // branch. Zero is the shared origin. Keep IDs stable across balance changes.
@@ -33,7 +34,7 @@ function generalSnapshot(player,trees) {
     const owned=[];
     for(let i=1;i<=b.nodes.length;i++) if(player.skills.has(key(b.id,i))) owned.push(i);
     spent+=owned.length;
-    return {...b,owned};
+    return decorate({...b,owned});
   });
   return {points:Math.max(0,earned-spent),next:earned===count?0:interval-levels%interval,tracks};
 }

@@ -94,6 +94,15 @@ function stageStream() {
 function vitalsPacket(input) {
   check(input && typeof input==='object' && !Array.isArray(input));
   const out={v:1};
+  if ('feedback' in input) {
+    const f=input.feedback;
+    check(f && typeof f==='object' && !Array.isArray(f));
+    out.feedback={};
+    for (const [key,min,max] of [['id',1,2147483647],['ticks',1,40],['left',0,100],['right',0,100],['pulseMs',0,200]]) {
+      check(Number.isInteger(f[key]) && f[key]>=min && f[key]<=max);
+      out.feedback[key]=f[key];
+    }
+  }
   function health(s) {
     const maxHp=s.maxHp ?? 1;
     check(Number.isFinite(maxHp) && maxHp>=0.001 && maxHp<=999999999);
@@ -101,7 +110,7 @@ function vitalsPacket(input) {
     return {hp:s.hp,maxHp};
   }
   if ('hp' in input || 'maxHp' in input) Object.assign(out,health(input));
-  for (const [key,max] of [['level',999999],['clock',23999],['stunTicks',72000]]) {
+  for (const [key,max] of [['level',999999],['xp',2147483647],['clock',23999],['stunTicks',72000]]) {
     if (key in input) {
       check(Number.isInteger(input[key]) && input[key]>=0 && input[key]<=max);
       out[key]=input[key];

@@ -11,11 +11,12 @@ import static org.lwjgl.sdl.SDLInit.*;
 final class VirtualPad implements AutoCloseable {
     final int id;
     final long joystick;
-    volatile boolean force, reset, led, rumble;
+    volatile boolean force, reset, led, rumble, leftOnly;
     final SDL_VirtualJoystickDescSendEffectCallback effect = SDL_VirtualJoystickDescSendEffectCallback.create((_,data,size)->{
         var bytes=MemoryUtil.memByteBuffer(data,size);
         if(size==47 && bytes.get(0)==12) {
             if(bytes.get(10)==1 && bytes.get(12)!=0) force=true;
+            if(bytes.get(21)==1 && bytes.get(23)!=0 && bytes.get(10)==5) leftOnly=true;
             if(force && bytes.get(10)==5 && bytes.get(21)==5) reset=true;
         }
         return true;

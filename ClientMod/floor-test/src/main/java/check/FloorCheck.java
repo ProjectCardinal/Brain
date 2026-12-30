@@ -167,6 +167,11 @@ public final class FloorCheck implements ClientModInitializer {
         var server=mc.getSingleplayerServer();
         var definition=new JsonObject();
         definition.addProperty("level",16);
+        definition.addProperty("xp",playing>=145 ? 55 : 40);
+        if (playing==270) {
+            definition.add("feedback",JsonParser.parseString(
+                "{\"id\":1,\"left\":90,\"right\":0,\"ticks\":12,\"pulseMs\":80}"));
+        }
         definition.addProperty("hp",hp);
         definition.addProperty("maxHp",4000);
         definition.addProperty("clock",17000);
@@ -294,6 +299,14 @@ public final class FloorCheck implements ClientModInitializer {
             int n=skillFrames++;
             var general=Stage.INSTANCE.getMastery().getGeneral();
             if (general==null || general.getPicks().size()!=60) throw new AssertionError("General missing");
+            if (n==1) {
+                var visual=general.getPicks().get("agility_1").getSlot().getStyle();
+                if (!"minecraft:rabbit_foot".equals(visual.getItem()) || !"agility".equals(visual.getTexture()) ||
+                    mc.getResourceManager().getResource(net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                        "projectcardinal","textures/gui/skills/agility.png")).isEmpty())
+                    throw new AssertionError("Missing server skill art");
+                System.out.println("FLOORCHECK pack agility icon and fallback received");
+            }
             if (n==10) Screenshot.grab(mc.gameDirectory,"general.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
             if (n==16) {
                 if(!general.canBuy("agility",1)) throw new AssertionError("Agility not available");
@@ -359,6 +372,8 @@ public final class FloorCheck implements ClientModInitializer {
         // The fixture owns the camera during playback. Ignore desktop mouse movement before R3.
         if (playing>=116 && playing<=127) { mc.player.setYRot(0); mc.player.setXRot(0); }
         if (playing==90) vitals(mc,4000,false);
+        if (playing==145) vitals(mc,4000,false);
+        if (playing==166) Screenshot.grab(mc.gameDirectory,"xp-pulse.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
         if (playing==65) Screenshot.grab(mc.gameDirectory,"intro.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
         if (playing==125 || playing==202) {
             if (!Stage.INSTANCE.getStatus().equals("Revision 1")) throw new AssertionError(Stage.INSTANCE.getStatus());
@@ -426,12 +441,15 @@ public final class FloorCheck implements ClientModInitializer {
         if (playing==285 && !Stage.INSTANCE.getStatus().equals("Revision 2")) { playing--; return; }
         if (playing==291) vitals(mc,1850,true);
         if (playing==310) vitals(mc,420,true);
+        if (playing==326) Screenshot.grab(mc.gameDirectory,"critical.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
         if (playing==329) vitals(mc,3595,true);
         if (playing>=286 && playing<360) {
             String frame="health-"+(playing-286+100)+".png";
             Screenshot.grab(mc.gameDirectory,frame,mc.gameRenderer.mainRenderTarget(),1,msg->{});
         }
         if (playing==370) {
+            if (pad!=null && !pad.leftOnly) throw new AssertionError("Missing left-only resistance");
+            if (pad!=null) System.out.println("FLOORCHECK server-directed L2 resistance with R2 released passed");
             if (!Stage.INSTANCE.getStatus().equals("Revision 2")) throw new AssertionError("Vitals reset the stage");
             System.out.println("FLOORCHECK courtyard and party status updates received");
             baseYaw=mc.player.getYRot();

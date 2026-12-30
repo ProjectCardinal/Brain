@@ -207,6 +207,40 @@ Display options include start and duration in ticks, radius up to 128 blocks, sc
 
 ## Weapon mastery v2
 
+### Optional visual fields
+
+The existing graph and purchase contract remain authoritative. A weapon tree and each of its visible nodes may carry a `style` object. Each General track may have a `style` plus a `styles` map keyed by canonical one-based slot numbers as strings. A local override inherits omitted fields from the tree or track. A supplied effects list replaces the prior list. Omitted visuals use legacy glyphs. Older clients ignore presentation fields.
+
+~~~json
+{
+  "style": {"item":"minecraft:rabbit_foot","texture":"agility","holder":"#64EBBD"},
+  "styles": {"1":{"effects":["Passive • Movement"]},"2":{"label":"Light Step","holder":"#A0F1D8"}},
+  "nodes":[[16,0,0],[29,0,1]]
+}
+~~~
+
+The example is a fragment of a General track. Third and later numbers in each cell are prerequisites. Slot 1 starts at the origin and slot 2 requires slot 1. Weapon dependencies remain stable ID lists. Newly discovered uniques never include prerequisites. Only visible nodes are decorated. The 16 KiB limit includes presentation.
+
+| Optional key | Meaning |
+|---|---|
+| item | Vanilla item ID with `minecraft:` prefix and 1–64 lowercase ASCII letters, digits, underscores or hyphens. Unknown or air falls back to a shard. |
+| texture | Same 1–64 character stem without namespace or extension. Resolves to `assets/projectcardinal/textures/gui/skills/<stem>.png` inside the active resource pack. Use square transparent pixel art. A missing resource falls back to the item. |
+| holder | Six RGB hex digits after a hash. Used on node holders and links. Selection and ownership cues remain local. |
+| label | Optional display name. Keep short for small screens. |
+| effects | Up to four lines of informational text. Labels and individual lines allow 1–80 characters with no controls or formatting codes. No gameplay execution. |
+
+Configure [skill appearance](Cardinal/skill-appearance.json) before starting Brain. The `items` dictionary maps old icon keys to vanilla IDs. `skills` uses actual weapon node IDs. `tracks`, `slots` and `trees` select defaults and overrides. Place art under `Resources/textures/gui/skills`, rebuild the scene pack, publish it with its updated hash and reload the link. The example pack includes a winged shoe. For Agility the server sends a rabbit foot as its fallback. Do not change occupied slot numbers or stable IDs without migrating saved ownership.
+
+### Optional vitals v1 feedback
+
+Use the existing verified `projectcardinal:vitals` snapshot with optional `xp` (integer 0–2147483647) and `feedback`. Keep sending the current health, XP and party data with each snapshot. See [the server examples](ClientMod/CLIENT_BOUNDARIES.md). A higher XP total or level compared with the previous sample, higher weapon mastery, local XP or health loss reveals personal vitals for 100 gameplay ticks. The baseline snapshot does not trigger a gain. Danger at or below 20% pins them. The global HUD preference takes precedence.
+
+~~~json
+{"hp":925,"maxHp":1200,"level":7,"xp":180,"feedback":{"id":42,"left":90,"right":0,"ticks":12,"pulseMs":80}}
+~~~
+
+All five feedback integers are required. ID increases from 1 to 2147483647 within a link. Left and right range from 0 to 100 percent of local trigger strength. The requested duration is 1–40 ticks converted to elapsed time (50 ms per tick), with a 250 ms gap after the effect. Pulse duration is 0–200 ms. Stale and overlapping cues are dropped without queueing. The client clears overrides on menu entry, loss of focus or link closure. Local rumble, strength and server feedback switches take precedence. This is a best-effort output and carries no gameplay authority.
+
 The authenticated UUID owns one character. Weapon lines can all advance together. Neuron ignores legacy stage fields `characters`, `character` and `choose`.
 
 **Server → client** uses `projectcardinal:mastery` with a maximum of 16,384 bytes of UTF-8 JSON. Each complete snapshot has its own monotonically increasing sequence per approved link. The client also reads v1 label-based snapshots. Use v2 for prerequisite IDs, icons and unique skills. The illustrative Life tree below forks at Seed and converges at Bloom. Even with both parents learned, Bloom stays locked until level 10.

@@ -1,4 +1,5 @@
 'use strict';
+const {appearance, treeStyle} = require('./skill-appearance');
 
 /**
  * Cardinal/skills.js
@@ -189,8 +190,8 @@ function masterySnapshot(player) {
     const {level,xp} = player.skills.get(tree.root) ?? {level:0,xp:0};
     const visible = [getSkillDef(tree.root), ...tree.nodes,
       ...tree.secrets.filter(s => player.skills.has(s.id))];
-    return {id,name:tree.name,level,xp,nodes:visible.map(s => ({
-      id:s.id, name:s.name, icon:s.icon, description:s.description,
+    return {id,name:tree.name,level,xp,style:treeStyle(id),nodes:visible.map(s => ({
+      id:s.id, name:s.name, icon:s.icon, style:appearance(s), description:s.description,
       unlocked:s.id===tree.root || player.skills.has(s.id),
       ...(s.unique ? {unique:true} : {at:s.masteryReq,requires:s.requires})
     }))};
