@@ -1020,6 +1020,8 @@ function createCardinal({
         if (seen.has(uuid)) throw new HttpError(400, `Duplicate participant ${uuid}.`);
         seen.add(uuid);
         const player = requirePlayer(uuid);
+        if (keys && (source(req)!=='dungeon' || scenes.get(uuid)?.node!=='dungeon' ||
+            sessions.current(uuid,clock())?.node!=='dungeon')) throw new HttpError(409,'Linked dungeon player required.');
         if (player.ownerNode !== 'dungeon') {
           throw new HttpError(409, `Player ${uuid} is not owned by the dungeon node (owner: ${player.ownerNode}).`);
         }
@@ -1045,6 +1047,7 @@ function createCardinal({
         let boss = null;
         if (success) {
           for (const x of plan) {
+            if (!Number.isSafeInteger(x.player.currency+x.col)) throw new HttpError(400,'Currency overflow');
             x.player.currency += x.col;
             for (const it of x.items) x.player.addItemById(it.itemId, it.count);
           }

@@ -13,6 +13,16 @@ class BridgeTest {
         return ByteBuffer.allocate(body.length+5).put((byte)1).putShort((short)0).putShort((short)1).put(body).array();
     }
 
+    @Test void backendUnavailable() throws Exception {
+        int port;
+        try (var socket=new java.net.ServerSocket(0,1,java.net.InetAddress.getByName("127.0.0.1"))) {
+            port=socket.getLocalPort();
+        }
+        try (var offline=new CardinalHttp("http://127.0.0.1:"+port,"main",UUID.randomUUID().toString())) {
+            assertThrows(java.io.IOException.class,()->LinkSession.identity(offline));
+        }
+    }
+
     @Test void typedActionsOnly() {
         assertInstanceOf(Intent.Action.class,Intent.decode("{\"revision\":2,\"action\":\"examine\"}".getBytes()));
         assertInstanceOf(Intent.Upgrade.class,Intent.decode("{\"upgrade\":{\"id\":\"agility\",\"sequence\":1,\"node\":2}}".getBytes()));
@@ -42,7 +52,7 @@ class BridgeTest {
         assertThrows(IllegalArgumentException.class,()->new ModFrames().append(bad));
     }
 
-    @Test @Timeout(25) void signedCallsAndInventory() throws Exception {
+    @Test @Timeout(25) void signedCallsAndInventory(@org.junit.jupiter.api.io.TempDir java.nio.file.Path stamps) throws Exception {
         var node=new ProcessBuilder("node","src/test/node/brain.cjs").redirectError(ProcessBuilder.Redirect.INHERIT).start();
         try {
             var init=node.inputReader().readLine().split(" ");
@@ -80,8 +90,35 @@ class BridgeTest {
                 assertEquals(3,trees.size());
                 for (int i=0;i<seq;i++) assertEquals(10,trees.get(i).getAsJsonObject().get("xp").getAsInt());
             }
+            var plan=api.anchors(1);
+            assertEquals(50000,plan.getWorldBorder());
+            assertEquals(99,api.anchors(99).getNumber());
+            assertThrows(IllegalArgumentException.class,()->api.anchors(101));
+            var world=UUID.randomUUID();
+            var anchor=plan.getAnchors().getFirst();
+            var ledger=new StampLedger(stamps);
+            assertThrows(IllegalStateException.class,()->ledger.stamp(world,anchor,()->{throw new IllegalStateException();}));
+            assertTrue(new StampLedger(stamps).stamp(world,anchor,()->{}));
+            assertFalse(ledger.stamp(world,anchor,()->fail("duplicate")));
+            assertTrue(ledger.stamp(UUID.randomUUID(),anchor,()->{}));
+            var second=new LinkSession(api,UUID.randomUUID(),"LeaseTest");
+            assertEquals(46,second.hello().length);
+            assertThrows(IllegalStateException.class,()->second.play("mastery",Map.of()));
+            new java.security.SecureRandom().nextBytes(challenge);
+            challenge[0]=2;
+            assertEquals(65,second.prove(challenge).length);
+            assertThrows(IllegalStateException.class,()->second.prove(challenge));
+            second.approve(new ModFrames().append(report()));
+            second.heartbeat();
+            assertThrows(IllegalArgumentException.class,()->second.play("mastery",Map.of("uuid",uuid)));
+            assertTrue(second.play("mastery",Map.of()).has("frame"));
+            second.prepare("dungeon");
+            second.cancel();
+            second.release();
+            assertThrows(IllegalStateException.class,second::heartbeat);
             var release=api.call(route+"release",Map.of("uuid",uuid,"lease",admit.get("lease")));
             assertTrue(release.get("released").getAsBoolean());
+            api.close();
         } finally {
             node.getOutputStream().close();
             node.destroy();

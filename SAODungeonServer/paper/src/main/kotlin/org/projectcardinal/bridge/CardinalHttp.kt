@@ -36,7 +36,8 @@ class CardinalHttp(base: String, @JvmField val node: String, key: String?) : Aut
 
     @JvmOverloads
     fun call(route: String, data: Any?, lease: String = ""): JsonObject {
-        require(route.matches(Regex("/internal/neuron/[a-z/-]+")))
+        require(route.matches(Regex("/internal/neuron/[a-z/-]+")) ||
+            (data == null && route.matches(Regex("/internal/worldgen/floor/[0-9]{1,3}/anchors"))))
         val method = if (data == null) "GET" else "POST"
         val body = if (data == null) "" else json.toJson(mapOf("data" to data))
         val time = System.currentTimeMillis().toString()
@@ -53,6 +54,11 @@ class CardinalHttp(base: String, @JvmField val node: String, key: String?) : Aut
         val response = client.send(request.build(),HttpResponse.BodyHandlers.ofString())
         if (response.statusCode() !in 200..299) throw IOException("Brain HTTP ${response.statusCode()}")
         return JsonParser.parseString(response.body()).asJsonObject
+    }
+
+    fun anchors(floor: Int): FloorPlan {
+        require(floor in 1..100)
+        return FloorPlan.decode(floor,call("/internal/worldgen/floor/$floor/anchors",null))
     }
 
     fun panel(uuid: java.util.UUID, nonce: String, lease: String, intent: LinkWire.PanelRequest): ByteArray {

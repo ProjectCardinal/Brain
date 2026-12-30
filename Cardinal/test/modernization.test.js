@@ -287,3 +287,35 @@ test('operator setup is exclusive, produces isolated credentials and checks a re
     env:{...process.env,CARDINAL_URL:c.baseUrl,CARDINAL_NODE_SECRET:key()}
   }),{code:1});
 });
+
+test('strict dungeon completion requires linked ownership and does not double credit',async t=>{
+  const c=await cluster(t), p=user();
+  const a=await login(c.main,p);
+  const path='/internal/dungeon/complete';
+  const reward={floor:99,dungeonId:'floor_99',success:true,idempotencyKey:randomUUID(),
+    participants:[{uuid:p.uuid,col:12}]};
+  await assert.rejects(c.main.post(path,reward),{status:403});
+  await assert.rejects(c.dungeon.post(path,reward),{status:409});
+  await c.main.post(route+'prepare',{uuid:p.uuid,lease:a.lease,target:'dungeon'});
+  const dest=await login(c.dungeon,p);
+  assert.equal((await c.dungeon.post(path,reward)).duplicate,false);
+  assert.equal((await c.dungeon.post(path,reward)).duplicate,true);
+  assert.equal((await c.admin.get('/players/'+p.uuid)).currency,12);
+  await c.dungeon.post(route+'release',{uuid:p.uuid,lease:dest.lease});
+  await assert.rejects(c.dungeon.post(path,{...reward,idempotencyKey:randomUUID()}),{status:409});
+});
+
+test('all floor plans have safe instance-local file references and unique region IDs',()=>{
+  const {loadAnchorsManifest,getFloorWorldgenPlan}=require('../worldgen');
+  const manifest=loadAnchorsManifest(), ids=new Set();
+  for(let i=1;i<=100;i++){
+    const plan=getFloorWorldgenPlan(manifest,i);
+    assert.ok(plan.anchors.length);
+    for(const a of plan.anchors){
+      assert.equal(a.floor,i);
+      assert.match(a.schematic,/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*[.]schem$/);
+      assert.ok(!ids.has(a.worldGuardRegionId));
+      ids.add(a.worldGuardRegionId);
+    }
+  }
+});
