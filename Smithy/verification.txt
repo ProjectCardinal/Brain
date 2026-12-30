@@ -1,0 +1,71 @@
+TAP version 13
+# Floor 75 common level 1 = 100. Rare level 25, rare level 30, common level 4: [ '101.3', '105.1', '106.0' ]
+# Subtest: 120/100 becomes 20/120
+ok 1 - 120/100 becomes 20/120
+  ---
+  duration_ms: 7.0956
+  type: 'test'
+  ...
+# Subtest: large surplus spends one level at a time
+ok 2 - large surplus spends one level at a time
+  ---
+  duration_ms: 0.3697
+  type: 'test'
+  ...
+# Subtest: insufficient XP or funds changes nothing
+ok 3 - insufficient XP or funds changes nothing
+  ---
+  duration_ms: 2.9435
+  type: 'test'
+  ...
+# Subtest: fees balance and both smiths produce equal levels
+ok 4 - fees balance and both smiths produce equal levels
+  ---
+  duration_ms: 1.0142
+  type: 'test'
+  ...
+# Subtest: cap banks one bar, demands higher material and grants no free level
+ok 5 - cap banks one bar, demands higher material and grants no free level
+  ---
+  duration_ms: 0.5423
+  type: 'test'
+  ...
+# Subtest: entering a cap never erases overflow
+ok 6 - entering a cap never erases overflow
+  ---
+  duration_ms: 0.3456
+  type: 'test'
+  ...
+# Subtest: full progression uses four cores, stops at 30
+ok 7 - full progression uses four cores, stops at 30
+  ---
+  duration_ms: 0.4726
+  type: 'test'
+  ...
+# Subtest: starter loses to Floor 10 at level 10, and to Floor 21 at level 30
+ok 8 - starter loses to Floor 10 at level 10, and to Floor 21 at level 30
+  ---
+  duration_ms: 0.6092
+  type: 'test'
+  ...
+# Subtest: Floor 50 rare remains competitive, but Floor 75 wins after investment
+ok 9 - Floor 50 rare remains competitive, but Floor 75 wins after investment
+  ---
+  duration_ms: 1.8486
+  type: 'test'
+  ...
+# Subtest: simulated controls select all three scenarios and recompute comparisons
+ok 10 - simulated controls select all three scenarios and recompute comparisons
+  ---
+  duration_ms: 5.588
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 603.016
