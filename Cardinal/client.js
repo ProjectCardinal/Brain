@@ -35,6 +35,7 @@ function createClient({
   timeoutMs = 5000,
   fetchImpl = globalThis.fetch,
 } = {}) {
+  const leases = new Map();
   let lastTs = 0;
   // Strictly increasing timestamps, so two identical requests in the same millisecond still sign differently.
   const nextTimestamp = () => {
@@ -46,12 +47,13 @@ function createClient({
     const raw = body === undefined ? '' : JSON.stringify(envelope ? { data: body } : body);
     const headers = { 'x-cardinal-node': node };
     if (nodeKey) {
+      if (leases.has(body?.uuid)) headers['x-cardinal-lease'] = leases.get(body.uuid);
       const ts = String(Date.now());
       const nonce = randomBytes(16).toString('hex');
       headers['x-cardinal-timestamp'] = ts;
       headers['x-cardinal-version'] = '2';
       headers['x-cardinal-nonce'] = nonce;
-      headers['x-cardinal-signature'] = signV2(nodeKey, ts, node, nonce, method, path, raw);
+      headers['x-cardinal-signature'] = signV2(nodeKey, ts, node, nonce, method, path, raw, headers['x-cardinal-lease']);
     } else if (secret) {
       const ts = nextTimestamp();
       headers['x-cardinal-timestamp'] = ts;
@@ -74,6 +76,8 @@ function createClient({
       data = { raw: text };
     }
     if (!res.ok) throw new CardinalError(res.status, data?.error || `HTTP ${res.status}`, data);
+    if (path === '/internal/neuron/admit' && data?.lease) leases.set(body.uuid,data.lease);
+    if (path === '/internal/neuron/release') leases.delete(body.uuid);
     return data;
   }
 

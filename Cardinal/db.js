@@ -160,6 +160,7 @@ const MIGRATIONS = [
       CREATE INDEX IF NOT EXISTS request_expiry ON signed_requests(expiry);`);
     },
   },
+  { version: 6, name: 'Recoverable bridge leases', up: require('./ownership').install },
 ];
 
 const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
@@ -343,6 +344,7 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
     advancedProfiling,
     /** Runs fn inside a single transaction (joins an outer one if already inside). */
     transaction: tx,
+    ownership: require('./ownership').ownership(db,tx),
     claimNonce(node, nonce, expiry, now) {
       return tx(() => {
         db.prepare('DELETE FROM signed_requests WHERE expiry < ?').run(now);
@@ -440,7 +442,7 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
     /** Read-only look at a token row (null if unknown). */
     peekTransferToken(token) {
       const row = getTokenStmt.get(token);
-      return row ? { consumed: Boolean(row.consumed), expiresAt: row.expires_at, targetServer: row.target_server } : null;
+      return row ? { playerUuid: row.player_uuid, consumed: Boolean(row.consumed), expiresAt: row.expires_at, targetServer: row.target_server } : null;
     },
     /** Force-expires a live, unconsumed token right now (e.g. a transfer was cancelled). */
     expireTransferToken(token) {

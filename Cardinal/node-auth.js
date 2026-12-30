@@ -16,8 +16,8 @@ function nodeKeys(value) {
   return new Map(entries);
 }
 
-function signV2(key, timestamp, node, nonce, method, target, body) {
-  const prefix = ['cardinal-http-v2', timestamp, node, nonce, method, target, ''].join('\n');
+function signV2(key, timestamp, node, nonce, method, target, body, lease = '') {
+  const prefix = ['cardinal-http-v2', timestamp, node, nonce, method, target, lease, ''].join('\n');
   return crypto.createHmac('sha256', key).update(prefix, 'utf8').update(body).digest('hex');
 }
 
@@ -34,7 +34,7 @@ function verifier(keys, db, clock) {
     const stamp = h('timestamp'), nonce = h('nonce'), now = clock();
     if (!key || h('version') !== '2' || !/^[0-9]{13}$/.test(stamp) ||
         Math.abs(now - Number(stamp)) > MAX_CLOCK_SKEW_MS || !/^[0-9a-f]{32}$/.test(nonce)) return false;
-    const expected = signV2(key, stamp, node, nonce, req.method, req.originalUrl, body);
+    const expected = signV2(key, stamp, node, nonce, req.method, req.originalUrl, body, h('lease'));
     return equal(h('signature'), expected) && db.claimNonce(node, nonce, Number(stamp) + MAX_CLOCK_SKEW_MS, now);
   };
 }

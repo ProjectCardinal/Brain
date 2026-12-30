@@ -87,8 +87,19 @@ function createCardinal({
   const blockedMods = new Set(neuronBlockedMods.map(id => id.trim()).filter(Boolean));
   const pendingReports = new Map();
   const scenes = new Map();
-  const leases = new Map();
-  const handovers = new Map();
+  const sessions = db.ownership;
+  function forget(uuid) {
+    scenes.delete(uuid);
+    pendingReports.delete(uuid);
+  }
+  function expireSessions() {
+    for (const uuid of sessions.sweep(clock())) {
+      const player = registry.getByUuid(uuid);
+      if (player) player.ownerNode = 'offline';
+      forget(uuid);
+    }
+  }
+  function hasLease(uuid) { return Boolean(sessions.current(uuid,clock())); }
   if (neuronKey && (neuronKey.type !== 'private' || neuronKey.asymmetricKeyType !== 'ed25519')) {
     throw new TypeError('NEURON_KEY_FILE must contain an Ed25519 private key.');
   }
@@ -148,6 +159,7 @@ function createCardinal({
   }
 
   function saveActive() {
+    expireSessions();
     return db.savePlayers(registry.listActivePlayers());
   }
 
@@ -221,6 +233,7 @@ function createCardinal({
         (keys && !httpAuth.allowed(req.get('x-cardinal-node'), req.method, req.path))) {
       return res.status(403).json({ error: 'Forbidden: invalid server signature.' });
     }
+    expireSessions();
     return next();
   });
 
@@ -512,7 +525,7 @@ function createCardinal({
   app.post('/players/:uuid/join', (req, res, next) => {
     try {
       const player = requirePlayer(req.params.uuid);
-      if (leases.has(player.uuid)) throw new HttpError(409, 'Active bridge session.');
+      if (hasLease(player.uuid)) throw new HttpError(409, 'Active bridge session.');
       const node = String(payload(req).node || 'main');
       if (!NODES.includes(node) || node === 'offline') throw new HttpError(400, `node must be one of: main, dungeon.`);
       if (player.ownerNode !== 'offline' && player.ownerNode !== node) {
@@ -545,55 +558,41 @@ function createCardinal({
       if (typeof uuid !== 'string' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(uuid) ||
           typeof username !== 'string' || !/^[a-zA-Z0-9_]{1,16}$/.test(username)) throw new HttpError(400,'Invalid profile.');
       let player=registry.getByUuid(uuid);
-      if (!player) {
+      const fresh=!player;
+      if (fresh) {
         if (node !== 'main') throw new HttpError(409,'Enter through main.');
         player=new Player({uuid,username,registry});
-        try { db.savePlayer(player,node); } catch(err) { registry.removeByUuid(uuid); throw err; }
       }
-      const ticket=handovers.get(uuid);
-      if (ticket && ticket.target===node && ticket.until>Date.now()) {
-        const result=db.consumeTransferToken(ticket.token);
-        handovers.delete(uuid);
-        if (!result.ok || result.targetServer!==node || result.playerUuid!==uuid) throw new HttpError(409,'Transfer expired.');
-      } else if (node!=='main' || leases.has(uuid) || !['main','offline'].includes(player.ownerNode)) {
-        throw new HttpError(409,'Enter through main or transfer from the current node.');
+      let result;
+      try {
+        if (!keys && !fresh && !hasLease(uuid) && !['main','offline'].includes(player.ownerNode))
+          throw new HttpError(409,'Player already active.');
+        result=sessions.admit(player,node,clock(),db.savePlayer);
+      } catch (err) {
+        if (fresh) registry.removeByUuid(uuid);
+        throw err;
       }
-      const lease=crypto.randomUUID();
-      leases.set(uuid,{lease,node});
       player.ownerNode=node;
-      db.savePlayer(player,node);
-      pendingReports.delete(uuid);
-      scenes.delete(uuid);
-      handovers.delete(uuid);
-      res.json({lease});
+      forget(uuid);
+      res.json(result);
     } catch(err) { next(err); }
   });
 
-  for (const type of ['release','prepare']) {
+  for (const type of ['release','prepare','heartbeat','cancel']) {
     app.post('/internal/neuron/'+type,(req,res,next)=>{
       try {
         const {uuid,lease,target}=payload(req);
-        const holder=leases.get(uuid);
-        if (!holder || holder.node!==source(req) || holder.lease!==lease)
-          throw new HttpError(409,'Stale connection.');
+        const node=source(req);
         const player=requirePlayer(uuid);
-        if (player.ownerNode!==holder.node) throw new HttpError(409,'Stale node.');
-        if (type==='prepare') {
-          if (!scenes.has(uuid) || !['main','dungeon'].includes(target) || target===holder.node)
-            throw new HttpError(409,'Invalid destination.');
-          const token=crypto.randomBytes(24).toString('hex');
-          db.savePlayer(player);
-          db.createTransferToken(token,uuid,target,TRANSFER_TTL_MS);
-          handovers.set(uuid,{token,target,until:Date.now()+TRANSFER_TTL_MS});
-          setTimeout(()=>{ if (handovers.get(uuid)?.token===token) handovers.delete(uuid); },TRANSFER_TTL_MS+1).unref();
-          return res.json({target,expiresInMs:TRANSFER_TTL_MS});
+        if (player.ownerNode!==node ||
+            (['prepare','heartbeat'].includes(type) && scenes.get(uuid)?.node!==node))
+          throw new HttpError(409,'Link required.');
+        const result=sessions.transition(type,player,node,lease,target,clock(),db.savePlayer);
+        if (type==='release') {
+          player.ownerNode='offline';
+          forget(uuid);
         }
-        leases.delete(uuid);
-        scenes.delete(uuid);
-        pendingReports.delete(uuid);
-        player.ownerNode='offline';
-        db.savePlayer(player,'offline');
-        res.json({released:true});
+        res.json(result);
       } catch(err) { next(err); }
     });
   }
@@ -605,6 +604,7 @@ function createCardinal({
       if (node !== 'main' && node !== 'dungeon') throw new HttpError(403, 'Invalid game node.');
       const data = payload(req);
       const { uuid, nonce, version, protocol } = data;
+      if (keys) sessions.check(uuid,node,req.get('x-cardinal-lease'),clock());
       if (Object.keys(data).length !== 4 || version !== '26.4' || !(keys ? [2] : [1, 2]).includes(protocol) ||
           typeof uuid !== 'string' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(uuid) ||
           typeof nonce !== 'string' || !/^[a-f0-9]{64}$/.test(nonce)) {
@@ -614,7 +614,8 @@ function createCardinal({
       const prefix = protocol === 2 ? 'projectcardinal:link/v2/26.4/07' : 'projectcardinal:link/v1/26.4';
       const message = Buffer.from(`${prefix}/${uuid}/${nonce}`, 'ascii');
       const signature = crypto.sign(null, message, neuronKey).toString('base64');
-      const now = Date.now();
+      const now = clock();
+      if (keys && !db.claimNonce('link',crypto.createHash('sha256').update(nonce).digest('hex'),now+120000,now)) throw new HttpError(409,'Repeated challenge.');
       for (const [id, pending] of pendingReports) if (pending.until <= now) pendingReports.delete(id);
       scenes.delete(uuid);
       pendingReports.set(uuid, { node, nonce, protocol, until: now + 15000 });
@@ -630,8 +631,9 @@ function createCardinal({
       if (!identity) return res.status(503).json({ error: 'Neuron signing is disabled.' });
       const node = source(req);
       const { uuid, nonce, mods } = payload(req);
+      if (keys) sessions.check(uuid,node,req.get('x-cardinal-lease'),clock());
       const pending = pendingReports.get(uuid);
-      if (!pending || pending.node !== node || pending.nonce !== nonce || pending.until <= Date.now() ||
+      if (!pending || pending.node !== node || pending.nonce !== nonce || pending.until <= clock() ||
           requirePlayer(uuid).ownerNode !== node) throw new HttpError(409, 'No matching Neuron link.');
       pendingReports.delete(uuid);
       if (!validateMods(mods)) throw new HttpError(400, 'Invalid Neuron inventory.');
@@ -661,6 +663,7 @@ function createCardinal({
   app.post('/internal/neuron/scene', (req, res, next) => {
     try {
       const { uuid, nonce, command } = payload(req);
+      if (keys) sessions.check(uuid,source(req),req.get('x-cardinal-lease'),clock());
       const session = scenes.get(uuid);
       if (!session || session.node !== source(req) || session.nonce !== nonce ||
           requirePlayer(uuid).ownerNode !== session.node) throw new HttpError(409, 'No approved scene session.');
@@ -680,9 +683,15 @@ function createCardinal({
     app.post('/internal/neuron/' + operation, (req,res,next) => {
       try {
         const {uuid,nonce,definition,request} = payload(req);
+        if (keys) sessions.check(uuid,source(req),req.get('x-cardinal-lease'),clock());
         const session = scenes.get(uuid);
         if (!session || session.node !== source(req) || session.nonce !== nonce ||
             requirePlayer(uuid).ownerNode !== session.node) throw new HttpError(409,'No approved stage session.');
+        if (keys && (operation==='action' || payload(req).upgrade !== undefined)) {
+          const now=clock();
+          if (now < (session.nextInput || 0)) throw new HttpError(429,'Input budget exhausted.');
+          session.nextInput=now+150;
+        }
         if (operation === 'mastery') {
           const player = requirePlayer(uuid);
           const {weapon,sequence,feat,upgrade} = payload(req);
@@ -745,7 +754,7 @@ function createCardinal({
   app.post('/players/:uuid/quit', (req, res, next) => {
     try {
       const player = requirePlayer(req.params.uuid);
-      if (leases.has(player.uuid)) throw new HttpError(409, 'Release the active bridge lease.');
+      if (hasLease(player.uuid)) throw new HttpError(409, 'Release the active bridge lease.');
       player.ownerNode = 'offline';
       scenes.delete(player.uuid);
       pendingReports.delete(player.uuid);
@@ -759,9 +768,8 @@ function createCardinal({
   app.delete('/players/:uuid', (req, res, next) => {
     try {
       const uuid = req.params.uuid;
+      if (hasLease(uuid)) throw new HttpError(409,'Active bridge session.');
       const removed = registry.removeByUuid(uuid);
-      leases.delete(uuid);
-      handovers.delete(uuid);
       const dbRemoved = db.deletePlayerByUuid(uuid);
       if (!removed && !dbRemoved) throw new HttpError(404, 'Player not found');
       scenes.delete(uuid);
@@ -896,7 +904,7 @@ function createCardinal({
     try {
       const body = payload(req);
       const player = requirePlayer(String(body.uuid || ''));
-      if (leases.has(player.uuid)) throw new HttpError(409, 'Use bridge transfer preparation.');
+      if (hasLease(player.uuid)) throw new HttpError(409, 'Use bridge transfer preparation.');
       const targetServer = String(body.targetServer || 'dungeon');
       if (!NODES.includes(targetServer) || targetServer === 'offline') throw new HttpError(400, 'targetServer must be main or dungeon.');
 
@@ -916,9 +924,10 @@ function createCardinal({
     try {
       const token = String(payload(req).token || '');
       if (!token) throw new HttpError(400, 'token is required');
+      const ticket = db.peekTransferToken(token);
+      if (ticket && hasLease(ticket.playerUuid)) throw new HttpError(409,'Active bridge session.');
       const result = db.consumeTransferToken(token);
       if (!result.ok) throw new HttpError(410, `Transfer token invalid: ${result.reason}`);
-      if (leases.has(result.playerUuid)) throw new HttpError(409, 'Active bridge session.');
       const player = registry.getByUuid(result.playerUuid);
       if (player) player.ownerNode = result.targetServer;
       pendingReports.delete(result.playerUuid);
