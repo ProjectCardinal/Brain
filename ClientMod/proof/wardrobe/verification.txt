@@ -1,3 +1,9 @@
+Ultimate playback verification for Minecraft 26.4
+Neuron passed 58 tests. Brain passed 89 tests. Both finisher perspectives carry the mandatory flag.
+Floor 99 passed with -PvirtualPad. The intro accepted skip. With optional cinematics off, the attacker sequence continued through a direct skip request, M, G, the panel shortcut and virtual Circle. The camera returned to gameplay on completion. This run used one client and a virtual controller.
+The new winter-requiem.gif, cuts.png, memory.png and shards.png replace the earlier ultimate captures.
+
+Earlier wardrobe run
 Neuron   57 passing
 org.projectcardinal.neuron.AdaptiveClientTest  3
 org.projectcardinal.neuron.BundledModsTest  1

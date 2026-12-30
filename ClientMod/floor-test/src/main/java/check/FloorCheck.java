@@ -290,6 +290,7 @@ public final class FloorCheck implements ClientModInitializer {
         if(n==104) capture(mc,"shop");
         if(n==109) {
             mc.gui.setScreen(null);
+            PlayOptions.INSTANCE.setMovies(false);
             server.execute(()->{
                 var world=server.getPlayerList().getPlayers().getFirst().level();
                 // Leave the memory shot clear of test mannequins and villagers.
@@ -304,7 +305,20 @@ public final class FloorCheck implements ClientModInitializer {
             showStage(mc,"finale");
         }
         if(n==110 && !Stage.INSTANCE.getStatus().equals("Revision 4")) {playing--; return;}
-        if(n==114 && !Stage.INSTANCE.getFilming()) throw new AssertionError("Finisher missing");
+        if(n==114) {
+            if (!Stage.INSTANCE.getFilming() || Stage.INSTANCE.getCanSkip() || Stage.INSTANCE.skip())
+                throw new AssertionError("Ultimate bypassed with optional cinematics off");
+            KeyMapping.click(KeyMapping.get("key.neuron.system").getDefaultKey());
+        }
+        if(n==118) KeyMapping.click(KeyMapping.get("key.neuron.interact").getDefaultKey());
+        if(n==122) Play.INSTANCE.open(mc);
+        if(pad!=null && (n==127 || n==131)) pad.circle(n==127);
+        if(n>=115 && n<=198 && (!Stage.INSTANCE.getFilming() || mc.gui.screen()!=null))
+            throw new AssertionError("Ultimate interrupted at "+n);
+        if(n==198) {
+            PlayOptions.INSTANCE.setMovies(true);
+            System.out.println("FLOORCHECK ultimate resisted M, G, panel open, optional movies off"+(pad==null?"":" and virtual Circle"));
+        }
         if(n>=110 && n<212) capture(mc,"finale-"+n);
         if(n==185) server.execute(()->victim.kill(server.overworld()));
         if(n==212) {
@@ -461,6 +475,8 @@ public final class FloorCheck implements ClientModInitializer {
         }
         // The fixture owns the camera during playback. Ignore desktop mouse movement before R3.
         if (playing>=116 && playing<=127) { mc.player.setYRot(0); mc.player.setXRot(0); }
+        if (playing==72 && (!Stage.INSTANCE.getCanSkip() || !Stage.INSTANCE.skip() || Stage.INSTANCE.getFilming()))
+            throw new AssertionError("Optional intro cannot be skipped");
         if (playing==90) vitals(mc,4000,false);
         if (playing==145) vitals(mc,4000,false);
         if (playing==166) Screenshot.grab(mc.gameDirectory,"xp-pulse.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});

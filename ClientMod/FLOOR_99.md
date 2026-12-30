@@ -70,12 +70,15 @@ Call the built-in transfer(player, "dungeon") for the [Connect message](https://
 | Lock or release a visible hostile mob | R | R3 |
 | Cycle target | V | D-pad right |
 | Use a nearby hologram | G | D-pad up |
-| Skip an intro | M or G | Circle |
+| Skip an optional intro | M or G | Circle |
+| Ultimate cutscene | Plays through | Plays through |
 | Play settings | Settings → More settings → Play | D-pad down |
 | Walk, look, sprint | Minecraft bindings | Left stick, right stick, L3 |
 | Attack, use, select slot | Minecraft bindings | R2, L2, L1/R1 |
 | Jump, sneak, swap, inventory | Minecraft bindings | Cross, Circle, Square, Triangle |
 | Navigate, accept, cancel | Arrows, Enter, Escape | D-pad, Cross, Circle |
+
+The [Winter Requiem fixture](proof/wardrobe/winter-requiem.gif) disables optional cinematics and attempts to interrupt an ultimate using M, G, the system panel shortcut and, with `-PvirtualPad`, Circle. It checks that the sequence continues, the panel stays closed and the camera returns to the player. The ordinary intro is tested separately for successful skipping.
 
 The server enables lock with `lock: 1`. Acquisition needs line of sight, a hostile non-allied mob within 24 blocks and a direction within 60 degrees. Losing visibility, focus or range releases the target. Attacking requires manual input. Adjust trigger resistance from 0 to 4, rumble, dead zone and look speed in **Play → DualSense**. The status button tests rumble. With virtual controllers or input translation, verify SDL actually detects a DualSense.
 

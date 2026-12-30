@@ -131,6 +131,6 @@ Overhead triangles are green for players, orange for criminals, yellow for NPCs 
 
 ## Play and controller settings
 
-Open **Settings → More settings → Play** to position and resize the HUD, switch to compact mode, adjust server audio, disable cinematics or set up DualSense. **Downloads** on the same More settings page lists known server packs and lets you confirm cache removal while disconnected. Cartridges display the server icon and description when available.
+Open **Settings → More settings → Play** to position and resize the HUD, switch to compact mode, adjust server audio, disable optional cinematics or set up DualSense. Ultimate abilities always play through. Set Screen Effects to zero for a fixed view during ultimates. **Downloads** on the same More settings page lists known server packs and lets you confirm cache removal while disconnected. Cartridges display the server icon and description when available.
 
 Press **M** in a linked world for your character, stats, inventory, equipment, skills, diagnostics and server panels. Use **R** to lock a visible hostile mob when enabled by the server, **V** to cycle and **G** to interact. See [gamepad mappings and screenshots](FLOOR_99.md). Gameplay permissions stay on the server. The [administrative panel](NEURON_SYSTEM_PANEL.md) and anti-paralysis input protocol are still proposals.

@@ -56,6 +56,13 @@ final class VirtualPad implements AutoCloseable {
         if (SDL_GetJoystickButton(joystick,SDL_GAMEPAD_BUTTON_RIGHT_STICK)!=down)
             throw new AssertionError("SDL did not deliver virtual R3="+down);
     }
+    void circle(boolean down) {
+        if (!SDL_SetJoystickVirtualButton(joystick,SDL_GAMEPAD_BUTTON_EAST,down))
+            throw new AssertionError("Cannot send virtual Circle");
+        SDL_UpdateGamepads();
+        if (SDL_GetJoystickButton(joystick,SDL_GAMEPAD_BUTTON_EAST)!=down)
+            throw new AssertionError("SDL did not deliver virtual Circle");
+    }
     public void close() {
         SDL_CloseJoystick(joystick);
         SDL_DetachVirtualJoystick(id);

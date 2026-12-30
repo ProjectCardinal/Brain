@@ -46,10 +46,20 @@ test('bad slots, model paths, prices and pose keys are rejected',()=>{
  validateStyle({model:'crystal'});
  assert.throws(()=>validateStyle({model:'https://bad'}));
 });
+test('mandatory playback is bounded and opt-in',()=>{
+ const camera=[{tick:0,at:[0,0,0]},{tick:200,at:[1,1,1]}];
+ const stage={world:'minecraft:overworld',camera};
+ assert.equal(stagePacket(stage,1).state.ultimate,undefined);
+ assert.equal(stagePacket({...stage,ultimate:true},1).state.ultimate,true);
+ for(const bad of [{ultimate:'true'},{camera:[]},{camera:camera.slice(1)},{camera:camera.slice(0,1)},
+    {camera:[camera[0],{...camera[1],tick:201}]}])
+   assert.throws(()=>stagePacket({...stage,ultimate:true,...bad},1));
+});
 test('both perspectives reference packaged models and end together',()=>{
  const scenes=['attacker','victim'].map(role=>stagePacket(finisher(uuid,[400,5,300],role),1).state);
  assert.notDeepEqual(scenes[0].camera[0],scenes[1].camera[0]);
  for(const s of scenes) {
+   assert.equal(s.ultimate,true);
    assert.equal(s.camera.at(-1).tick,94);
    for (const o of s.objects) {
      assert.ok(o.start+o.duration<=94);

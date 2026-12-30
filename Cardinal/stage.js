@@ -56,7 +56,7 @@ function stagePacket(definition,revision) {
   // Old templates cannot introduce a second identity or a role selector.
   for (const key of ['characters','choose','character']) delete state[key];
   fields(state,'floor title quest notice open trail impact', text);
-  fields(state,'cinematicObjects',value=>check(typeof value==='boolean'));
+  fields(state,'cinematicObjects ultimate',value=>check(typeof value==='boolean'));
   fields(state,'lock combat safe stamina shake',numeric);
   fields(state,'environment',environment);
   const zones = new Set(), objects = new Set();
@@ -80,6 +80,7 @@ function stagePacket(definition,revision) {
     last=key.tick; point(key.at); fields(key,'yaw pitch',numeric);
     fields(key,'line',text); fields(key,'sound',id);
   }
+  if (state.ultimate) check(last>0 && last<=200 && state.camera[0].tick===0);
   const names = new Set(['system','character','characters','mastery','logout','equipment','inventory','diagnostics','skills']);
   for(const panel of rows(state,'panels',16)) {
     check(!names.has(id(panel.id))); names.add(panel.id);

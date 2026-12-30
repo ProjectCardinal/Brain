@@ -53,6 +53,6 @@ function finisher(uuid,[x,y,z],role='attacker') {
    camera(76,at(0,1.62,-3.4),0,9),camera(94,at(0,1.62,-3.9),0,6)];
  if(role==='victim') shots.splice(0,3,camera(0,at(0,1.6,-.92),0,12),camera(28,at(0,1.6,-.95),0,8));
  return {world:'minecraft:overworld',environment:{time:13000,weather:'clear',fog:'#404a79',fogEnd:24},
-    avatars:[actor],objects,camera:shots,cinematicObjects:true};
+    avatars:[actor],objects,camera:shots,cinematicObjects:true,ultimate:true};
 }
 module.exports={outfit,wardrobe,finisher};
