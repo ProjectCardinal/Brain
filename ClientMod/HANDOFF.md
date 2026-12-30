@@ -1,6 +1,6 @@
 # Neuron 26.4 integration handoff
 
-The Kotlin/JVM client, Java mixins and tests live in [ProjectCardinal/Neuron](https://github.com/ProjectCardinal/Neuron/pull/1). Brain maintains this handoff, the [installation guide](README.md), the [menu audit](MENU_AUDIT.md) and the [protocol notes](protocol-spec.md).
+The Kotlin/JVM client, Java mixins and tests live in [ProjectCardinal/Neuron](https://github.com/ProjectCardinal/Neuron/pull/1). Brain maintains this handoff, the [installation guide](README.md), the [menu audit](MENU_AUDIT.md) and the [protocol notes](../PROTOCOL_SPEC.md).
 
 The Kotlin migration preserves the Fabric mod ID, link v2, inventory v1, both scene channels and the local directory and theme files. Stage, weapon mastery and live status use separate play channels. See [Floor 99](FLOOR_99.md) for the bridge, HUD, controls, demo and test limits. See the [client source guide](README.md#working-on-the-client) for the new file locations.
 
@@ -23,10 +23,12 @@ The link verifies continuity with a network the player approved. It grants no ro
 
 ## Operator setup
 
-1. Configure `CARDINAL_SHARED_SECRET` for Brain and its game nodes. Disable `DEV` and `DEVENV`. Start Brain. Signed production hosts generate `cardinal.neuron.pem` next to the SQLite database on first use and reuse it across restarts. Default location is `data/cardinal.neuron.pem`. Unsigned and development hosts do not generate or serve identities. Set `NEURON_ENABLED=false` to disable the service.
+Use the [HTTP v2 contract](../PROTOCOL_SPEC.md#server-authentication-v2) for every server request, including the examples below. The examples show bodies only. Include the signed lease header on session-bound operations. For the new bridge, Character offers server-backed profile and status reads after a successful link. Client requests cannot supply a player ID or role.
+
+1. Configure separate identities per the [migration guide](../MIGRATION_PLAN.md). Use `CARDINAL_NODE_SECRETS` on Brain and only the assigned `CARDINAL_NODE_SECRET` on each Paper backend. Disable `DEV` and `DEVENV`. Start Brain. Signed production hosts generate `cardinal.neuron.pem` next to the SQLite database on first use and reuse it across restarts. Default location is `data/cardinal.neuron.pem`. Unsigned and development hosts do not generate or serve identities. Set `NEURON_ENABLED=false` to disable the service.
 2. Back up the identity privately with persistent server storage. Restrict access to the Brain service account, including Windows file permissions. A missing default file will generate a new identity. For a managed deployment, set `NEURON_KEY_FILE` to an existing Ed25519 private PEM. Startup rejects missing explicit files and corrupted keys. The optional `node scripts/neuron-key.js /private/path/cardinal.neuron.pem` command provisions a managed file. Never distribute the private file to clients, Paper nodes or proxies.
 3. Give players the public address. They can compare the network ID in the first-use dialog with the beginning of the fingerprint in Brain's startup log. Each independent host has its own identity. No central registration is required.
-4. Use one stable public proxy address and the same Brain service for every backend on a network. The forwarding proxy must authenticate the profile. A single direct server can use its own online-mode profile and the same bridge flow. Backend transfers use the existing one-time transfer token. Do not send an external Minecraft transfer packet.
+4. Use one stable public proxy address and the same Brain service for every backend on a network. The forwarding proxy must authenticate the profile. A single direct server can use its own online-mode profile and the same bridge flow. Backend transfers use the [durable lease reservation](../PROTOCOL_SPEC.md#handover-semantics). Do not send an external Minecraft transfer packet.
 5. Build and configure [CardinalBridge](FLOOR_99.md#run-a-paper-node). Verify configuration messages pass through Velocity before public deployment.
 
 ## One player, one character
@@ -35,7 +37,7 @@ The signed-in Minecraft UUID owns one persistent character on a Brain network. A
 
 The [Paper bridge](../SAODungeonServer/paper) listens for uncancelled positive damage against hostile mobs. A direct sword attack counts toward Sword. A sword or custom melee item with the persistent data string `projectcardinal:weapon` set to `claymore` counts toward Claymore. A bow or crossbow arrow counts toward Archery using its firing weapon, even if the shooter has switched items. Item display names have no effect. The bridge counts at most one hit per player every ten ticks across all weapons. It never accepts training claims from the client.
 
-The starting balance is 10 XP per qualifying hit, 100 XP per level and a limit of 1000 levels per weapon. Adjust the constants and thresholds in [skills.js](../Cardinal/skills.js) together with the [wire contract](protocol-spec.md#weapon-mastery-v2) if you change the scale. Non-unique nodes unlock automatically when the weapon level and prerequisites are satisfied. Dual Blades keeps its separate unique award rule. Implement each active ability in gameplay code and check the persisted skill before executing it.
+The starting balance is 10 XP per qualifying hit, 100 XP per level and a limit of 1000 levels per weapon. Adjust the constants and thresholds in [skills.js](../Cardinal/skills.js) together with the [wire contract](../PROTOCOL_SPEC.md#weapon-mastery-v2) if you change the scale. Non-unique nodes unlock automatically when the weapon level and prerequisites are satisfied. Dual Blades keeps its separate unique award rule. Implement each active ability in gameplay code and check the persisted skill before executing it.
 
 ## Connected skill maps and hidden uniques
 
@@ -50,9 +52,9 @@ The General map opens first. [General definitions](../Cardinal/general.js) descr
 | Defence | +1 armour |
 | Stability | +0.02 knockback resistance |
 
-Deploy Brain, the Paper bridge and Neuron together for the [General purchase protocol](protocol-spec.md#general-attributes). The bridge applies one transient modifier per attribute on the main thread and refreshes on respawn. Repeated frames replace the same modifier. Custom game nodes must enforce equivalent bonuses themselves. For custom HP, include Vitality in the server's max HP before sending status. Check actual attribute values on Paper before production deployment.
+Deploy Brain, the Paper bridge and Neuron together for the [General purchase protocol](../PROTOCOL_SPEC.md#general-attributes). The bridge applies one transient modifier per attribute on the main thread and refreshes on respawn. Repeated frames replace the same modifier. Custom game nodes must enforce equivalent bonuses themselves. For custom HP, include Vitality in the server's max HP before sending status. Check actual attribute values on Paper before production deployment.
 
-[Weapon definitions](../Cardinal/skills.js) still control the same player's Sword, Archery and Claymore progress. Neuron places every node to the right of its last parent. For instance, Light Blade requires Horizontal Arc and Footwork at Sword level 520. Discovered uniques sit apart with no prerequisite links. See the [fork and merge example](protocol-spec.md#weapon-mastery-v2). The weapon effects described below are designs for game-node handlers. A visible skill never authorizes combat actions.
+[Weapon definitions](../Cardinal/skills.js) still control the same player's Sword, Archery and Claymore progress. Neuron places every node to the right of its last parent. For instance, Light Blade requires Horizontal Arc and Footwork at Sword level 520. Discovered uniques sit apart with no prerequisite links. See the [fork and merge example](../PROTOCOL_SPEC.md#weapon-mastery-v2). The weapon effects described below are designs for game-node handlers. A visible skill never authorizes combat actions.
 
 For a local test without Minecraft run `node --test Cardinal/test/skill-map.test.js Cardinal/test/stage.test.js` from Brain. This exercises actual signed HTTP requests and an in-memory SQLite database. The [Floor 99 walkthrough](FLOOR_99.md) exercises the rendered graphs.
 
@@ -76,11 +78,11 @@ Paper derives the three special hit conditions from combat events. Brain checks 
 
 ## In-world status
 
-[Status v1](protocol-spec.md#status-v1) is independent of Stage and weapon mastery. Use `CardinalBridge.vitals(player, definition)` to send an updated full status on join, level changes and health or party changes. The normal Minecraft health, level, world time, players, NPCs and hostile mobs work without a custom snapshot. Supply RPG stats, party membership, custom NPCs and criminal reputation from the relevant game plugin. The bridge does not guess criminal status from combat. Send the remaining stun duration as stunTicks only while a stun is active. Omit it or send zero on recovery. The lightning badge is visual and clears automatically when the duration runs out. Gameplay enforcement remains on the node.
+[Status v1](../PROTOCOL_SPEC.md#status-v1) is independent of Stage and weapon mastery. Use `CardinalBridge.vitals(player, definition)` to send an updated full status on join, level changes and health or party changes. The normal Minecraft health, level, world time, players, NPCs and hostile mobs work without a custom snapshot. Supply RPG stats, party membership, custom NPCs and criminal reputation from the relevant game plugin. The bridge does not guess criminal status from combat. Send the remaining stun duration as stunTicks only while a stun is active. Omit it or send zero on recovery. The lightning badge is visual and clears automatically when the duration runs out. Gameplay enforcement remains on the node.
 
 ## Wire contract
 
-Use the [public protocol specification](protocol-spec.md) for byte layouts, feature flags, identity checks, timeouts and scene formats. Brain only accepts signed private requests from game nodes. Use [the existing signed headers](../Cardinal/auth.js) over the exact request body. The [reference client](../Cardinal/client.js) handles the signing.
+Use the [public protocol specification](../PROTOCOL_SPEC.md) for byte layouts, feature flags, identity checks, timeouts and scene formats. Brain only accepts signed private requests from game nodes. Use [the existing signed headers](../Cardinal/auth.js) over the exact request body. The [reference client](../Cardinal/client.js) handles the signing.
 
 1. Fetch `await cardinal.neuronIdentity()` on the game node. This uses signed `GET /internal/neuron/identity` with an empty body. The HTTP result contains `protocol`, `version`, `features`, `publicKey` (Base64 SPKI), `fingerprint` and `statusVersion`. The helper also builds a binary `hello`. Set the Minecraft list-ping version name to `statusVersion` and preserve the game's numeric protocol. Refresh cached identity metadata on operator rotation.
 2. Derive the UUID and username from the authenticated profile. Send those two fields to POST /internal/neuron/admit. Brain creates new profiles on main, consumes prepared transfers on arrival and returns a connection lease. Use prepare and release with this lease. Do not mix legacy join/quit routes with bridge sessions. Stop on ownership conflict.
@@ -129,7 +131,7 @@ Hold configuration until an explicit `allowed: true` arrives. Reject timeouts, e
 
 ### Sending a scene
 
-Use the [dungeon setup and integration guide](../SAODungeonServer/SCENES.md) for the sample pack, registration command, Java and Node adapters, action table and staging checks. The [public scene v2 specification](protocol-spec.md#scene-v2) describes the independent binary implementation.
+Use the [dungeon setup and integration guide](../SAODungeonServer/SCENES.md) for the sample pack, registration command, Java and Node adapters, action table and staging checks. The [public scene v2 specification](../PROTOCOL_SPEC.md#scene-v2) describes the independent binary implementation.
 
 **Private Brain HTTP** — Both endpoints require normal signed calls from the main or dungeon node. Wrap the following bodies in the usual `data` envelope.
 
@@ -175,4 +177,4 @@ const bytes = scenePacket([
 - Run `npm ci` and `npm test` from the root, then [build and test the mod](README.md). Test the [v2 dungeon example](../SAODungeonServer/SCENES.md#staging-checklist) with the deployed bridge.
 - Check a fresh profile, reduced motion, keyboard skip, Settings and back, direct Cartridges entry, empty directory, a valid entry, first-use cancellation, identity changes, forgotten trust and Quick Play.
 - On a staging proxy verify that a missing, late, wrong-key or replayed proof prevents play. Check automatic pack application, hash mismatch, an early pack offer, inventory frame ordering, zone boundaries and model cleanup.
-- Confirm an audited main link, transfer-token consumption and a fresh dungeon proof, then quit and reconnect. Verify one approval across all phases and no stale session lock. A different identity must be blocked.
+- Confirm an audited main link, durable reservation commit and a fresh dungeon proof, then quit and reconnect. Verify one approval across all phases and no stale session lock. A different identity must be blocked.

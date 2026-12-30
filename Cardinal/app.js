@@ -1102,4 +1102,3 @@ function createCardinal({
 }
 
 module.exports = { createCardinal, HttpError, payload };
-

@@ -677,4 +677,3 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
 }
 
 module.exports = { openDatabase, DEFAULT_DB_PATH, SCHEMA_VERSION, MIGRATIONS };
-

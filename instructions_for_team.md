@@ -69,7 +69,7 @@ The architecture is already described in the root README and server READMEs. Tre
 
 ### Dungeon visuals and Neuron
 
-The [scene v2 guide](SAODungeonServer/SCENES.md) covers the implemented Brain registry, pack builder and game-node adapters. World authors supply one JSON template plus effect and model assets. Game-node developers bind each run to its actual dimension and send a sync after the destination pack loads. Encounter code sends targeted updates to each participant, including current phase overrides to late joiners. Always clear or close the stream on exit. Read the [integration handoff](ClientMod/HANDOFF.md#sending-a-scene) and [wire specification](ClientMod/protocol-spec.md#scene-v2) before integrating. Paper and Velocity still need live staging verification.
+The [scene v2 guide](SAODungeonServer/SCENES.md) covers the implemented Brain registry, pack builder and game-node adapters. World authors supply one JSON template plus effect and model assets. Game-node developers bind each run to its actual dimension and send a sync after the destination pack loads. Encounter code sends targeted updates to each participant, including current phase overrides to late joiners. Always clear or close the stream on exit. Read the [integration handoff](ClientMod/HANDOFF.md#sending-a-scene) and [wire specification](PROTOCOL_SPEC.md#scene-v2) before integrating. Paper and Velocity still need live staging verification.
 
 ### Paper bridge boundary
 

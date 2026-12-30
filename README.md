@@ -31,15 +31,19 @@ Minimum Specs: 16GB Ram, Intel i5 4000 or newer.
 | SAODungeonServer | `127.0.0.1:25567` | Velocity only |
 | Cardinal Brain | `127.0.0.1:4928` | Private loopback (internal only) |
 
+## Modernization branch
+
+Start with the [architecture audit](ARCHITECTURE_AUDIT.md), [feature comparison](FEATURE_MATRIX.md), [security review](SECURITY_AUDIT.md), [target architecture](UNIFIED_ARCHITECTURE.md), [wire protocol](PROTOCOL_SPEC.md), [migration guide](MIGRATION_PLAN.md), [roadmap](IMPROVEMENT_ROADMAP.md) and [verification report](CHANGELOG.md). The signed server API now requires per-node provisioning. Older deployment examples are historical where they differ from those documents.
+
 ## Quickstart
 
 ```bash
 chmod +x setup.sh
-./setup.sh              # writes .env with a fresh shared secret (or: npm run gen-secret)
-npm install
-npm test                # 31 unit + HTTP tests, in-memory database
+./setup.sh              # creates separate credentials without replacing an existing .env
+npm ci
+npm test                # Node unit and HTTP integration tests
 npm start               # Cardinal on 127.0.0.1:4928
-npm run test:live       # in a second terminal: egC.js talks to the running Cardinal
+node --env-file=.env scripts/check-health.js  # signed local service check
 ```
 
 
@@ -66,7 +70,7 @@ npm run check:anchors
 ## Neuron 26.4 blueprint
 
 The [Neuron Fabric client](https://github.com/ProjectCardinal/Neuron) opens with a linking animation. On first launch, [choose a theme](ClientMod/README.md#first-launch-and-themes) before entering Cartridges or Settings.
-Brain maintains the [installation guide](ClientMod/README.md), [menu audit](ClientMod/MENU_AUDIT.md) and [public Neuron v2 protocol](ClientMod/protocol-spec.md).
+Brain maintains the [installation guide](ClientMod/README.md), [menu audit](ClientMod/MENU_AUDIT.md) and [public Neuron v2 protocol](PROTOCOL_SPEC.md).
 The [server handoff](ClientMod/HANDOFF.md) covers the private Brain signer, approved server directory, automatic resource packs, mod policy and both scene channels. [Dungeon scene v2](SAODungeonServer/SCENES.md) adds registered global and room effects, paginated sync, live updates, holograms and a buildable demo pack.
 Self-hosted networks generate their own identity on first signed startup. Players enter a name and public address and approve the network once. Build the [Paper bridge](SAODungeonServer/paper) and follow the [Floor 99 walkthrough](ClientMod/FLOOR_99.md) for a working client test, server setup and outstanding proxy checks.
 

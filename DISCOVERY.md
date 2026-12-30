@@ -154,9 +154,9 @@ SHA-256 prefixes after CRLF normalization. Identical values are candidates for r
 
 Path | A | B | C
 ---|---|---|---
-`.github/workflows/test.yml` | 8192e818cf | 8192e818cf | 
+`.github/workflows/test.yml` | 8192e818cf | 8192e818cf |
 `.gitignore` | 2b7fb02c19 | 1a88309534 | 39a898605d
-`.vscode/tasks.json` |  | c84edfd743 | 
+`.vscode/tasks.json` |  | c84edfd743 |
 `CROSS_WORLD_ADDENDUM.md` | 623d4ceef1 | 623d4ceef1 | 623d4ceef1
 `Cardinal/PROFILING.md` | fadb91f51c | fadb91f51c | 8e997ac65f
 `Cardinal/anchors.js` | cc70188c4a | cc70188c4a | cc70188c4a
@@ -165,34 +165,34 @@ Path | A | B | C
 `Cardinal/client.js` | 3a18b05474 | a046a5877a | b6bf4e620f
 `Cardinal/db.js` | f34fdf8b7d | 62d5736426 | 515829f126
 `Cardinal/game.js` | 20a9ea1f9d | 20a9ea1f9d | d46e50471c
-`Cardinal/general.js` |  | 394b528c35 | 
+`Cardinal/general.js` |  | 394b528c35 |
 `Cardinal/intro.js` | a020913ad5 | a020913ad5 | a020913ad5
-`Cardinal/neuron-identity.js` |  | ee6831e2d1 | 
-`Cardinal/neuron.js` |  | 4c45bf28e4 | 
+`Cardinal/neuron-identity.js` |  | ee6831e2d1 |
+`Cardinal/neuron.js` |  | 4c45bf28e4 |
 `Cardinal/player.js` | dd8b55c135 | dd8b55c135 | 5c6d613bdc
-`Cardinal/plugin-checks.js` | 51e27ee61a | 51e27ee61a | 
-`Cardinal/profiling-advanced.js` | 18c4d68526 | 18c4d68526 | 
-`Cardinal/profiling.js` | e14903b65b | e14903b65b | 
-`Cardinal/scenes.js` |  | 419ace882f | 
+`Cardinal/plugin-checks.js` | 51e27ee61a | 51e27ee61a |
+`Cardinal/profiling-advanced.js` | 18c4d68526 | 18c4d68526 |
+`Cardinal/profiling.js` | e14903b65b | e14903b65b |
+`Cardinal/scenes.js` |  | 419ace882f |
 `Cardinal/server.js` | 1116e44c5d | 1116e44c5d | babe66305e
 `Cardinal/skills.js` | 8333d6ea2c | 867f58ae86 | e83b285dad
-`Cardinal/stage.js` |  | d403650002 | 
+`Cardinal/stage.js` |  | d403650002 |
 `Cardinal/systemPanel.js` |  |  | 30a781f87e
 `Cardinal/test/cardinal.core.test.js` | 1ab2897857 | 1ab2897857 | dd806e2594
 `Cardinal/test/cardinal.http.test.js` | f2b2812dc1 | 7d9d3fbc7b | f2b2812dc1
 `Cardinal/test/cardinal.test.js` | a8648d53e2 | a8648d53e2 | a8648d53e2
-`Cardinal/test/neuron-identity.test.js` |  | 13c38cd9af | 
-`Cardinal/test/neuron.test.js` |  | b5fba5717f | 
-`Cardinal/test/profiling.test.js` | 9a262ebc62 | a07aeb6ccf | 
+`Cardinal/test/neuron-identity.test.js` |  | 13c38cd9af |
+`Cardinal/test/neuron.test.js` |  | b5fba5717f |
+`Cardinal/test/profiling.test.js` | 9a262ebc62 | a07aeb6ccf |
 `Cardinal/test/relay.test.js` |  |  | f682a2af9f
-`Cardinal/test/scenes.test.js` |  | 2b67683829 | 
-`Cardinal/test/skill-map.test.js` |  | e382aa000e | 
-`Cardinal/test/stage.test.js` |  | 76e479853d | 
+`Cardinal/test/scenes.test.js` |  | 2b67683829 |
+`Cardinal/test/skill-map.test.js` |  | e382aa000e |
+`Cardinal/test/stage.test.js` |  | 76e479853d |
 `Cardinal/util.js` | 5b11f5a90c | 5b11f5a90c | 5b11f5a90c
 `Cardinal/worldgen.js` |  |  | f9f4af8211
-`ClientMod/FLOOR_99.md` |  | e6d0986da1 | 
-`ClientMod/HANDOFF.md` |  | 841940cf8b | 
-`ClientMod/MENU_AUDIT.md` |  | c837b05b32 | 
+`ClientMod/FLOOR_99.md` |  | e6d0986da1 |
+`ClientMod/HANDOFF.md` |  | 841940cf8b |
+`ClientMod/MENU_AUDIT.md` |  | c837b05b32 |
 `ClientMod/NEURON_SYSTEM_PANEL.md` | 9e0a1b08f5 | 9e0a1b08f5 | 9e0a1b08f5
 `ClientMod/Neuron/README.md` |  |  | 75ff68dda4
 `ClientMod/Neuron/build.gradle.kts` |  |  | 79424ddb09
@@ -203,72 +203,72 @@ Path | A | B | C
 `ClientMod/Neuron/src/main/java/dev/projectcardinal/neuron/StruggleInputTracker.java` |  |  | 5f2df772b4
 `ClientMod/Neuron/src/main/java/dev/projectcardinal/neuron/SystemPanelState.java` |  |  | 616cee269c
 `ClientMod/Neuron/src/main/resources/fabric.mod.json` |  |  | aedbf25598
-`ClientMod/README.md` |  | b2f900c9df | 
-`ClientMod/floor-test/.gitignore` |  | 07ebb1a51a | 
-`ClientMod/floor-test/build.gradle` |  | 577847ed54 | 
-`ClientMod/floor-test/fixture.cjs` |  | 55440008e5 | 
-`ClientMod/floor-test/settings.gradle` |  | 85aea9c4af | 
-`ClientMod/floor-test/src/main/java/check/FloorCheck.java` |  | 6a8611e9f5 | 
-`ClientMod/floor-test/src/main/java/check/PackHost.java` |  | 69b0920b1c | 
-`ClientMod/floor-test/src/main/java/check/VirtualPad.java` |  | 67f4fe72bc | 
-`ClientMod/floor-test/src/main/resources/fabric.mod.json` |  | 6df42c3d6a | 
-`ClientMod/neuron-cartridges.png` |  | 515e4ea15a | 
-`ClientMod/neuron-menu.png` |  | a42952f868 | 
-`ClientMod/neuron-themes.png` |  | bc2f103f0e | 
-`ClientMod/proof/accessibility.png` |  | f07754ea84 | 
-`ClientMod/proof/agility.png` |  | 65f147b3cf | 
-`ClientMod/proof/archery.png` |  | 984a539902 | 
-`ClientMod/proof/behavior.png` |  | facf031aec | 
-`ClientMod/proof/cartridges.gif` |  | 69dd5ba042 | 
-`ClientMod/proof/claymore.png` |  | e9456c0ab2 | 
-`ClientMod/proof/controls.png` |  | 8ed6d7deb4 | 
-`ClientMod/proof/empty.png` |  | ab4696aa1b | 
-`ClientMod/proof/general.png` |  | bf5990f969 | 
-`ClientMod/proof/health.gif` |  | 372fd193b8 | 
-`ClientMod/proof/ice.png` |  | 35f4742fb1 | 
-`ClientMod/proof/intro.png` |  | 4f2eb7146a | 
-`ClientMod/proof/lock.png` |  | 0ac9b7505a | 
-`ClientMod/proof/mastery.png` |  | 6ab0ff6a21 | 
-`ClientMod/proof/orchid.png` |  | 1d29e9bf9c | 
-`ClientMod/proof/party.png` |  | 032e2db127 | 
-`ClientMod/proof/play.png` |  | 7b3a2d0e5c | 
-`ClientMod/proof/profile.png` |  | c4fa4424b3 | 
-`ClientMod/proof/red.png` |  | 8ffcb112a3 | 
-`ClientMod/proof/results.txt` |  | 3ec3e07f57 | 
-`ClientMod/proof/settings.png` |  | 0b36fa5e41 | 
-`ClientMod/proof/skeleton.png` |  | aeba02578e | 
-`ClientMod/proof/skill-trees.gif` |  | 4a5541f1bc | 
-`ClientMod/proof/skin.png` |  | 63934eac8a | 
-`ClientMod/proof/skull.png` |  | 2ed9f77108 | 
-`ClientMod/proof/stun.png` |  | 0e16a888e2 | 
-`ClientMod/proof/system.png` |  | 25116f61cc | 
-`ClientMod/proof/vision.png` |  | c7754ccbcd | 
+`ClientMod/README.md` |  | b2f900c9df |
+`ClientMod/floor-test/.gitignore` |  | 07ebb1a51a |
+`ClientMod/floor-test/build.gradle` |  | 577847ed54 |
+`ClientMod/floor-test/fixture.cjs` |  | 55440008e5 |
+`ClientMod/floor-test/settings.gradle` |  | 85aea9c4af |
+`ClientMod/floor-test/src/main/java/check/FloorCheck.java` |  | 6a8611e9f5 |
+`ClientMod/floor-test/src/main/java/check/PackHost.java` |  | 69b0920b1c |
+`ClientMod/floor-test/src/main/java/check/VirtualPad.java` |  | 67f4fe72bc |
+`ClientMod/floor-test/src/main/resources/fabric.mod.json` |  | 6df42c3d6a |
+`ClientMod/neuron-cartridges.png` |  | 515e4ea15a |
+`ClientMod/neuron-menu.png` |  | a42952f868 |
+`ClientMod/neuron-themes.png` |  | bc2f103f0e |
+`ClientMod/proof/accessibility.png` |  | f07754ea84 |
+`ClientMod/proof/agility.png` |  | 65f147b3cf |
+`ClientMod/proof/archery.png` |  | 984a539902 |
+`ClientMod/proof/behavior.png` |  | facf031aec |
+`ClientMod/proof/cartridges.gif` |  | 69dd5ba042 |
+`ClientMod/proof/claymore.png` |  | e9456c0ab2 |
+`ClientMod/proof/controls.png` |  | 8ed6d7deb4 |
+`ClientMod/proof/empty.png` |  | ab4696aa1b |
+`ClientMod/proof/general.png` |  | bf5990f969 |
+`ClientMod/proof/health.gif` |  | 372fd193b8 |
+`ClientMod/proof/ice.png` |  | 35f4742fb1 |
+`ClientMod/proof/intro.png` |  | 4f2eb7146a |
+`ClientMod/proof/lock.png` |  | 0ac9b7505a |
+`ClientMod/proof/mastery.png` |  | 6ab0ff6a21 |
+`ClientMod/proof/orchid.png` |  | 1d29e9bf9c |
+`ClientMod/proof/party.png` |  | 032e2db127 |
+`ClientMod/proof/play.png` |  | 7b3a2d0e5c |
+`ClientMod/proof/profile.png` |  | c4fa4424b3 |
+`ClientMod/proof/red.png` |  | 8ffcb112a3 |
+`ClientMod/proof/results.txt` |  | 3ec3e07f57 |
+`ClientMod/proof/settings.png` |  | 0b36fa5e41 |
+`ClientMod/proof/skeleton.png` |  | aeba02578e |
+`ClientMod/proof/skill-trees.gif` |  | 4a5541f1bc |
+`ClientMod/proof/skin.png` |  | 63934eac8a |
+`ClientMod/proof/skull.png` |  | 2ed9f77108 |
+`ClientMod/proof/stun.png` |  | 0e16a888e2 |
+`ClientMod/proof/system.png` |  | 25116f61cc |
+`ClientMod/proof/vision.png` |  | c7754ccbcd |
 `ClientMod/protocol-spec.md` | 71d90f4c4e | aff3bdb572 | 71d90f4c4e
 `DEPLOYMENT.md` |  |  | d22a18ea4f
 `PLAN_AND_TODOS.md` | afecf6bfda | f11385a1b4 | 8ba85feff5
 `README.md` | cfc82bb054 | eb893304ea | 18595e03a7
 `SAODungeonServer/README.md` | e0d66126b4 | cc0f3d2e4a | e0d66126b4
-`SAODungeonServer/SCENES.md` |  | 3e308b76ba | 
-`SAODungeonServer/bridge/DungeonScenes.java` |  | 1053a711b8 | 
-`SAODungeonServer/example-scene/Resources/items/xyz.json` |  | 21c5c1301f | 
-`SAODungeonServer/example-scene/Resources/models/item/xyz.json` |  | 74bc9e0180 | 
-`SAODungeonServer/example-scene/Resources/sounds.json` |  | 142743a3b9 | 
-`SAODungeonServer/example-scene/Shaders/post_effect/dusk.json` |  | 9019203fb5 | 
-`SAODungeonServer/example-scene/Shaders/post_effect/ice.json` |  | 83d9f8dfff | 
-`SAODungeonServer/example-scene/Shaders/post_effect/red.json` |  | 5878d991e9 | 
-`SAODungeonServer/example-scene/floor_99.json` |  | 1d92bfbe51 | 
-`SAODungeonServer/example-scene/stage.json` |  | 4fa0c837dc | 
-`SAODungeonServer/paper/.gitignore` |  | 8c14e5ce2a | 
-`SAODungeonServer/paper/build.gradle` |  | 803b9c118b | 
-`SAODungeonServer/paper/settings.gradle` |  | 352dd051ba | 
-`SAODungeonServer/paper/src/main/java/org/projectcardinal/bridge/CardinalBridge.java` |  | 14bf172054 | 
-`SAODungeonServer/paper/src/main/java/org/projectcardinal/bridge/CardinalHttp.java` |  | 5e5cb3e9a0 | 
-`SAODungeonServer/paper/src/main/java/org/projectcardinal/bridge/ModFrames.java` |  | 6a38495348 | 
-`SAODungeonServer/paper/src/main/java/org/projectcardinal/bridge/ProxySwitch.java` |  | d7705d89d9 | 
-`SAODungeonServer/paper/src/main/resources/config.yml` |  | 380312f096 | 
-`SAODungeonServer/paper/src/main/resources/plugin.yml` |  | 0b15a17727 | 
-`SAODungeonServer/paper/src/test/java/org/projectcardinal/bridge/BridgeTest.java` |  | 95e070ecf0 | 
-`SAODungeonServer/paper/src/test/node/brain.cjs` |  | 0e684f13a6 | 
+`SAODungeonServer/SCENES.md` |  | 3e308b76ba |
+`SAODungeonServer/bridge/DungeonScenes.java` |  | 1053a711b8 |
+`SAODungeonServer/example-scene/Resources/items/xyz.json` |  | 21c5c1301f |
+`SAODungeonServer/example-scene/Resources/models/item/xyz.json` |  | 74bc9e0180 |
+`SAODungeonServer/example-scene/Resources/sounds.json` |  | 142743a3b9 |
+`SAODungeonServer/example-scene/Shaders/post_effect/dusk.json` |  | 9019203fb5 |
+`SAODungeonServer/example-scene/Shaders/post_effect/ice.json` |  | 83d9f8dfff |
+`SAODungeonServer/example-scene/Shaders/post_effect/red.json` |  | 5878d991e9 |
+`SAODungeonServer/example-scene/floor_99.json` |  | 1d92bfbe51 |
+`SAODungeonServer/example-scene/stage.json` |  | 4fa0c837dc |
+`SAODungeonServer/paper/.gitignore` |  | 8c14e5ce2a |
+`SAODungeonServer/paper/build.gradle` |  | 803b9c118b |
+`SAODungeonServer/paper/settings.gradle` |  | 352dd051ba |
+`SAODungeonServer/paper/src/main/java/org/projectcardinal/bridge/CardinalBridge.java` |  | 14bf172054 |
+`SAODungeonServer/paper/src/main/java/org/projectcardinal/bridge/CardinalHttp.java` |  | 5e5cb3e9a0 |
+`SAODungeonServer/paper/src/main/java/org/projectcardinal/bridge/ModFrames.java` |  | 6a38495348 |
+`SAODungeonServer/paper/src/main/java/org/projectcardinal/bridge/ProxySwitch.java` |  | d7705d89d9 |
+`SAODungeonServer/paper/src/main/resources/config.yml` |  | 380312f096 |
+`SAODungeonServer/paper/src/main/resources/plugin.yml` |  | 0b15a17727 |
+`SAODungeonServer/paper/src/test/java/org/projectcardinal/bridge/BridgeTest.java` |  | 95e070ecf0 |
+`SAODungeonServer/paper/src/test/node/brain.cjs` |  | 0e684f13a6 |
 `SAODungeonServer/velocity.toml.example` | 68fcbd97a2 | 04d13a8faf | 68fcbd97a2
 `SAOMainServer/PaperBridge/README.md` |  |  | 3d49ca2cfc
 `SAOMainServer/PaperBridge/build.gradle.kts` |  |  | 1141f2e240
@@ -287,7 +287,7 @@ Path | A | B | C
 `createHash.js` |  |  | 1f683c8c94
 `egC.js` | d460823684 | d460823684 | f05afbf376
 `index.js` | 1e60b14b08 | 2be5daff4c | 29147b0eda
-`instructions_for_team.md` | eadb3c9fa6 | 4ded12dfa3 | 
+`instructions_for_team.md` | eadb3c9fa6 | 4ded12dfa3 |
 `jsconfig.json` | 948771087e | 948771087e | 948771087e
 `lat.js` |  |  | c5230f4bb2
 `package-lock.json` | c4a3fd1857 | c4a3fd1857 | e0202197f6
@@ -310,8 +310,8 @@ Path | A | B | C
 `scripts/apply-floor-names.js` | 88eb9d0e75 | 88eb9d0e75 | 88eb9d0e75
 `scripts/backup-db.js` | f173eecabc | f173eecabc | f173eecabc
 `scripts/gen-secret.js` | 5f2223249b | 5f2223249b | 5f2223249b
-`scripts/neuron-key.js` |  | 5a847fdf61 | 
-`scripts/neuron-scene.js` |  | 3c41402b50 | 
+`scripts/neuron-key.js` |  | 5a847fdf61 |
+`scripts/neuron-scene.js` |  | 3c41402b50 |
 `scripts/validate-anchors.js` | 65ab54aba5 | 65ab54aba5 | 65ab54aba5
 `setup.sh` | 2259f6a211 | 2259f6a211 | 2259f6a211
 

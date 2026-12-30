@@ -1,6 +1,6 @@
 # Neuron 26.4
 
-The Kotlin/JVM Fabric client, Gradle project and tests live in [ProjectCardinal/Neuron](https://github.com/ProjectCardinal/Neuron). This directory holds installation instructions, the [protocol](protocol-spec.md), the [integration handoff](HANDOFF.md) and the [menu audit](MENU_AUDIT.md).
+The Kotlin/JVM Fabric client, Gradle project and tests live in [ProjectCardinal/Neuron](https://github.com/ProjectCardinal/Neuron). This directory holds installation instructions, the [protocol](../PROTOCOL_SPEC.md), the [integration handoff](HANDOFF.md) and the [menu audit](MENU_AUDIT.md).
 
 ![Neuron 26.4 title menu in Minecraft](neuron-menu.png)
 
@@ -93,7 +93,7 @@ Test world|localhost:25565
 
 Neuron records the verified public identity as a third field automatically. Existing three-field entries work with matching v2 networks. The file is local to this profile. Do not distribute your profile's trust records as a public server list. Addresses support ASCII DNS names and IPv4. Quick Play, direct connections, Realms and external transfer redirects remain unavailable.
 
-The selected cartridge checks Minecraft's server status after scrolling stops. **First Visit** indicates a compatible advertisement, **Link Ready** a matching remembered ID. Other states include **Synchronizing**, **Outdated**, **Incompatible**, **Identity Changed** and **Offline**. Server status can be missing or inaccurate. Connect still performs the full exchange. See the [public protocol](protocol-spec.md).
+The selected cartridge checks Minecraft's server status after scrolling stops. **First Visit** indicates a compatible advertisement, **Link Ready** a matching remembered ID. Other states include **Synchronizing**, **Outdated**, **Incompatible**, **Identity Changed** and **Offline**. Server status can be missing or inaccurate. Connect still performs the full exchange. See the [public protocol](../PROTOCOL_SPEC.md).
 
 Install the [Paper bridge](FLOOR_99.md#run-a-paper-node) on each backend and configure the [private Brain service](HANDOFF.md). Test proxy forwarding before opening a public endpoint. Ordinary Minecraft servers and older ProjectCardinal nodes will fail the link check.
 
@@ -105,7 +105,7 @@ Neuron sends the installed Fabric mod IDs, names and versions to the server afte
 
 After the server pack loads, a compatible node can send a dungeon-wide effect, prioritized room effects and positioned holograms. Neuron switches effects locally as you move. A boss phase can change one shader without replacing every hologram. Set **Accessibility → Motion → Distortion Effects** to zero for instant changes. Leaving the level clears the scene.
 
-Scene v2 supports 4,096 objects per snapshot and shows up to 128 nearby models within 128 blocks. See the [server setup, example pack and integration instructions](../SAODungeonServer/SCENES.md) and [public binary layout](protocol-spec.md#scene-v2). A connected game-node plugin is required.
+Scene v2 supports 4,096 objects per snapshot and shows up to 128 nearby models within 128 blocks. See the [server setup, example pack and integration instructions](../SAODungeonServer/SCENES.md) and [public binary layout](../PROTOCOL_SPEC.md#scene-v2). A connected game-node plugin is required.
 
 ## One character, many skills
 
