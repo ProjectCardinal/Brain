@@ -149,6 +149,17 @@ const MIGRATIONS = [
       db.exec('CREATE TABLE IF NOT EXISTS neuron_scenes (id TEXT PRIMARY KEY, definition TEXT NOT NULL)');
     },
   },
+  {
+    version: 5,
+    name: 'Durable replay receipts for signed requests',
+    up(db) {
+      db.exec(`CREATE TABLE IF NOT EXISTS signed_requests (
+        node TEXT NOT NULL, nonce TEXT NOT NULL, expiry INTEGER NOT NULL,
+        PRIMARY KEY(node, nonce)
+      ) WITHOUT ROWID;
+      CREATE INDEX IF NOT EXISTS request_expiry ON signed_requests(expiry);`);
+    },
+  },
 ];
 
 const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
@@ -190,6 +201,10 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
 
   // ---- migrations ----
   const currentVersion = db.prepare('PRAGMA user_version').get().user_version;
+  if (currentVersion > SCHEMA_VERSION) {
+    db.close();
+    throw new Error('Database is newer than this build');
+  }
   for (const m of MIGRATIONS) {
     if (m.version <= currentVersion) continue;
     tx(() => {
@@ -328,6 +343,13 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
     advancedProfiling,
     /** Runs fn inside a single transaction (joins an outer one if already inside). */
     transaction: tx,
+    claimNonce(node, nonce, expiry, now) {
+      return tx(() => {
+        db.prepare('DELETE FROM signed_requests WHERE expiry < ?').run(now);
+        return db.prepare('INSERT OR IGNORE INTO signed_requests VALUES (?,?,?)')
+          .run(node, nonce, expiry).changes === 1;
+      });
+    },
 
     // ---- items ----
     upsertItem(item) {
@@ -529,3 +551,4 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
 }
 
 module.exports = { openDatabase, DEFAULT_DB_PATH, SCHEMA_VERSION, MIGRATIONS };
+

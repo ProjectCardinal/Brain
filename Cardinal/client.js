@@ -12,6 +12,8 @@
  * NEVER give this secret to the Fabric client mod.
  */
 
+const { randomBytes } = require('node:crypto');
+const { signV2 } = require('./node-auth');
 const { sign } = require('./auth');
 const { CHANNEL } = require('./scenes');
 
@@ -28,6 +30,7 @@ function createClient({
   baseUrl = process.env.CARDINAL_URL || 'http://127.0.0.1:4928',
   secret = process.env.CARDINAL_SHARED_SECRET || '',
   node = 'main',
+  nodeKey = process.env.CARDINAL_NODE_SECRET || '',
   envelope = true,
   timeoutMs = 5000,
   fetchImpl = globalThis.fetch,
@@ -42,7 +45,14 @@ function createClient({
   async function request(method, path, body) {
     const raw = body === undefined ? '' : JSON.stringify(envelope ? { data: body } : body);
     const headers = { 'x-cardinal-node': node };
-    if (secret) {
+    if (nodeKey) {
+      const ts = String(Date.now());
+      const nonce = randomBytes(16).toString('hex');
+      headers['x-cardinal-timestamp'] = ts;
+      headers['x-cardinal-version'] = '2';
+      headers['x-cardinal-nonce'] = nonce;
+      headers['x-cardinal-signature'] = signV2(nodeKey, ts, node, nonce, method, path, raw);
+    } else if (secret) {
       const ts = nextTimestamp();
       headers['x-cardinal-timestamp'] = ts;
       headers['x-cardinal-signature'] = sign(secret, ts, raw, node);
@@ -51,6 +61,7 @@ function createClient({
 
     const res = await fetchImpl(baseUrl + path, {
       method,
+      redirect: 'error',
       headers,
       body: raw || undefined,
       signal: AbortSignal.timeout(timeoutMs),

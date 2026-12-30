@@ -26,6 +26,7 @@ const { PlayerRegistry, MAX_PLAYERS, NODES } = require('./server');
 const { getFloorSizeBlocks } = require('./anchors');
 const { generalSnapshot, spendGeneral } = require('./general');
 const { SKILL_TREE, trainWeapon, discover, masterySnapshot } = require('./skills');
+const httpAuth = require('./node-auth');
 const { createVerifier } = require('./auth');
 const { validateMods } = require('./neuron');
 const { stageStream, vitalsPacket } = require('./stage');
@@ -37,7 +38,7 @@ const TRANSFER_TTL_MS = 15_000;
 const RESERVED_VARS = new Set(['dualBladesHolderUuid']);
 const VAR_KEY_RE = /^[A-Za-z0-9_.-]{1,64}$/;
 const MAX_VAR_JSON_BYTES = 16 * 1024;
-const PLAYER_CREATE_FIELDS = ['uuid', 'username', 'displayname', 'currency', 'state', 'authority', 'floor'];
+const PLAYER_CREATE_FIELDS = ['uuid', 'username', 'displayname', 'currency', 'state', 'floor'];
 const ITEM_CREATE_FIELDS = ['internalId', 'itemname', 'maxcount', 'unique', 'category', 'crucibleId', 'tags'];
 
 class HttpError extends Error {
@@ -68,6 +69,9 @@ function createCardinal({
   registry = new PlayerRegistry(MAX_PLAYERS),
   secret = '',
   neuronKey = null,
+  nodeSecrets = null,
+  approvalSecret = '',
+  clock = Date.now,
   neuronBlockedMods = (process.env.NEURON_BLOCKED_MODS || '').split(','),
   dev = false,
   debugAuth = false,
@@ -76,6 +80,10 @@ function createCardinal({
   maxDungeonCol = 50_000,
 } = {}) {
   if (!db) throw new TypeError('createCardinal requires a database (see openDatabase()).');
+  const keys = nodeSecrets == null ? null : httpAuth.nodeKeys(nodeSecrets);
+  if (keys && (dev || secret)) throw new Error('Do not mix node keys with shared or development modes');
+  if (approvalSecret && ((keys && [...keys.values()].includes(approvalSecret)) || approvalSecret === secret))
+    throw new Error('Use an independent approval credential');
   const blockedMods = new Set(neuronBlockedMods.map(id => id.trim()).filter(Boolean));
   const pendingReports = new Map();
   const scenes = new Map();
@@ -194,19 +202,23 @@ function createCardinal({
   app.use(
     express.json({
       limit: '1mb',
+      inflate: false,
       verify: (req, _res, buf) => {
-        req.rawBody = buf.toString('utf8');
+        req.rawBody = keys ? buf : buf.toString('utf8');
       },
     }),
   );
 
-  const verify = createVerifier({
+  const verify = keys ? httpAuth.verifier(keys, db, clock) : createVerifier({
     secret,
     dev,
     onReject: debugAuth ? (reason) => log(`Auth rejected: ${reason}`, 'warn') : null,
   });
   app.use((req, res, next) => {
-    if (!verify(req, req.rawBody || '')) {
+    if (keys && (req.headers['transfer-encoding'] || Number(req.headers['content-length']) > 0) && !req.rawBody)
+      return res.status(415).json({error:'Require an uncompressed JSON body'});
+    if (!verify(req, req.rawBody || '') ||
+        (keys && !httpAuth.allowed(req.get('x-cardinal-node'), req.method, req.path))) {
       return res.status(403).json({ error: 'Forbidden: invalid server signature.' });
     }
     return next();
@@ -439,7 +451,7 @@ function createCardinal({
         throw err;
       }
       db.logAudit({ playerUuid: player.uuid, action: 'player.create', detail: { username: player.username }, source: source(req) });
-      log(`New player(${player.username}) with uuid:${player.uuid} has been registered/created.`);
+      log('Player registered.');
       res.status(201).json(player.toJSON());
     } catch (err) {
       next(err);
@@ -516,7 +528,7 @@ function createCardinal({
     }
   });
 
-  const identity = neuronKey && secret && !dev ? networkIdentity(neuronKey) : null;
+  const identity = neuronKey && (secret || keys) && !dev ? networkIdentity(neuronKey) : null;
   app.get('/internal/neuron/identity', (req, res) => {
     if (!identity) return res.status(503).json({ error: 'Neuron signing is disabled.' });
     if (!['main', 'dungeon'].includes(source(req))) return res.status(403).json({ error: 'Invalid game node.' });
@@ -588,12 +600,12 @@ function createCardinal({
 
   app.post('/internal/neuron/link', (req, res, next) => {
     try {
-      if (!neuronKey || !secret || dev) return res.status(503).json({ error: 'Neuron signing is disabled.' });
+      if (!identity) return res.status(503).json({ error: 'Neuron signing is disabled.' });
       const node = source(req);
       if (node !== 'main' && node !== 'dungeon') throw new HttpError(403, 'Invalid game node.');
       const data = payload(req);
       const { uuid, nonce, version, protocol } = data;
-      if (Object.keys(data).length !== 4 || version !== '26.4' || ![1, 2].includes(protocol) ||
+      if (Object.keys(data).length !== 4 || version !== '26.4' || !(keys ? [2] : [1, 2]).includes(protocol) ||
           typeof uuid !== 'string' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(uuid) ||
           typeof nonce !== 'string' || !/^[a-f0-9]{64}$/.test(nonce)) {
         throw new HttpError(400, 'Invalid Neuron challenge.');
@@ -615,7 +627,7 @@ function createCardinal({
 
   app.post('/internal/neuron/mods', (req, res, next) => {
     try {
-      if (!neuronKey || !secret || dev) return res.status(503).json({ error: 'Neuron signing is disabled.' });
+      if (!identity) return res.status(503).json({ error: 'Neuron signing is disabled.' });
       const node = source(req);
       const { uuid, nonce, mods } = payload(req);
       const pending = pendingReports.get(uuid);
@@ -756,7 +768,7 @@ function createCardinal({
       pendingReports.delete(uuid);
       db.logAudit({ playerUuid: uuid, action: 'player.delete', source: source(req) });
       const dualBlades = reconcileDualBladesHolder();
-      log(`Player uuid:${uuid} was removed.`, 'warn');
+      log('Player removed.', 'warn');
       res.json({ ok: true, deleted: true, uuid, dualBlades });
     } catch (err) {
       next(err);
@@ -892,13 +904,7 @@ function createCardinal({
       db.savePlayer(player);
       const token = crypto.randomBytes(24).toString('hex');
       db.createTransferToken(token, player.uuid, targetServer, TRANSFER_TTL_MS);
-      log(`A new transfer token (${token.slice(0, 6)}...) was created for ${player.uuid} -> ${targetServer}`);
-
-      const timer = setTimeout(() => {
-        const t = db.peekTransferToken(token);
-        if (t && !t.consumed) log(`Transfer token ${token.slice(0, 6)}... for ${targetServer} expired unused.`);
-      }, TRANSFER_TTL_MS + 100);
-      timer.unref?.();
+      log('Transfer prepared.');
 
       res.json({ token, targetServer, expiresInMs: TRANSFER_TTL_MS });
     } catch (err) {
@@ -923,7 +929,7 @@ function createCardinal({
         detail: { to: result.targetServer },
         source: source(req),
       });
-      log(`Player ${result.playerUuid} has been transported to ${result.targetServer} (token ${token.slice(0, 6)}...)`);
+      log('Transfer committed.');
       res.json({ ok: true, targetServer: result.targetServer, player: player ? player.toJSON() : null });
     } catch (err) {
       next(err);
@@ -1067,13 +1073,14 @@ function createCardinal({
   app.use((err, _req, res, _next) => {
     const status = err.status || (err instanceof RangeError || err instanceof TypeError ? 400 : 500);
     if (status >= 500) {
-      log(`Unhandled error: ${err.stack || err}`, 'error');
+      log('Unhandled Cardinal error', 'error');
       return res.status(500).json({ error: 'Internal Cardinal error' });
     }
-    return res.status(status).json({ error: err.message || 'Bad request' });
+    return res.status(status).json({ error: err.type === 'entity.parse.failed' ? 'Malformed JSON' : err.message || 'Bad request' });
   });
 
   return { app, db, registry, hydrate, saveAll, saveActive, reconcileDualBladesHolder };
 }
 
 module.exports = { createCardinal, HttpError, payload };
+
