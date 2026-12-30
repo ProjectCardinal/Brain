@@ -6,6 +6,32 @@ const {openDatabase}=require('../db');
 const {createCardinal}=require('../app');
 const {createClient}=require('../client');
 const {SKILL_TREE,masterySnapshot,trainWeapon}=require('../skills');
+const {generalSnapshot,spendGeneral}=require('../general');
+
+test('one shared budget, both sides of a join, and a bounded full graph',()=>{
+  const p={skills:new Map()};
+  const snapshot=()=>generalSnapshot(p,masterySnapshot(p));
+  const spend=(node,id='vitality')=>spendGeneral(p,snapshot(),{id,node});
+  assert.equal(snapshot().points,1);
+  assert.equal(spend(0),false);
+  assert.equal(spend(1,'unknown'),false);
+  assert.equal(spend(1),true);
+  assert.equal(spend(1,'strength'),false);
+  p.skills.set('archery_basics',{level:7,xp:0});
+  p.skills.set('iron_sword_basics',{level:8,xp:0});
+  assert.equal(snapshot().points,1);
+  assert.equal(spend(1),false);
+  assert.equal(spend(2),true);
+  for (const n of SKILL_TREE) p.skills.set(n.id,{level:1000,xp:0});
+  assert.equal(spend(4),false);
+  assert.equal(spend(3),true);
+  assert.equal(spend(4),true);
+  for(const t of snapshot().tracks) for(let n=1;n<=t.nodes.length;n++)
+    if(!t.owned.includes(n)) assert.ok(spend(n,t.id));
+  assert.equal(snapshot().points,0);
+  const full={v:2,sequence:500,trees:masterySnapshot(p),general:snapshot()};
+  assert.ok(Buffer.byteLength(JSON.stringify(full))<=16384);
+});
 
 test('all nine secrets are private and all visible graph edges resolve',()=>{
   const empty=masterySnapshot({skills:new Map()});

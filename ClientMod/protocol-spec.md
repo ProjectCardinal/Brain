@@ -154,9 +154,27 @@ The authenticated UUID owns one character. Weapon lines can all advance together
 ]}]}
 ```
 
-Use at most 16 trees with distinct IDs and 32 nodes per tree. Level ranges from 0 to 1000 and remaining XP from 0 to 99, zero at cap. Each tree has unique node IDs. Neuron calculates positions from dependencies and ignores old x and y hints. For ordinary nodes, at is the minimum weapon level and requires lists up to eight direct parent IDs within the same tree. All parents are required. A root has an empty list. Neuron places each child one row below its deepest parent. The server computes unlocked and remains authoritative. Packet order does not affect the prerequisite relationships. Cycles and unresolved edges invalidate the snapshot. Use short local icon keys. Unknown icons get a generic crystal. Only an owned hidden node may include `unique:true`. Omit at and requires on every unique, even after discovery. Older clients that require those fields should update with the bridge. Never send undiscovered nodes, hint placeholders, trigger conditions or links to them.
+Use at most 16 trees with distinct IDs and 32 nodes per tree. Level ranges from 0 to 1000 and remaining XP from 0 to 99, zero at cap. Each tree has unique node IDs. Neuron calculates positions from dependencies and ignores old x and y hints. For ordinary nodes, at is the minimum weapon level and requires lists up to eight direct parent IDs within the same tree. All parents are required. A root has an empty list. Neuron places each child one column to the right of its deepest parent. The server computes unlocked and remains authoritative. Packet order does not affect the prerequisite relationships. Cycles and unresolved edges invalidate the snapshot. Use short local icon keys. Unknown icons get a generic crystal. Only an owned hidden node may include `unique:true`. Omit at and requires on every unique, even after discovery. Older clients that require those fields should update with the bridge. Never send undiscovered nodes, hint placeholders, trigger conditions or links to them.
 
 Signed node request `POST /internal/neuron/mastery` takes uuid and nonce for a refresh. A training report adds weapon and an increasing positive hit sequence. The hit counter is separate from the outgoing snapshot sequence. Only the trusted game node may pass the optional feat for a qualifying hit. Brain calculates XP and ownership, then returns the channel and Base64 frame. The client has no grant or XP channel. See [the operator rules](HANDOFF.md#connected-skill-maps-and-hidden-uniques).
+
+### General attributes
+
+A mastery v2 snapshot may also contain a `general` object. Older snapshots open the first weapon track. The whole frame still fits in 16,384 bytes. A minimal fork and join looks like this.
+
+```json
+{"points":1,"next":15,"tracks":[{"id":"agility","name":"Agility","bonus":"+1% movement speed","nodes":[[10,0,0],[20,-10,1],[20,10,1],[30,0,2,3]],"owned":[1,2]}]}
+```
+
+Each slot contains signed x and y coordinates in tenths of a cell, then one to four parent slots in the same branch. Slot numbers start at 1. Parent 0 is the free shared origin. Other parents must precede the child. Coordinates are distinct within the map, in the range −200 to 200. The client accepts 1–8 tracks and 1–12 slots per track. The shipped six tracks each have ten slots. `points` is the unspent balance. `next` is the number of combined weapon levels until another point, or 0 at cap.
+
+**Client → node** sends up to 256 UTF-8 bytes on `projectcardinal:action`. A purchase uses the latest mastery sequence and a single slot.
+
+```json
+{"upgrade":{"sequence":23,"id":"agility","node":3}}
+```
+
+Route this directly to signed `POST /internal/neuron/mastery` with the authenticated uuid, nonce and nested upgrade. It works without a stage. Never forward client training reports, amounts or identity fields. Brain checks the current sequence, ownership, prerequisites and points. It saves before acknowledging. The returned mastery frame advances the sequence and contains `general.accepted` plus refreshed ownership and balance, even for rejected or stale selections. Refresh and hit frames omit the acknowledgement. The bridge applies the confirmed bonuses described in [the handoff](HANDOFF.md#connected-skill-maps-and-hidden-uniques).
 
 ## Status v1
 

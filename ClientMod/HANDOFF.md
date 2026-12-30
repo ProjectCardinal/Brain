@@ -39,7 +39,20 @@ The starting balance is 10 XP per qualifying hit, 100 XP per level and a limit o
 
 ## Connected skill maps and hidden uniques
 
-All three branches belong to the same player. [Brain's definitions](../Cardinal/skills.js) supply icons, descriptions, stable skill IDs, prerequisites and thresholds. Neuron builds the layout from these dependencies. For example, Swordcraft branches into Horizontal Arc and Footwork. Light Blade requires both and level 520. Its node shows the number of learned parents and each parent's state. Earned uniques sit apart from the ordinary paths. Neuron assigns one bone per tree. Sword follows C5 to the right humerus, Archery follows C6 to the left radius and Claymore follows L2 to the right femur. These are interface routes. They do not imply cross-weapon unlocks. SkillBone reserves these assignments for the matching tree IDs in the snapshot and distributes any other IDs in sorted order over the remaining bones, up to 16 total. The overview and side index use the same assignments. Inside the selected bone, Neuron lays out skills by dependency depth and sibling order. Only links between skill icons express prerequisites. No anatomical coordinates, effects, assets or new packet fields are required. See the [fork and merge example](protocol-spec.md#weapon-mastery-v2). Weapon XP, prerequisite unlocks, unique ownership and the graph are implemented. The combat effects described below are designs for later game-node handlers. A visible node cannot authorize a combat action.
+The General map opens first. [General definitions](../Cardinal/general.js) describe six branches with ten nodes each. Every player receives one point and earns another every 15 combined weapon levels. The maximum lifetime budget is 60. Each node costs one point and each parent must be learned. Count existing weapon levels on first login. An owned node is a permanent player_skills row with ID `general_<track>_<slot>`, level 1 and XP 0. Keep slot IDs stable across releases. Points are derived from weapon levels minus purchased slots, so no migration or per-class save is needed.
+
+| Attribute | Paper bonus per node |
+| --- | --- |
+| Strength | +0.25 attack damage |
+| Agility | +1% movement speed |
+| Vitality | +1 max health |
+| Dexterity | +2% attack speed |
+| Defence | +1 armour |
+| Stability | +0.02 knockback resistance |
+
+Deploy Brain, the Paper bridge and Neuron together for the [General purchase protocol](protocol-spec.md#general-attributes). The bridge applies one transient modifier per attribute on the main thread and refreshes on respawn. Repeated frames replace the same modifier. Custom game nodes must enforce equivalent bonuses themselves. For custom HP, include Vitality in the server's max HP before sending status. Check actual attribute values on Paper before production deployment.
+
+[Weapon definitions](../Cardinal/skills.js) still control the same player's Sword, Archery and Claymore progress. Neuron places every node to the right of its last parent. For instance, Light Blade requires Horizontal Arc and Footwork at Sword level 520. Discovered uniques sit apart with no prerequisite links. See the [fork and merge example](protocol-spec.md#weapon-mastery-v2). The weapon effects described below are designs for game-node handlers. A visible skill never authorizes combat actions.
 
 For a local test without Minecraft run `node --test Cardinal/test/skill-map.test.js Cardinal/test/stage.test.js` from Brain. This exercises actual signed HTTP requests and an in-memory SQLite database. The [Floor 99 walkthrough](FLOOR_99.md) exercises the rendered graphs.
 

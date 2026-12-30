@@ -24,6 +24,7 @@ const {
 const { Player } = require('./player');
 const { PlayerRegistry, MAX_PLAYERS, NODES } = require('./server');
 const { getFloorSizeBlocks } = require('./anchors');
+const { generalSnapshot, spendGeneral } = require('./general');
 const { SKILL_TREE, trainWeapon, discover, masterySnapshot } = require('./skills');
 const { createVerifier } = require('./auth');
 const { validateMods } = require('./neuron');
@@ -672,7 +673,9 @@ function createCardinal({
             requirePlayer(uuid).ownerNode !== session.node) throw new HttpError(409,'No approved stage session.');
         if (operation === 'mastery') {
           const player = requirePlayer(uuid);
-          const {weapon,sequence,feat} = payload(req);
+          const {weapon,sequence,feat,upgrade} = payload(req);
+          if (upgrade !== undefined && (weapon !== undefined || sequence !== undefined || feat !== undefined))
+            throw new HttpError(400,'Cannot combine spending with a hit.');
           if (feat !== undefined && !((weapon==='sword' && feat==='critical_health') ||
               (weapon==='archery' && feat==='long_range') || (weapon==='claymore' && feat==='plunge')))
             throw new HttpError(400,'Invalid combat event.');
@@ -691,8 +694,27 @@ function createCardinal({
             }
             session.lastHit = sequence;
           }
+          const trees=masterySnapshot(player);
+          let general=generalSnapshot(player,trees);
+          if (upgrade !== undefined) {
+            // A stale, repeated or invalid purchase only returns a refreshed snapshot.
+            let accepted=false;
+            if (session.masteryRevision && upgrade?.sequence===session.masteryRevision) {
+              const previous=player.skills;
+              player.skills=new Map(previous);
+              try {
+                accepted=spendGeneral(player,general,upgrade);
+                if (accepted) db.savePlayer(player);
+                else player.skills=previous;
+              } catch (err) {
+                player.skills=previous;
+                throw err;
+              }
+            }
+            general={...generalSnapshot(player,trees),accepted};
+          }
           session.masteryRevision=(session.masteryRevision ?? 0)+1;
-          const message = {v:2,sequence:session.masteryRevision,trees:masterySnapshot(player)};
+          const message = {v:2,sequence:session.masteryRevision,trees,general};
           return res.json({channel:'projectcardinal:mastery',frame:Buffer.from(JSON.stringify(message)).toString('base64')});
         }
         if (operation === 'vitals') return res.json(vitalsPacket(definition));

@@ -16,6 +16,8 @@ import org.bukkit.entity.Enemy;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.Material;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Tag;
 import org.bukkit.persistence.PersistentDataType;
@@ -137,6 +139,12 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         var copy=bytes.clone();
         enqueue(s,()->{
             var request=JsonParser.parseString(new String(copy,java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            // Never pass client-supplied hit reports, UUIDs or stat values to Brain.
+            if (request.has("upgrade")) {
+                var data=request.getAsJsonObject("upgrade");
+                mastery(s,Map.of("uuid",s.uuid,"nonce",s.nonce,"upgrade",data));
+                return;
+            }
             var result=api.call("/internal/neuron/action",Map.of("uuid",s.uuid,"nonce",s.nonce,"request",request));
             String id=result.get("action").getAsString();
             onMain(s,()->handler.accept(p,id));
@@ -188,7 +196,10 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     }
 
     @Override public void onDisable() {
-        sessions.values().forEach(this::release);
+        for (var s:sessions.values()) {
+            if (s.player!=null && s.player.isOnline()) applyGeneral(s.player,Map.of());
+            release(s);
+        }
         workers.shutdown();
     }
 
@@ -228,7 +239,46 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     }
     private void mastery(Session s,Map<String,?> body) throws Exception {
         var result=api.call("/internal/neuron/mastery",body);
-        send(s,MASTERY,result.get("frame").getAsString());
+        String encoded=result.get("frame").getAsString();
+        var frame=JsonParser.parseString(new String(Base64.getDecoder().decode(encoded),
+                java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+        if(frame.has("general")) {
+            var ranks=new HashMap<String,Integer>();
+            for(var row:frame.getAsJsonObject("general").getAsJsonArray("tracks")) {
+                var track=row.getAsJsonObject();
+                ranks.put(track.get("id").getAsString(),Math.min(10,track.getAsJsonArray("owned").size()));
+            }
+            onMain(s,()->applyGeneral(s.player,ranks));
+        }
+        send(s,MASTERY,encoded);
+    }
+
+    @EventHandler public void respawn(PlayerRespawnEvent event) {
+        var s=sessions.get(event.getPlayer().getUniqueId());
+        if(s!=null && s.player==event.getPlayer() && s.ready && !s.closed) refreshMastery(s.player);
+    }
+
+    private static void applyGeneral(Player p,Map<String,Integer> ranks) {
+        bonus(p,ranks,"strength",Attribute.ATTACK_DAMAGE,.25,false);
+        bonus(p,ranks,"agility",Attribute.MOVEMENT_SPEED,.01,true);
+        bonus(p,ranks,"vitality",Attribute.MAX_HEALTH,1,false);
+        bonus(p,ranks,"dexterity",Attribute.ATTACK_SPEED,.02,true);
+        bonus(p,ranks,"defence",Attribute.ARMOR,1,false);
+        bonus(p,ranks,"stability",Attribute.KNOCKBACK_RESISTANCE,.02,false);
+    }
+
+    private static void bonus(Player p,Map<String,Integer> ranks,String id,Attribute type,double step,boolean percent) {
+        var stat=p.getAttribute(type);
+        if(stat==null) return;
+        var key=new NamespacedKey("projectcardinal","general_"+id);
+        double amount=step*ranks.getOrDefault(id,0);
+        var current=stat.getModifier(key);
+        if(current!=null) {
+            if(current.getAmount()==amount) return;
+            stat.removeModifier(key);
+        }
+        if(amount>0) stat.addTransientModifier(new AttributeModifier(key,amount,
+                percent ? AttributeModifier.Operation.MULTIPLY_SCALAR_1 : AttributeModifier.Operation.ADD_NUMBER));
     }
 
     private static final NamespacedKey WEAPON=NamespacedKey.fromString("projectcardinal:weapon");

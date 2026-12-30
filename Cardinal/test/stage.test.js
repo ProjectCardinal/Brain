@@ -77,7 +77,17 @@ test('signed main to dungeon handover, stale quit, stage and action isolation', 
   for (let i=1;i<=11;i++) await main.mastery(uuid,a.challenge,'sword',i);
   await assert.rejects(main.mastery(uuid,a.challenge,'sword',11),{status:409});
   await assert.rejects(main.mastery(uuid,a.challenge,'archer',12),{status:400});
-  await main.mastery(uuid,a.challenge,'archery',12);
+  const decode=packet=>JSON.parse(Buffer.from(packet.frame,'base64'));
+  const start=decode(await main.mastery(uuid,a.challenge,'archery',12));
+  assert.equal(start.general.points,1);
+  const request={sequence:start.sequence,id:'agility',node:1};
+  await assert.rejects(dungeon.upgrade(uuid,a.challenge,request),{status:409});
+  const bought=decode(await main.upgrade(uuid,a.challenge,request));
+  assert.equal(bought.general.accepted,true);
+  assert.equal(bought.general.points,0);
+  assert.equal(decode(await main.upgrade(uuid,a.challenge,request)).general.accepted,false);
+  const latest=decode(await main.mastery(uuid,a.challenge));
+  assert.equal(decode(await main.upgrade(uuid,a.challenge,{...request,sequence:latest.sequence,node:2})).general.accepted,false);
   const sync=await main.stage(uuid,a.challenge,sample);
   const vitals={hp:3595,maxHp:4000,level:16,clock:17000,stunTicks:30,
     party:[{name:'Reed',hp:70,maxHp:100}],cursors:[{uuid,kind:'criminal'}]};
@@ -100,7 +110,8 @@ test('signed main to dungeon handover, stale quit, stage and action isolation', 
   await assert.rejects(dungeon.action(uuid,b.challenge,{revision:1,action:'scout'}));
   await assert.rejects(main.mastery(uuid,a.challenge,'sword',13),{status:409});
   const packet=await dungeon.mastery(uuid,b.challenge,'claymore',1);
-  const trees=JSON.parse(Buffer.from(packet.frame,'base64')).trees;
+  const {trees,general}=decode(packet);
+  assert.deepEqual(general.tracks.find(t=>t.id==='agility').owned,[1]);
   assert.deepEqual(trees.map(x=>[x.level,x.xp]),[[1,10],[0,10],[0,10]]);
   assert.equal((await dungeon.action(uuid,b.challenge,{revision:1,action:'examine'})).kind,'button');
   await dungeon.post(route+'release',{uuid,lease:b.lease});
@@ -110,5 +121,6 @@ test('signed main to dungeon handover, stale quit, stage and action isolation', 
   restored.hydrate();
   const player=restored.registry.getByUuid(uuid);
   assert.deepEqual(require('../skills').masterySnapshot(player),trees);
+  assert.deepEqual(player.skills.get('general_agility_1'),{level:1,xp:0});
   assert.equal(db.loadPlayers().length,1);
 });

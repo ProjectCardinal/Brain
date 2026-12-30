@@ -47,7 +47,17 @@ const server = brain.app.listen(0, '127.0.0.1', async () => {
           for (let i=0;i<hits;i++) progress=await client.mastery(uuid,challenge,weapon,++seq,
             weapon==='archery' && i===hits-1 ? 'long_range' : undefined);
         }
+        // Seed a few learned paths via the same validated purchases used by the client.
+        for(const [id,count] of [['strength',5],['vitality',4],['defence',2],['stability',1],['dexterity',3]]) {
+          for(let node=1;node<=count;node++) {
+            const {sequence}=JSON.parse(Buffer.from(progress.frame,'base64'));
+            progress=await client.upgrade(uuid,challenge,{id,node,sequence});
+          }
+        }
         reply(progress.frame);
+      } else if (command === 'upgrade') {
+        const {upgrade}=JSON.parse(Buffer.from(data,'base64'));
+        reply((await client.upgrade(uuid,challenge,upgrade)).frame);
       } else if (command === 'outdoors') {
         const clear=await client.post('/internal/neuron/scene',{uuid,nonce:challenge.subarray(1).toString('hex'),
           command:{action:'CLEAR_SCENE',instanceId:'test_run'}});

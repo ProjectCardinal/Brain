@@ -35,11 +35,12 @@ public final class FloorCheck implements ClientModInitializer {
     private Process node;
     private PackHost host;
     private VirtualPad pad;
+    private int purchaseWait;
     private volatile boolean offered, loaded, actionAccepted;
     private volatile Throwable failure;
     private BufferedReader output;
     private PrintWriter input;
-    private int ticks, playing, skillFrames, anatomyFrames, settle;
+    private int ticks, playing, skillFrames, settle;
     private boolean started;
     private byte[] hello;
 
@@ -102,6 +103,11 @@ public final class FloorCheck implements ClientModInitializer {
             }
         });
         ServerPlayNetworking.registerGlobalReceiver(Stage.INSTANCE.getACTION(), (packet,ctx) -> {
+            if (JsonParser.parseString(new String(packet.getBytes(),java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject().has("upgrade")) {
+                var frame=request("upgrade",packet.getBytes()).getAsString();
+                ServerPlayNetworking.send(ctx.player(),new Stage.Progress(Base64.getDecoder().decode(frame)));
+                return;
+            }
             var result = request("action",packet.getBytes()).getAsJsonObject();
             System.out.println("FLOORCHECK action " + result.get("action"));
             actionAccepted="examine".equals(result.get("action").getAsString());
@@ -222,56 +228,51 @@ public final class FloorCheck implements ClientModInitializer {
         // Count the cinematic and input checks from delivery, not from world generation.
         if (playing==1 && (!Stage.INSTANCE.getStatus().equals("Revision 1") || Stage.INSTANCE.getMastery()==null)) return;
         if (playing>=124 && playing<134 && (!mc.isWindowActive() || Stage.INSTANCE.getFilming())) return;
-        if (playing==238 && mc.gui.screen() instanceof SkillMap map && skillFrames<136) {
-            if (skillFrames==12) Screenshot.grab(mc.gameDirectory,"skeleton.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
-            if (skillFrames==13 && anatomyFrames<88) {
-                int split=map.width-Math.clamp(map.width/3,115,180);
-                int n=anatomyFrames++;
-                double center=split/2.0;
-                var right=new net.minecraft.client.input.MouseButtonEvent(center,65,new net.minecraft.client.input.MouseButtonInfo(org.lwjgl.sdl.SDLMouse.SDL_BUTTON_RIGHT,0));
-                if (n>=9 && n<17) map.mouseScrolled(center,38,0,1);
-                if (n==18) {
-                    var pan=new net.minecraft.client.input.MouseButtonEvent(22,68,new net.minecraft.client.input.MouseButtonInfo(org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LEFT,0));
-                    map.mouseClicked(pan,false);
-                    map.mouseDragged(pan,0,24);
-                    map.mouseReleased(pan);
-                }
-                if (n==28) map.mouseClicked(right,false);
-                if (n>=28 && n<48) map.mouseDragged(right,3.65,0);
-                if (n>=56 && n<76) map.mouseDragged(right,-3.65,0);
-                if (n==76) map.mouseReleased(right);
-                if (n>=77 && n<85) map.mouseScrolled(center,38,0,-1);
-                if (!map.getFocusedTreeId().isEmpty()) throw new AssertionError("Model inspection selected a skill");
-                Screenshot.grab(mc.gameDirectory,"anatomy-"+(100+n)+".png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
-                return;
+        if (playing==238 && mc.gui.screen() instanceof SkillMap map && skillFrames<168) {
+            int split=map.width-Math.clamp(map.width/3,115,178);
+            int row=Math.clamp((map.height-67)/8,18,26);
+            int n=skillFrames++;
+            var general=Stage.INSTANCE.getMastery().getGeneral();
+            if (general==null || general.getPicks().size()!=60) throw new AssertionError("General missing");
+            if (n==10) Screenshot.grab(mc.gameDirectory,"general.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
+            if (n==16) {
+                if(!general.canBuy("agility",1)) throw new AssertionError("Agility not available");
+                map.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT,0,0,false));
             }
-            if (skillFrames==16) {
-                int split=map.width-Math.clamp(map.width/3,115,180);
-                double scale=Math.min((map.height-80)/500.0,(split-30)/390.0);
-                double x=split/2.0-55*scale, y=(map.height-1)/2.0-116*scale;
-                if (!map.mouseScrolled(x,y,0,1)) throw new AssertionError("Cannot zoom skeleton");
-            }
-            if (skillFrames==22 || skillFrames==52 || skillFrames==107) {
-                int split=map.width-Math.clamp(map.width/3,115,180);
-                double scale=Math.min((map.height-80)/500.0,(split-30)/390.0);
-                boolean bone=skillFrames==22;
-                double x=bone ? split/2.0-55*scale : split+35;
-                double y=bone ? (map.height-1)/2.0-116*scale : skillFrames==52 ? 57 : 70;
-                var click=new net.minecraft.client.input.MouseButtonEvent(x,y,new net.minecraft.client.input.MouseButtonInfo(org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LEFT,0));
+            if (n==25) Screenshot.grab(mc.gameDirectory,"agility.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
+            if (n==28) {
+                var click=new net.minecraft.client.input.MouseButtonEvent(104,map.height-19,new net.minecraft.client.input.MouseButtonInfo(org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LEFT,0));
                 map.mouseClicked(click,false);
                 map.mouseReleased(click);
-                String expected=skillFrames==52 ? "archery" : "sword";
-                if (!map.getFocusedTreeId().equals(expected)) throw new AssertionError("Cannot select "+expected);
             }
-            if (skillFrames==85) {
+            if (n==45) {
+                // Wait for the server acknowledgement independently of render speed.
+                if (!general.getPicks().get("agility_1").getSlot().getOwned() && ++purchaseWait<=100) {
+                    skillFrames--;
+                    return;
+                }
+                if (!general.getPicks().get("agility_1").getSlot().getOwned() || !general.canBuy("agility",2) ||
+                    !Boolean.TRUE.equals(general.getAccepted())) throw new AssertionError("Spend did not round-trip");
+                System.out.println("FLOORCHECK General purchase and prerequisite passed");
+                if (!map.mouseScrolled(split/2.0,100,0,1)) throw new AssertionError("Cannot zoom map");
+            }
+            if (n==53) map.mouseScrolled(split/2.0,100,0,-1);
+            if (n==61 || n==94 || n==141) {
+                boolean archery=n==94;
+                double y=33+row*(archery ? 2.5 : 1.5);
+                var click=new net.minecraft.client.input.MouseButtonEvent(split+32,y,new net.minecraft.client.input.MouseButtonInfo(org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LEFT,0));
+                map.mouseClicked(click,false);
+                map.mouseReleased(click);
+                if (!map.getFocusedTreeId().equals(archery?"archery":"sword")) throw new AssertionError("Weapon selection");
+            }
+            if (n==121) {
                 map.onClose();
-                if (!map.getFocusedTreeId().isEmpty() || mc.gui.screen()!=map) throw new AssertionError("Cannot return to skeleton");
+                if (!map.getFocusedTreeId().isEmpty() || mc.gui.screen()!=map) throw new AssertionError("Cannot return to General");
             }
-            String frame="skeleton-"+(100+skillFrames++)+".png";
-            Screenshot.grab(mc.gameDirectory,frame,mc.gameRenderer.mainRenderTarget(),1,msg->{});
+            Screenshot.grab(mc.gameDirectory,"tracks-"+(100+n)+".png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
             return;
         }
-        // Wait for the camera to reach the selected bone before capturing the skill icons.
+        // Let the zoom finish before capturing the weapon track.
         if (playing==247 || playing==257) {
             if (++settle<10) return;
             settle=0;
@@ -311,8 +312,8 @@ public final class FloorCheck implements ClientModInitializer {
             System.out.println("FLOORCHECK "+expected+" + model at "+mc.player.position());
         }
         if (playing==126 && pad!=null) pad.lock(true);
-        if (playing==128 && pad!=null) pad.lock(false);
-        if (playing==129) {
+        if (playing==131 && pad!=null) pad.lock(false);
+        if (playing==132) {
             if(pad==null) TargetLock.INSTANCE.toggle(mc,false);
             if (TargetLock.INSTANCE.getTarget()==null) throw new AssertionError("No hostile target at age "+Stage.INSTANCE.getAge()+", focus="+mc.isWindowActive()+", yaw="+mc.player.getYRot()+", paused="+mc.isPaused());
             System.out.println("FLOORCHECK acquired hostile target");

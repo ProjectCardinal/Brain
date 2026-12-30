@@ -22,7 +22,7 @@ Neuron saves the choice locally in `config/neuron-theme.txt`. Later launches go 
 
 See the [skin preview](proof/skin.png), [accessibility overview](proof/accessibility.png), [keyboard](proof/controls.png) and [behavior settings](proof/behavior.png). The [menu and button audit](MENU_AUDIT.md) lists modified, inaccessible and unmodified controls, including conditional entries.
 
-**Accessibility** keeps the player on the left and groups the 24 Minecraft options on the right. The player fades into a skeleton in the selected theme. Hover or use Tab to focus on an area. Select **All categories** or press Escape to return to the overview. **Back** or Escape from the overview fades back to the player. Set **Motion → Distortion Effects** to zero to skip the fades and zoom.
+**Accessibility** keeps the player on the left and groups the 24 Minecraft options on the right. The player fades into Minecraft’s skeleton. The preview uses the current resource pack’s skeleton texture. Hover or use Tab to focus on an area. Select **All categories** or press Escape to return to the overview. **Back** or Escape from the overview fades back to the player. Set **Motion → Distortion Effects** to zero to skip the fades and zoom.
 
 **Skin** previews your profile's wide or slim model. Hover over a layer or focus it with the keyboard to turn the player toward that detail. **Cape** shows the back, sleeves and pant legs show their respective sides, and **Hat** and **Jacket** face forward. Toggle any layer to see it change. The cape appears only if your profile supplies one. The preview holds the last angle when you move away. Drag or use the arrows for manual rotation, or choose **Front** to reset. Zero Distortion Effects switches views instantly. Main hand changes your preference and highlights the selected arm.
 
@@ -109,13 +109,15 @@ Scene v2 supports 4,096 objects per snapshot and shows up to 128 nearby models w
 
 ## One character, many skills
 
-Press **M → Skill trees**. Sword, Archery and Claymore each have their own level and progress toward the next level. Select a weapon to see the skills you have learned and the requirements for the others. You can use a bow after training with a sword and keep every sword level. Equipping an item does not select a class or change your character.
+Press **M → Skill trees** to open the General map. Strength, Agility, Vitality, Dexterity, Defence and Stability apply across all weapons. The centre star is free. Follow a line to a node marked with a plus, select it, then choose **Spend 1 pt**. A node with two incoming paths needs both parents. Purchases are permanent on this character. You start with one point and gain one for every 15 total weapon levels, up to 60 points including spent points.
 
-The [spinal map](proof/skeleton.png) places one tree on each marked bone. Sword occupies the right humerus, Archery the left radius and Claymore the right femur. Each route starts at a vertebra. Select a bone, its label or an entry in the Skill Index to zoom into its tree. Right-drag to turn the skeleton. Use the wheel or + and - to zoom, left-drag empty space to pan and choose Fit to reset the current view.
+![General attribute map](proof/general.png)
 
-In the close-up, hover or select a skill to trace its prerequisites. When paths converge, learn all parent skills and reach the required level. Padlocks mark unlearned skills. Gold skills sit apart and keep their unlock conditions hidden. The side list lets you switch bones directly. Scroll over the list for more trees or over a long description to read it. Skeleton or Escape returns to the body. Set Distortion Effects to zero to skip automatic motion.
+[Watch the in-game purchase and weapon transitions](proof/skill-trees.gif)
 
-Use arrows or the D-pad to choose a bone, then Enter or Cross to open it. In a tree, arrows or the D-pad move between skills. Q/E and L1/R1 switch trees.
+Select Sword, Archery or Claymore on the right to zoom through the map into a horizontal track. Progress runs from left to right. Hover or select a skill to trace its prerequisites. Weapon skills unlock through training and cost no General points. Discovered uniques have a separate gold lane and keep their requirements hidden. Each weapon keeps its progress when you switch.
+
+Scroll or use + and − to zoom, drag to pan and use **Fit** to reset. Scroll long descriptions or the side list separately. Use the arrows or D-pad to select a node and Enter or Cross to buy it. Q/E and L1/R1 change tracks. **General** or Escape returns to your previous map view. Zero Distortion Effects skips the zoom animation. Older servers without General data open directly on a weapon track.
 
 ![Sword map showing two paths converging at Light Blade](proof/mastery.png)
 
