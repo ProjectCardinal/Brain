@@ -1,5 +1,7 @@
 # What can change after Neuron ships
 
+The [wardrobe release](WARDROBE.md) supersedes the earlier proposals below for sockets, short pose tracks, combat overlays, server panel templates, death and installation. Use the current protocol for field limits. A new rig topology or an executable authoring format still needs a client update.
+
 Treat the client as the renderer and input layer. Brain owns the rules, a linked Paper node owns the world and distributes the pack, and the player keeps final control of comfort settings. Keep damage, equipment eligibility, cost, hit timing, progression and ownership on the server. A label never grants an ability.
 
 ## Content the current client understands

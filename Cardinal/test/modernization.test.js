@@ -32,7 +32,7 @@ async function cluster(t) {
   state.open = async () => {
     await close();
     db = openDatabase(file);
-    const core = createCardinal({db, nodeSecrets, approvalSecret, neuronKey, clock:()=>Date.now()+state.offset});
+    const core = createCardinal({db, nodeSecrets, approvalSecret, neuronKey, clock:()=>(state.fixedTime ?? Date.now())+state.offset});
     core.hydrate();
     server = core.app.listen(0, '127.0.0.1');
     await once(server, 'listening');
@@ -136,8 +136,13 @@ test('verified lease, v2, single-use challenge, expiry, rate and cross-session b
   await c.main.neuronMods(uuid,valid,report);
   await assert.rejects(c.main.neuronMods(uuid,valid,report),{status:409});
   await assert.rejects(c.main.mastery(randomUUID(),valid),{status:409});
+  // Use the injected server clock. Real HTTP scheduling may exceed this window on a busy host.
+  c.fixedTime=Date.now();
   await assert.rejects(c.main.action(uuid,valid,{id:'absent',revision:1}),{status:409});
+  c.fixedTime+=149;
   await assert.rejects(c.main.action(uuid,valid,{id:'absent',revision:1}),{status:429});
+  c.fixedTime+=1;
+  await assert.rejects(c.main.action(uuid,valid,{id:'absent',revision:1}),{status:409});
 });
 
 test('approved changes are isolated and persist along with equipment and proficiency',async t=>{

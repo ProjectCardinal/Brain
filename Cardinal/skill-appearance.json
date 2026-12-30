@@ -85,6 +85,7 @@
   },
   "skills": {
     "horizontal_arc": {
+      "model": "crescent",
       "effects": [
         "Attack • Frontal sweep"
       ]

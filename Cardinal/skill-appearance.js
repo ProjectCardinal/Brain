@@ -9,6 +9,7 @@ function validateStyle(style) {
   const valid = {
     item: v => typeof v === 'string' && item.test(v),
     texture: v => typeof v === 'string' && /^[a-z0-9_-]{1,64}$/.test(v),
+    model: v => typeof v === 'string' && /^[a-z0-9_-]{1,64}$/.test(v),
     holder: v => typeof v === 'string' && /^#[\da-f]{6}$/i.test(v),
     label: v => typeof v === 'string' && line.test(v),
     effects: v => Array.isArray(v) && v.length <= 4 && v.every(x => typeof x === 'string' && line.test(x)),

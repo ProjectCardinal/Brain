@@ -49,7 +49,8 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     private CardinalHttp api;
     private volatile String status;
     private String dungeon;
-    private boolean stage, velocity;
+    private boolean stage, velocity, canon;
+    private static final String INSTALL="projectcardinal:install";
     private BiConsumer<Player,String> handler=(player,id)->player.sendMessage(Component.text("Selected "+id));
 
     @Override public void onEnable() {
@@ -60,6 +61,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         api=new CardinalHttp(getConfig().getString("brain"),getConfig().getString("node"),System.getenv("CARDINAL_NODE_SECRET"));
         dungeon=getConfig().getString("scene","");
         stage=getConfig().getBoolean("stage");
+        canon=getConfig().getBoolean("CANON",false);
         for (var pack:getConfig().getMapList("packs")) {
             String url=String.valueOf(pack.get("url")), hash=String.valueOf(pack.get("sha1"));
             UUID id=UUID.fromString(String.valueOf(pack.get("id")));
@@ -69,6 +71,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             packs.add(new Pack(id,url,HexFormat.of().parseHex(hash)));
         }
         var messenger=getServer().getMessenger();
+        messenger.registerOutgoingPluginChannel(this,INSTALL);
         if (velocity) messenger.registerOutgoingPluginChannel(this,"BungeeCord");
         for (var c:List.of(LINK,SCENE,STAGE,MASTERY,VITALS,"projectcardinal:panel")) messenger.registerOutgoingPluginChannel(this,c);
         for (var c:List.of(LINK,MODS,ACTION)) messenger.registerIncomingPluginChannel(this,c,this);
@@ -167,6 +170,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         if(s==null || s.closed || !s.approved()) {p.kick(Component.text("Neuron configuration required."));return;}
         s.player=p;
         for (var pack:packs) s.pending.add(pack.id);
+        progress(s);
         for (var pack:packs) p.addResourcePack(pack.id,pack.url,pack.hash,"ProjectCardinal assets",true);
         if (s.pending.isEmpty()) ready(s);
         else getServer().getScheduler().runTaskLater(this,()->{
@@ -179,11 +183,43 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         if (s==null || s.player!=event.getPlayer() || !s.pending.contains(event.getID())) return;
         switch(event.getStatus()) {
             case ACCEPTED, DOWNLOADED -> { }
-            case SUCCESSFULLY_LOADED -> { s.pending.remove(event.getID()); if(s.pending.isEmpty()) ready(s); }
+            case SUCCESSFULLY_LOADED -> {
+                s.pending.remove(event.getID());
+                progress(s);
+                if(s.pending.isEmpty()) ready(s);
+            }
             default -> s.player.kick(Component.text("Required resource pack failed."));
         }
     }
 
+    private void progress(Session s) {
+        s.player.sendPluginMessage(this,INSTALL,new byte[]{1,(byte)packs.size(),
+            (byte)(packs.size()-s.pending.size()),(byte)(canon ? 1 : 0)});
+    }
+    private boolean installing(Player p) {
+        var s=sessions.get(p.getUniqueId());
+        return s!=null && s.player==p && !s.ready && !s.closed;
+    }
+    @EventHandler public void waitForAssets(PlayerMoveEvent e) {
+        if(installing(e.getPlayer()) && e.hasChangedPosition()) e.setCancelled(true);
+    }
+    @EventHandler public void waitForAssets(PlayerInteractEvent e) {
+        if(installing(e.getPlayer())) e.setCancelled(true);
+    }
+    @EventHandler public void waitForAssets(PlayerInteractEntityEvent e) {
+        if(installing(e.getPlayer())) e.setCancelled(true);
+    }
+    @EventHandler public void waitForAssets(org.bukkit.event.entity.EntityDamageEvent e) {
+        if(e.getEntity() instanceof Player p && installing(p)) e.setCancelled(true);
+        if(e instanceof EntityDamageByEntityEvent hit && hit.getDamager() instanceof Player p && installing(p))
+            e.setCancelled(true);
+    }
+    @EventHandler public void waitForAssets(org.bukkit.event.block.BlockBreakEvent e) {
+        if(installing(e.getPlayer())) e.setCancelled(true);
+    }
+    @EventHandler public void waitForAssets(org.bukkit.event.block.BlockPlaceEvent e) {
+        if(installing(e.getPlayer())) e.setCancelled(true);
+    }
     @EventHandler public void worldChanged(PlayerChangedWorldEvent e) {
         var p=e.getPlayer();
         var s=sessions.get(p.getUniqueId());
@@ -274,6 +310,13 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     }
 
     @EventHandler public void respawn(PlayerRespawnEvent event) {
+        if(canon && event.getRespawnReason()==PlayerRespawnEvent.RespawnReason.DEATH) {
+            var player=event.getPlayer();
+            getServer().getScheduler().runTask(this,()->{
+                if(player.isOnline()) player.kick(Component.text("Respawn disabled on this canon server."));
+            });
+            return;
+        }
         var s=sessions.get(event.getPlayer().getUniqueId());
         if(s!=null && s.player==event.getPlayer() && s.ready && !s.closed) refreshMastery(s.player);
     }

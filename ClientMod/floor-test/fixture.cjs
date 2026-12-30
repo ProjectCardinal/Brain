@@ -39,6 +39,14 @@ const server = brain.app.listen(0, '127.0.0.1', async () => {
         }
       } else if (command === 'stage') {
         reply((await client.stage(uuid,challenge,require('../../SAODungeonServer/example-scene/stage.json'))).frame);
+      } else if (command === 'wardrobe' || command === 'finale') {
+        const demo=require('../../SAODungeonServer/encounter');
+        const stage=command==='wardrobe' ? demo.wardrobe(uuid) : demo.finisher(uuid,[410,4,309]);
+        if(command==='wardrobe') stage.camera=Array.from({length:18},(_,i)=>{
+          const angle=i*Math.PI/8;
+          return {tick:i*4,at:[410+Math.sin(angle)*3,5.4,305-Math.cos(angle)*3],yaw:i*22.5,pitch:7,line:'Wayfarer   /   Tide cloak'};
+        });
+        reply((await client.stage(uuid,challenge,stage)).frame);
       } else if (command === 'mastery') {
         // Seed the ephemeral database only. Brain derives the graph from the next real reports.
         const player=brain.registry.getByUuid(uuid);

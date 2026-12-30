@@ -289,3 +289,26 @@ Route this directly to signed `POST /internal/neuron/mastery` with the authentic
 Use the signed `POST /internal/neuron/vitals` route with uuid, nonce and definition. Brain adds v and returns channel and Base64 frame. Pass the decoded bytes through the verified Minecraft connection. Send only on changes. Omit self HP and level to follow Minecraft. HP must be between zero and maxHp inclusive. Maximum defaults to 1 for fractional bars. Party contains up to eight teammates and falls back to Stage party data when omitted. Send an empty array to clear the party. Use a 0–23999 tick clock reading with 0 at 06:00. It advances with the Overworld clock independently of cosmetic time overrides.
 
 Cursor overrides use up to 128 entity UUIDs and the kinds player, criminal, npc, monster or boss. They apply only to living entities in view within 40 blocks. The client skips spectators, invisible entities and blocked sight lines. It uses local classification where an override is absent.
+
+## Wardrobe and installation
+
+The optional play channel `projectcardinal:install` carries exactly four unsigned bytes [1, required, loaded, canon]. Counts satisfy 0 ≤ loaded ≤ required ≤ 16. Canon is 0 or 1. The linked Paper bridge sends the initial counts at join and a new count for each distinct successful pack application. A pending count blocks play. Failure disconnects. Old clients may ignore this channel. Keep required Minecraft pack pushes, per-session readiness and death policy on the server. Never infer successful application from cache entries. Pack offers still require v2 trust, HTTPS and a hash.
+
+Stage v1 supports the following optional fields within its existing 30,000-byte limit. Use a complete snapshot with a new revision. Missing appearances remove the previous ones.
+
+~~~json
+{
+  "world":"minecraft:overworld",
+  "avatars":[{"uuid":"12345678-abcd-abcd-abcd-123456789abc",
+    "slots":{"head":"wayfarer","back":"tidecloak"},"weapon":"claymore",
+    "pose":{"right":[{"tick":0,"rotate":[0,0,0]},{"tick":12,"rotate":[-90,0,15]},{"tick":24,"rotate":[0,0,0]}]}}],
+  "panels":[{"id":"vendor","template":"shop","title":"Wayfarer supplies","rows":[
+    {"label":"Return crystal","model":"crystal","price":80,"action":"buy_return"}]}]
+}
+~~~
+
+Up to 32 unique lowercase UUIDs. Slot names are head, back, chest, waist, left and right. Weapon overrides are sword, claymore, axe and thrust. Optional pose bones are head, chest, left, right, left_leg and right_leg. Each uses 2–32 strictly increasing integer ticks in [0,2400] with local additive XYZ rotations in degrees [-180,180]. Smooth interpolation runs at 20 ticks/s. Outside the keys normal poses apply. Set cinematicObjects to true for camera-only stage objects. Skipping the movie clears those objects. Gameplay must function when poses or movies are disabled.
+
+Panel templates are shop (each row needs integer price 0–999999999 in Col), quest and party (integer percent 0–100), and dialogue (plain label and optional action). Templates may include a row model. Frame actions retain the normal revision and cooldown checks. Validate every cost independently on the game node. Keep offers in the label when supporting older clients which lack price presentation.
+
+Skill style.model and template row.model select projectcardinal:items/<id>.json by asset ID, with no client-provided paths. A skill model takes precedence over its pixel texture, then the item fallback. A present but malformed model may display the game's missing asset marker. See [sample stages](SAODungeonServer/encounter.js) and [operator instructions](ClientMod/WARDROBE.md).

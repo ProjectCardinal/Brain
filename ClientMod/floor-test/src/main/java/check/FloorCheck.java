@@ -246,12 +246,92 @@ public final class FloorCheck implements ClientModInitializer {
                     throw new AssertionError("Missing creative inventory");
                 screen.onClose();
                 System.out.println("FLOORCHECK E menu, cursor, sound, trees, inventory and return passed");
-                System.out.println("FLOORCHECK PASS");
-                mc.stop();
+                showStage(mc,"wardrobe");
             }
         }
     }
 
+    private void showStage(Minecraft mc,String name) {
+        var server=mc.getSingleplayerServer();
+        server.execute(()->{
+            var player=server.getPlayerList().getPlayers().getFirst();
+            player.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.DIAMOND_SWORD));
+            ServerPlayNetworking.send(player,new Stage.Message(Base64.getDecoder().decode(request(name,new byte[0]).getAsString())));
+        });
+    }
+    private void capture(Minecraft mc,String name) {
+        Screenshot.grab(mc.gameDirectory,name+".png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
+    }
+    private net.minecraft.world.entity.monster.zombie.Husk victim;
+    private void showcase(Minecraft mc) {
+        if(playing==422 && !Stage.INSTANCE.getStatus().equals("Revision 3")) return;
+        var server=mc.getSingleplayerServer();
+        int n=++playing-423;
+        if(n==0) {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            mc.player.setYRot(0); mc.player.setXRot(0);
+            System.out.println("FLOORCHECK wardrobe received");
+        }
+        if(n<68) {
+            mc.player.setYRot(0);
+            mc.player.setXRot(0);
+            mc.player.yBodyRot=0;
+            if(n==20 || n==42) mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND,net.minecraft.world.item.component.SwingAnimation.DEFAULT,false);
+            if(n>=3) capture(mc,"look-"+(100+n));
+        }
+        if(n==68) {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            Stage.INSTANCE.skip();
+            mc.player.setXRot(0); mc.player.setYRot(0);
+        }
+        if(n==73 || n==85) mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND,net.minecraft.world.item.component.SwingAnimation.DEFAULT,false);
+        if(n>=70 && n<94) capture(mc,"swing-"+(100+n));
+        if(n==95) mc.gui.setScreen(new SystemPanel("wayfarers"));
+        if(n==104) capture(mc,"shop");
+        if(n==109) {
+            mc.gui.setScreen(null);
+            server.execute(()->{
+                var world=server.getPlayerList().getPlayers().getFirst().level();
+                // Leave the memory shot clear of test mannequins and villagers.
+                for(var entity:world.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                        new net.minecraft.world.phys.AABB(396,3,305,424,12,322)))
+                    if(!(entity instanceof net.minecraft.world.entity.player.Player)) entity.discard();
+                victim=new net.minecraft.world.entity.monster.zombie.Husk(EntityTypes.HUSK,world);
+                victim.setNoAi(true);
+                victim.snapTo(410,4,309,0,0);
+                world.addFreshEntity(victim);
+            });
+            showStage(mc,"finale");
+        }
+        if(n==110 && !Stage.INSTANCE.getStatus().equals("Revision 4")) {playing--; return;}
+        if(n==114 && !Stage.INSTANCE.getFilming()) throw new AssertionError("Finisher missing");
+        if(n>=110 && n<212) capture(mc,"finale-"+n);
+        if(n==185) server.execute(()->victim.kill(server.overworld()));
+        if(n==212) {
+            if(Stage.INSTANCE.getFilming()) throw new AssertionError("Camera did not return");
+            System.out.println("FLOORCHECK finisher returned to gameplay");
+            server.execute(()->{
+                var player=server.getPlayerList().getPlayers().getFirst();
+                player.setGameMode(GameType.SURVIVAL);
+                player.kill(player.level());
+            });
+        }
+        if(n==215 && !(mc.gui.screen() instanceof FractureScreen)) {playing--;return;}
+        if(n>=215 && n<246) capture(mc,"crack-"+n);
+        if(n==246) {
+            if(mc.gui.screen().children().stream().noneMatch(c->c instanceof net.minecraft.client.gui.components.Button b &&
+                b.active && b.getMessage().getString().equals("Respawn"))) throw new AssertionError("Respawn missing");
+            server.execute(()->ServerPlayNetworking.send(server.getPlayerList().getPlayers().getFirst(),new Stage.Install(new byte[]{1,1,1,1})));
+        }
+        if(n==251) mc.gui.setScreen(new net.minecraft.client.gui.screens.DeathScreen(null,false,mc.player));
+        if(n==262) {
+            if(!(mc.gui.screen() instanceof FractureScreen) || mc.gui.screen().children().size()!=1) throw new AssertionError("Canon respawn enabled");
+            capture(mc,"canon");
+            System.out.println("FLOORCHECK normal and canon death controls passed");
+        }
+        if(n==273) {System.out.println("FLOORCHECK PASS"); mc.stop();}
+    }
+    private int installTicks;
     private void tick(Minecraft mc) {
         if (++ticks>2400 || (started && mc.gui.screen() instanceof net.minecraft.client.gui.screens.DisconnectedScreen)) { mc.stop(); throw new AssertionError("FLOORCHECK timeout " + mc.gui.screen()); }
         if (!started && mc.gui.overlay()==null && mc.gui.screen() instanceof LinkScreen) {
@@ -271,25 +351,35 @@ public final class FloorCheck implements ClientModInitializer {
             mc.createWorldOpenFlows().createFreshLevel("floor-"+System.currentTimeMillis(),settings,new WorldOptions(1234L,false,false),
                 lookup -> lookup.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),mc.gui.screen());
         }
+        if (playing>=422) { showcase(mc); return; }
         if (playing>=370) { fieldMenuCheck(mc); return; }
         if (playing==230 && mc.gui.screen() instanceof SystemPanel menu) {
             Screenshot.grab(mc.gameDirectory,"system.png",mc.gameRenderer.mainRenderTarget(),1,msg->{});
             mc.getWindow().setWindowed(1080,720);
             mc.gui.setScreen(new SkillMap(menu));
         }
-        if (mc.player==null || mc.level==null || (mc.gui.screen()!=null && !(mc.gui.screen() instanceof SystemPanel) && !(mc.gui.screen() instanceof SkillMap)) || !mc.hasSingleplayerServer()) return;
+        if (mc.player==null || mc.level==null || (mc.gui.screen()!=null && !(mc.gui.screen() instanceof SystemPanel) && !(mc.gui.screen() instanceof SkillMap) && !(mc.gui.screen() instanceof InstallScreen)) || !mc.hasSingleplayerServer()) return;
         var server = mc.getSingleplayerServer();
         if (!offered) {
+            if (++installTicks==1) server.execute(()->ServerPlayNetworking.send(server.getPlayerList().getPlayers().getFirst(),new Stage.Install(new byte[]{1,1,0,0})));
+            if (installTicks==140) {
+                if(!(mc.gui.screen() instanceof InstallScreen)) throw new AssertionError("Install gate missing");
+                capture(mc,"install");
+            }
+            if(installTicks<145) return;
             offered=true;
             var id=UUID.randomUUID();
             var source=mc.getDownloadedPackSource();
             source.allowServerPacks();
-            source.waitForPackFeedback(id).whenComplete((v,e)->{ failure=e; loaded=true; });
+            source.waitForPackFeedback(id).whenComplete((v,e)->{
+                failure=e; loaded=true;
+                if(e==null) server.execute(()->ServerPlayNetworking.send(server.getPlayerList().getPlayers().getFirst(),new Stage.Install(new byte[]{1,1,1,0})));
+            });
             server.execute(()->server.getPlayerList().getPlayers().getFirst().connection.send(
                 new net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket(id,host.url,host.hash,true,Optional.empty())));
         }
         if (failure!=null) throw new AssertionError(failure);
-        if (!loaded || mc.gui.overlay()!=null) return;
+        if (!loaded || Stage.INSTANCE.getInstalling() || mc.gui.overlay()!=null) return;
         // Count the cinematic and input checks from delivery, not from world generation.
         if (playing==1 && (!Stage.INSTANCE.getStatus().equals("Revision 1") || Stage.INSTANCE.getMastery()==null)) return;
         if (playing>=124 && playing<134 && (!mc.isWindowActive() || Stage.INSTANCE.getFilming())) return;

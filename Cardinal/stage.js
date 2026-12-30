@@ -26,6 +26,29 @@ function stagePacket(definition,revision) {
     /^[a-z0-9_.-]{1,32}:[a-z0-9_./-]{1,96}$/.test(definition.world));
   const state = structuredClone({...definition,v:1,revision});
   const actions = new Map();
+  const players = new Set();
+  for(const a of rows(state,'avatars',32)) {
+    check(typeof a.uuid==='string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(a.uuid) && !players.has(a.uuid));
+    players.add(a.uuid);
+    fields(a,'weapon',s=>check(['sword','axe','claymore','thrust'].includes(s)));
+    fields(a,'slots pose',o=>check(o && typeof o==='object' && !Array.isArray(o)));
+    for(const [slot,model] of Object.entries(a.slots || {})) {
+      check(['head','back','chest','waist','left','right'].includes(slot));
+      id(model);
+    }
+    for(const bone of Object.keys(a.pose || {})) {
+      check(['head','chest','left','right','left_leg','right_leg'].includes(bone));
+      const keys=rows(a.pose,bone,32);
+      check(keys.length>=2);
+      let prev=-1;
+      for(const f of keys) {
+        check(Number.isInteger(f.tick) && f.tick>prev && f.tick<=2400);
+        prev=f.tick;
+        point(f.rotate);
+        check(f.rotate.every(n=>Math.abs(n)<=180));
+      }
+    }
+  }
   function grant(action,kind) {
     check(!actions.has(id(action)));
     actions.set(action,{kind});
@@ -33,6 +56,7 @@ function stagePacket(definition,revision) {
   // Old templates cannot introduce a second identity or a role selector.
   for (const key of ['characters','choose','character']) delete state[key];
   fields(state,'floor title quest notice open trail impact', text);
+  fields(state,'cinematicObjects',value=>check(typeof value==='boolean'));
   fields(state,'lock combat safe stamina shake',numeric);
   fields(state,'environment',environment);
   const zones = new Set(), objects = new Set();
@@ -60,7 +84,13 @@ function stagePacket(definition,revision) {
   for(const panel of rows(state,'panels',16)) {
     check(!names.has(id(panel.id))); names.add(panel.id);
     text(panel.title);
+    fields(panel,'template',k=>check(['shop','quest','party','dialogue'].includes(k)));
     for(const row of rows(panel,'rows',48)) {
+      if (panel.template) {
+        fields(row,'model',id);
+        if(panel.template==='shop') check(Number.isInteger(row.price) && row.price>=0 && row.price<=999999999);
+        if(['quest','party'].includes(panel.template)) check(Number.isInteger(row.percent) && row.percent>=0 && row.percent<=100);
+      }
       text(row.label); fields(row,'slot',numeric);
       if (row.action) grant(row.action,'button');
     }
