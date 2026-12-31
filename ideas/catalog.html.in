@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Project Cardinal — Proposed ideas</title>
+<style>
+:root {
+  --paper:#f8f6ef; --white:#fffef9; --ink:#142923; --quiet:#52615a;
+  --line:#d4d8ce; --green:#08634b; --mint:#e3f1e8;
+  font:16px/1.5 'Segoe UI',system-ui,sans-serif; color:var(--ink); background:var(--paper);
+}
+* {box-sizing:border-box}
+body,h1,h2,p,ul {margin:0}
+.wrap {width:min(1160px,92%); margin-inline:auto}
+button,select,input {font:inherit; color:inherit}
+button,select {cursor:pointer}
+button {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  background:transparent; border:1px solid transparent; border-radius:7px; min-height:42px;
+  padding:8px 14px; font-weight:600; font-size:.93rem;
+}
+button:disabled {opacity:.48; cursor:default}
+button:not(:disabled):hover {background:var(--mint); color:var(--green)}
+:focus-visible {outline:3px solid var(--green); outline-offset:3px}
+svg {height:20px; width:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7;
+     stroke-linejoin:round; stroke-linecap:round}
+.icons {position:absolute;width:0;height:0}
+.sr {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+[hidden] {display:none!important}
+header {border-bottom:1px solid var(--line)}
+.header,.brand,.tools,.hero,.filters,.summary,nav,.pager {display:flex; align-items:center}
+.header,.hero,.filters,.summary,nav {justify-content:space-between}
+.header {min-height:82px; gap:12px; flex-wrap:wrap; padding:14px 0}
+.brand {gap:11px; font:600 1.55rem/1.1 Georgia,serif; letter-spacing:-.04em}
+.brand svg {height:34px; width:34px; color:var(--green)}
+.tools {gap:12px}
+#saved {border-color:var(--line)}
+#saved[aria-pressed=true] {background:var(--mint); border-color:var(--green); color:var(--green)}
+#number {font-variant-numeric:tabular-nums}
+button.primary {background:var(--green); color:white}
+button.primary:not(:disabled):hover {background:var(--ink); color:white}
+#storage {text-align:right; font-size:.9rem; color:var(--quiet); margin:10px 0}
+.hero {gap:24px; margin:48px 0 34px; flex-wrap:wrap}
+h1 {font:normal clamp(2.25rem,4.7vw,4rem)/1.1 Georgia,serif; letter-spacing:-.055em}
+h1 span {color:var(--green); font-variant-numeric:lining-nums}
+.search {display:flex; gap:10px; align-items:center; width:clamp(280px,32vw,390px);
+         padding:0 14px; border-radius:9px; border:1px solid #aab5a9; background:var(--white); color:var(--quiet)}
+.search:focus-within {outline:2px solid var(--green); outline-offset:1px}
+input {min-width:0; width:100%; padding:13px 0; background:transparent; border:0; color:var(--ink)}
+input:focus-visible {outline:none}
+input::placeholder {color:var(--quiet)}
+kbd {border:1px solid var(--line); font:normal .85rem monospace; padding:2px 7px; border-radius:4px}
+.filters {gap:16px; border-bottom:1px solid #b8c0b5; flex-wrap:wrap}
+#domains {display:flex; align-items:stretch; flex-wrap:wrap; gap:4px}
+#domains button {border-radius:0; padding:15px 12px; color:var(--quiet); border-block-end:3px solid transparent}
+#domains button[aria-pressed=true] {border-block-end-color:var(--green); color:var(--green)}
+#domains span {font:normal .8rem/1.2 Consolas,monospace; letter-spacing:-.03em}
+select {border:1px solid var(--line); border-radius:7px; background:var(--white);
+        padding:8px 14px; min-height:42px; max-width:100%; font-size:.92rem}
+.summary {color:var(--quiet); min-height:68px; font-size:.91rem; gap:8px; scroll-margin-top:16px}
+#clear {color:var(--green)}
+#ideas {padding:0; list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+li {position:relative; padding:22px 26px 24px; border-radius:10px; background:var(--white);
+    border:1px solid var(--line); overflow-wrap:anywhere}
+li.saved {border-color:#83b49c; box-shadow:inset 3px 0 0 var(--green)}
+.meta {display:flex; gap:8px 12px; flex-wrap:wrap; align-items:baseline; padding-right:32px;
+       font-size:.83rem; color:var(--quiet)}
+.code {font:600 .8rem/1.3 Consolas,monospace; color:var(--green); letter-spacing:.06em}
+h2 {font:600 1.24rem/1.24 'Segoe UI',system-ui,sans-serif; letter-spacing:-.025em; margin:13px 14px 7px 0}
+li p {color:#3b4e45; line-height:1.58; max-width:64ch}
+.bookmark {position:absolute; right:12px; top:10px; width:44px; min-height:44px; padding:0; color:var(--quiet)}
+[aria-pressed=true] .bookmarkIcon {fill:var(--green); stroke:var(--green)}
+#empty {padding:54px 0; text-align:center}
+#empty p {color:var(--quiet); margin-bottom:22px}
+nav {margin:28px 0 52px; gap:10px; flex-wrap:wrap}
+nav button {border-color:var(--line)}
+.pager {gap:6px; color:var(--quiet); font-size:.9rem}
+#page {width:80px}
+@media(max-width:935px) {
+  .hero {margin:32px 0 22px; gap:20px}
+  .filters {padding-bottom:12px}
+  #domains {width:100%}
+  #domains button {padding:10px}
+  .search {flex:1 1 280px}
+}
+@media(max-width:720px) {
+  .wrap {width:91%}
+  .tools {gap:6px}
+  .tools button {font-size:.85rem; padding:8px}
+  .header {min-height:70px}
+  .brand {font-size:1.35rem}
+  #ideas {grid-template-columns:1fr; gap:10px}
+  #domains {gap:0; justify-content:space-between}
+  #domains button {padding:8px 6px; font-size:.89rem}
+  #domains span,kbd {display:none}
+  #area {width:100%}
+  .filters {gap:12px}
+  .summary {min-height:58px}
+  li {padding:18px 20px 22px}
+  nav button {padding:6px; font-size:.85rem}
+  .pager {order:-1; width:100%; justify-content:center}
+}
+@media(max-width:470px) {
+  .tools {width:100%;justify-content:space-between}
+  .hero {margin:24px 0 16px}
+  #domains button {font-size:.82rem; padding:8px 3px}
+}
+@media(forced-colors:active) {
+  [aria-pressed=true] {outline:2px solid Highlight}
+}
+</style>
+</head>
+<body>
+<svg class="icons" aria-hidden="true">
+  <symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/></symbol>
+</svg>
+<header><div class="wrap header">
+  <div class="brand">
+    <svg viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" stroke="none" d="M18 0 33 14H21v5h6L18 36 9 19h6v-5H3Z"/><path stroke="var(--paper)" d="m12 12 6-6 6 6"/></svg>
+    Project Cardinal
+  </div>
+  <div class="tools">
+    <button id="saved" aria-pressed="false" aria-label="Show saved ideas only"><svg class="bookmarkIcon" aria-hidden="true"><use href="#bookmark"/></svg>Saved <span id="number">0</span></button>
+    <button id="export" class="primary" disabled title="Download all saved ideas as CSV">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m5-5-5 5-5-5M4 16v4h16v-4"/></svg>Export saved
+    </button>
+  </div>
+</div></header>
+<main class="wrap">
+  <p id="storage" role="status" hidden>Saving is limited to this tab. Export your list before closing.</p>
+  <div class="hero">
+    <h1><span id="count"></span> proposed ideas</h1>
+    <label class="search"><span class="sr">Search titles, descriptions, areas or IDs</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
+      <input id="search" type="search" autocomplete="off" placeholder="Search ideas, areas or IDs" aria-keyshortcuts="/">
+      <kbd aria-hidden="true">/</kbd>
+    </label>
+  </div>
+  <div class="filters">
+    <div id="domains" role="group" aria-label="Domain"></div>
+    <select id="area" aria-label="Area"><option value="">All areas</option></select>
+  </div>
+  <div class="summary" id="results" tabindex="-1">
+    <p id="matches" role="status" aria-atomic="true"></p>
+    <button id="clear" hidden>Clear filters</button>
+  </div>
+  <ul id="ideas" aria-label="Ideas"></ul>
+  <section id="empty" hidden>
+    <h2 id="emptyTitle"></h2>
+    <p id="emptyText"></p>
+    <button id="browse" class="primary">Browse all ideas</button>
+  </section>
+  <nav aria-label="Result pages">
+    <button id="previous">← Previous</button>
+    <div class="pager"><label for="page">Page</label><select id="page"></select><span id="pages"></span></div>
+    <button id="next">Next →</button>
+  </nav>
+  <noscript>Enable JavaScript for offline browsing or open features.tsv in a spreadsheet.</noscript>
+</main>
+<script id="data" type="application/json">__CARDINAL_IDEAS__</script>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const all = JSON.parse(get('data').textContent);
+const format = n => n.toLocaleString('en-US');
+const fold = text => text.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const field = get('search'), area = get('area'), shelf = get('ideas');
+const key = 'project-cardinal.ideas.v1';
+const pageSize = 24;
+let current = '', savedOnly = false, page = 1, saved = new Set();
+for (const idea of all) {
+  idea.search = fold([idea.domain,idea.area,idea.title,idea.behavior,idea.id].join(' '));
+  idea.key = JSON.stringify([idea.domain,idea.area,idea.title]);
+}
+get('count').textContent = format(all.length);
+try {
+  const local = JSON.parse(localStorage.getItem(key) || '[]');
+  if (!Array.isArray(local)) throw new Error('Invalid shortlist');
+  const known = new Set(all.map(idea => idea.key));
+  saved = new Set(local.filter(item => known.has(item)));
+} catch { get('storage').hidden = false; }
+
+function node(tag, text, name) {
+  const el = document.createElement(tag);
+  if (name) el.className = name;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+const domains = new Map();
+for (const domain of ['', 'Brain','Neuron','World','Beyond']) {
+  const button = node('button', domain || 'All');
+  const count = domain ? all.filter(i => i.domain === domain).length : all.length;
+  button.append(node('span',format(count)));
+  button.onclick = () => { current = domain; fillAreas(); resetPage(); };
+  domains.set(domain,button);
+  get('domains').append(button);
+}
+function fillAreas() {
+  const names = new Set(all.filter(i => !current || i.domain === current).map(i => i.area));
+  area.replaceChildren(new Option('All areas',''));
+  for (const name of [...names].sort((a,b) => a.localeCompare(b,'en'))) area.add(new Option(name,name));
+}
+function saveButtons() {
+  get('saved').setAttribute('aria-pressed',String(savedOnly));
+  get('number').textContent = format(saved.size);
+  get('export').disabled = !saved.size;
+}
+function card(idea) {
+  const row = node('li');
+  const meta = node('div',undefined,'meta');
+  meta.append(node('span',idea.id,'code'),node('span',idea.domain + '  /  ' + idea.area));
+  const pin = node('button',undefined,'bookmark');
+  pin.append(get('saved').firstElementChild.cloneNode(true));
+  pin.setAttribute('aria-label','Save ' + idea.title);
+  const state = () => {
+    const active = saved.has(idea.key);
+    pin.setAttribute('aria-pressed',String(active));
+    pin.title = active ? 'Remove from saved' : 'Save idea';
+    row.classList.toggle('saved',active);
+  };
+  state();
+  pin.onclick = () => {
+    if (saved.has(idea.key)) saved.delete(idea.key); else saved.add(idea.key);
+    try { localStorage.setItem(key,JSON.stringify([...saved])); }
+    catch { get('storage').hidden = false; }
+    if (!savedOnly) { state(); saveButtons(); return; }
+    const index = Array.from(shelf.children).indexOf(row);
+    render();
+    const pins = shelf.querySelectorAll('button');
+    (pins[Math.min(index,pins.length-1)] || get('browse')).focus();
+  };
+  row.append(meta,node('h2',idea.title),node('p',idea.behavior),pin);
+  return row;
+}
+function render() {
+  const terms = fold(field.value.trim()).split(/\s+/).filter(Boolean);
+  const rows = all.filter(i => (!savedOnly || saved.has(i.key)) && (!current || current === i.domain) &&
+      (!area.value || i.area === area.value) && terms.every(term => i.search.includes(term)));
+  const total = rows.length, pages = Math.max(1,Math.ceil(total/pageSize));
+  page = Math.max(1,Math.min(page,pages));
+  const start = (page - 1)*pageSize, visible = rows.slice(start,start+pageSize);
+  for (const [domain,btn] of domains) btn.setAttribute('aria-pressed',String(domain === current));
+  saveButtons();
+  get('clear').hidden = !(terms.length || current || area.value || savedOnly);
+  get('matches').textContent = (total ? format(start+1)+'–'+format(start+visible.length)+' of ' : '') +
+    format(total) + (savedOnly ? ' saved' : '') + (total === 1 ? ' idea' : ' ideas');
+  shelf.replaceChildren(...visible.map(card));
+  get('empty').hidden = total !== 0;
+  if (!total) {
+    const fresh = savedOnly && !saved.size;
+    get('emptyTitle').textContent = fresh ? 'No saved ideas yet' : 'No matching ideas';
+    get('emptyText').textContent = fresh ? 'Use the bookmark on an idea to save it here.' : 'Try another search or clear your filters.';
+  }
+  document.querySelector('nav').hidden = pages <= 1;
+  get('previous').disabled = page === 1;
+  get('next').disabled = page === pages;
+  const select = get('page');
+  if (select.length !== pages) {
+    select.replaceChildren();
+    for (let i=1;i<=pages;i++) select.add(new Option(String(i),String(i)));
+  }
+  select.value = String(page);
+  get('pages').textContent = ' of ' + pages;
+}
+function resetPage() { page = 1; render(); }
+function go(n) {
+  page = n;
+  render();
+  get('results').focus({preventScroll:true});
+  get('results').scrollIntoView({block:'start'});
+}
+function clearFilters() {
+  current = ''; savedOnly = false; field.value = '';
+  fillAreas(); resetPage(); field.focus();
+}
+get('clear').onclick = get('browse').onclick = clearFilters;
+get('previous').onclick = () => go(page-1);
+get('next').onclick = () => go(page+1);
+get('page').onchange = e => go(Number(e.target.value));
+get('saved').onclick = () => {
+  savedOnly = !savedOnly;
+  if (savedOnly) { field.value = ''; current = ''; fillAreas(); }
+  resetPage();
+};
+area.onchange = field.oninput = resetPage;
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.isComposing &&
+      !['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) {
+    e.preventDefault(); field.focus(); field.select();
+  }
+});
+function csv(value) {
+  // Prevent formula interpretation when the exported shortlist is opened in a spreadsheet.
+  const safe = /^\s*[=+\-@]/.test(value) ? "'" + value : value;
+  return '"' + safe.replaceAll('"','""') + '"';
+}
+get('export').onclick = () => {
+  const rows = [['ID','Domain','Area','Title','Behavior']];
+  for (const i of all) if (saved.has(i.key)) rows.push([i.id,i.domain,i.area,i.title,i.behavior]);
+  const file = new Blob(['\ufeff',rows.map(r => r.map(csv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const link = node('a');
+  link.href = URL.createObjectURL(file);
+  link.download = 'cardinal-shortlist.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href),30000);
+};
+fillAreas();
+render();
+</script>
+</body>
+</html>
