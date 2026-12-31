@@ -1,0 +1,46 @@
+use std::{
+    env,
+    fs::File,
+    io::{self, Write},
+    process::ExitCode,
+};
+
+fn run() -> Result<(), String> {
+    let args: Vec<String> = env::args().skip(1).collect();
+    let usage = "usage: cardinal-replay check FILE | frame FILE TICK | html FILE NEW_OUTPUT.html | json FILE";
+    let [mode, file, rest @ ..] = args.as_slice() else {
+        return Err(usage.into());
+    };
+    let replay = cardinal_replay::read(File::open(file).map_err(|e| e.to_string())?)?;
+    match (mode.as_str(), rest) {
+        ("check", []) => println!(
+            "OK v1: {} players, {} ticks, {} actions",
+            replay.players(),
+            replay.duration(),
+            replay.actions().len()
+        ),
+        ("frame", [t]) => {
+            let tick = t.parse().map_err(|_| "expected unsigned tick")?;
+            let frame = replay.frame(tick).ok_or("tick outside recording")?;
+            serde_json::to_writer(io::stdout(), &frame).map_err(|e| e.to_string())?;
+        }
+        ("json", []) => serde_json::to_writer(io::stdout(), &replay).map_err(|e| e.to_string())?,
+        ("html", [path]) if path.to_ascii_lowercase().ends_with(".html") => {
+            let data = replay.html();
+            let mut out = File::create_new(path).map_err(|e| e.to_string())?;
+            out.write_all(data.as_bytes()).map_err(|e| e.to_string())?;
+        }
+        _ => return Err(usage.into()),
+    }
+    Ok(())
+}
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}

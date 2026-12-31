@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:">
+<title>Cardinal · Replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101919;color:#edf5ee;font:14px system-ui,sans-serif;--a:#b5f380;--muted:#9baea9;--line:#344746}
+main{max-width:1540px;margin:auto;padding:0 3vw}header,footer,.row{display:flex;align-items:center;gap:16px}header{height:80px}header strong{letter-spacing:3px}b{font-weight:600}header span,.quiet{color:var(--muted)}header em{font:12px monospace;letter-spacing:1px;color:var(--a);margin-left:auto}header svg{height:28px}
+section{display:grid;grid-template-columns:1fr clamp(275px,24vw,355px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#162120}
+#arena{background:radial-gradient(ellipse at 55% 36%,#233d3e,#111d20 75%);position:relative;min-width:0;height:clamp(425px,69vh,850px);overflow:hidden}
+canvas{width:100%;height:100%;display:block}#tools{position:absolute;top:18px;right:18px;display:flex;gap:5px}
+aside{padding:20px;display:flex;flex-direction:column;gap:14px;min-height:0;height:clamp(425px,69vh,850px);border-left:1px solid var(--line)}
+h2{letter-spacing:1.9px;text-transform:uppercase;font-size:11px;margin:0;color:#a2b7ae}
+#roster{max-height:39%;overflow:auto}#feed{overflow:auto;scrollbar-width:thin;flex:1}
+#feed button{display:grid;grid-template-columns:48px auto;align-items:center;gap:8px;width:100%;border:0;text-align:left;padding:9px;border-radius:4px;background:transparent;color:#92a5a2;font:13px system-ui}
+#feed button.done{color:#edf5ee}#feed button.now,#feed button:hover{background:#293e39;color:var(--a)}#feed small{font:12px monospace}
+.person{margin:0 0 14px}.person div{display:flex;align-items:center;gap:8px}.person b{margin-left:auto;font:13px monospace}.person i{height:9px;width:9px;display:inline-block;border-radius:50%}.bar{display:block;height:4px;margin:6px 0;background:#384844}.bar span{display:block;height:100%}
+button,select{font:inherit;cursor:pointer;border:1px solid #41534e;border-radius:7px;background:#1f302e;color:#e6f4ee;padding:8px 12px}button:hover,select:hover{border-color:var(--a)}:focus-visible{outline:2px solid #e6ff86}
+footer{padding:24px 0 12px;flex-wrap:wrap}#play{background:var(--a);color:#1c321e;width:85px;font-weight:650}input{accent-color:var(--a);flex:1;min-width:100px;cursor:pointer}
+output{font:14px monospace}.hint{font-size:12px;color:#93a5a0;margin-bottom:16px}hr{width:100%;border:0;border-top:1px solid var(--line);margin:0}
+@media(max-width:760px){section{display:block}#arena{height:46vh;min-height:325px}aside{height:340px;padding:14px}header{height:62px;gap:8px}header em{font-size:10px}header strong{letter-spacing:1px}header span{font-size:12px}footer{gap:8px}input{order:3;flex-basis:100%}#roster{max-height:36%}}
+</style>
+<main>
+<header><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 26 15 2h6L7 26zm10 0 9-15 11 15h-7l-4-7-4 7" fill="#b5f380"/></svg><strong>CARDINAL</strong><span>/ &nbsp;Replay</span><em id="meta"></em></header>
+<section><div id="arena"><canvas aria-label="Isometric reconstruction of recorded player positions"></canvas>
+<div id="tools"><button id="rotate" title="Rotate 90 degrees">Rotate</button><select id="follow" aria-label="Camera"><option value="-1">Fit party</option></select></div></div>
+<aside><h2>Participants</h2><div id="roster"></div><hr><h2>Interactions</h2><div id="feed"></div></aside></section>
+<footer><button id="play">Play</button><button id="prev" aria-label="Previous tick">−1</button><button id="next" aria-label="Next tick">+1</button><output id="time"></output><input id="slider" type="range" min="0" value="0" aria-label="Replay tick"><select id="speed" aria-label="Playback speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option></select><output id="tick"></output></footer>
+<div class="hint">Space to play or pause &nbsp; · &nbsp; Arrow keys to step &nbsp; · &nbsp; Select an interaction to jump &nbsp; · &nbsp; Relative positions on a reference grid</div>
+</main>
+<script id="record" type="application/json">__CARDINAL_DATA__</script>
+<script>__CARDINAL_VIEWER__</script></html>

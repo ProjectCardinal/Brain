@@ -30,6 +30,7 @@ import org.bukkit.plugin.messaging.PluginMessageListener;
 public final class CardinalBridge extends JavaPlugin implements Listener, PluginMessageListener {
     private static final String MAP="projectcardinal:map", MAP_REQUEST="projectcardinal:map_request";
     private MapItems atlas;
+    private final ReplayRecorder replays=new ReplayRecorder(this);
     private static final String LINK="projectcardinal:link", MODS="projectcardinal:mods",
         VITALS="projectcardinal:vitals", MASTERY="projectcardinal:mastery", ACTION="projectcardinal:action", STAGE="projectcardinal:stage", SCENE=DungeonScenes.CHANNEL;
     private record Frame(String channel,byte[] body) {}
@@ -82,6 +83,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             packs.add(new Pack(id,url,HexFormat.of().parseHex(hash)));
         }
         atlas=new MapItems(this);
+        replays.register();
         var messenger=getServer().getMessenger();
         messenger.registerOutgoingPluginChannel(this,MAP);
         messenger.registerIncomingPluginChannel(this,MAP_REQUEST,this);
@@ -188,7 +190,10 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             }
             var result=s.play("action",Map.of("request",request));
             String id=result.get("action").getAsString();
-            onMain(s,()->handler.accept(p,id));
+            onMain(s,()->{
+                replays.approved(p);
+                handler.accept(p,id);
+            });
         });
     }
 
@@ -263,6 +268,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             onMain(s,()->{
                 if(token!=null && (result.has("spent") || result.get("consumed").getAsBoolean())) {
                     atlas.consume(s.player,token);
+                    if(!result.has("spent")) replays.chart(s.player);
                     s.player.sendMessage(Component.text(result.has("spent")?"This chart has already been used.":result.get("notice").getAsString()));
                 }
                 if(!result.has("delivery")) return;
@@ -318,6 +324,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     }
 
     @Override public void onDisable() {
+        replays.shutdown();
         for (var s:sessions.values()) {
             if (s.player!=null && s.player.isOnline()) applyGeneral(s.player,Map.of());
             release(s);
@@ -627,6 +634,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         prepareTransfer(p,target,()->p.sendPluginMessage(this,"BungeeCord",message));
     }
     @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args) {
+        if(command.getName().equalsIgnoreCase("cardinalreplay")) return replays.command(sender,args);
         if (command.getName().equalsIgnoreCase("cardinaltransfer")) {
             if (!velocity || args.length!=2 || !Set.of("main","dungeon").contains(args[1]) || args[1].equals(api.node)) return false;
             var player=getServer().getPlayerExact(args[0]);

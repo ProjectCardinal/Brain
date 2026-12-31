@@ -4,6 +4,9 @@ version: '26.4'
 api-version: '26.4'
 description: Neuron configuration handshake and per-player presentations
 commands:
+  cardinalreplay:
+    description: Opt in, start a consented recording or stop recording
+    usage: /cardinalreplay allow | stop | start <seconds> <player> [player...]
   cardinalscene:
     description: Send the configured scene to one player
     permission: cardinal.scene
@@ -13,6 +16,8 @@ commands:
     permission: cardinal.transfer
     usage: /cardinaltransfer <player> <main|dungeon>
 permissions:
+  cardinal.replay.record:
+    default: op
   cardinal.transfer:
     default: op
   cardinal.scene:
