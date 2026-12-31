@@ -1,5 +1,6 @@
 //! Compile observed player state into deterministic 20 Hz replay tracks.
 //! Coordinates are relative milliblocks, angles tenths of degrees and HP hundredths.
+pub mod review;
 use serde::{Deserialize, Serialize};
 use std::io::Read;
 
@@ -39,6 +40,8 @@ pub struct Pose {
 pub enum Kind {
     Swing,
     Hit,
+    Strike,
+    Damage,
     Heal,
     Use,
     Interact,
@@ -159,7 +162,10 @@ impl Recording {
                 || a.actor >= self.tracks.len()
                 || a.target.is_some_and(|id| id >= self.tracks.len())
                 || matches!(a.kind, Kind::Hit | Kind::HandOff) && a.target.is_none()
-                || matches!(a.kind, Kind::Place | Kind::Break) && a.at.is_none()
+                || matches!(
+                    a.kind,
+                    Kind::Place | Kind::Break | Kind::Strike | Kind::Damage
+                ) && a.at.is_none()
                 || a.at.is_some_and(|pos| !bounded(&pos))
                 || !safe_label(&a.detail)
                 || a.amount > 100_000_000

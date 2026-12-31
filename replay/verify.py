@@ -1,4 +1,4 @@
-"""Run after the Paper test fixture export. Usage: python verify.py ENGINE PAPER_TAPE."""
+"""Run after the Paper test fixture export. Usage: python verify.py ENGINE PAPER_TAPE [REVIEW_CASE]."""
 from pathlib import Path
 import json
 import subprocess
@@ -47,3 +47,18 @@ with tempfile.TemporaryDirectory() as directory:
     run('html', timeline, root / 'unsafe.html', valid=False)
     assert not (root / 'unsafe.html').exists()
     print('PASS invalid label refused before output creation')
+    if len(sys.argv) == 4:
+        case = Path(sys.argv[3]).resolve()
+        raw = json.loads(case.read_bytes())
+        raw['recording']['synthetic'] = True
+        assert raw == json.loads((demo.parent / 'review.json').read_bytes())
+        report = json.loads(run('report', case))
+        assert (report['peakSwings'], report['swingTick'], report['stepTick']) == (13, 252, 299)
+        spool = root / 'reviews'
+        spool.mkdir()
+        stem = 'flag-' + report['id']
+        (spool / (stem + '.json')).write_bytes(case.read_bytes())
+        run('inbox', spool, root / 'staff')
+        review = (root / 'staff' / (stem + '.html')).read_bytes()
+        assert b'"peakSwings":13' in review
+        print('PASS Kotlin review -> Rust report and staff inbox, 13 swings at T252, step at T299')

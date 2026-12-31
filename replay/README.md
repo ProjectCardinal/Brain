@@ -4,7 +4,11 @@
 
 Export the [synthetic encounter](examples/encounter.json) with the command below. The downloadable bundle also includes the prebuilt encounter.html. Open it locally and press Play. Use arrow keys or the ±1 buttons to step. Click an event to jump to its tick. Rotate the camera, change speed or follow one player. All resources are embedded.
 
-## Record on Paper
+## Staff review
+
+See [Admin flags and bounded capture](REVIEW.md) for the separate, disabled-by-default moderation policy. Enabling it starts a short rolling history for covered sessions. The voluntary commands below control only user-requested recordings.
+
+## Voluntary recording on Paper
 
 Use the updated CardinalBridge on a private staging server with its usual authenticated Brain connection. The recorder is part of the bridge. It does not install a second listener plugin or require a Neuron change. Recording is idle until requested.
 

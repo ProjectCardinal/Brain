@@ -9,6 +9,26 @@ const clock=t=>(t/20).toFixed(2)+'s';
 $('slider').max=duration;
 $('meta').textContent=(tape.synthetic?'SIMULATION':'REPLAY')+'  /  20 HZ';
 let tick=0, turn=0, playing=false, lastShown=-2, originTick=0, start=0;
+const report=JSON.parse($('report').textContent);
+if(report){
+    const r=report;
+    document.body.classList.add('review');
+    $('review').hidden=false;
+    $('meta').textContent=(tape.synthetic?'SIMULATED REVIEW':'STAFF REVIEW')+'  /  '+r.reason.toUpperCase();
+    function jump(id,text,t){
+        $(id).textContent=text;
+        $(id).disabled=t==null;
+        $(id).onclick=()=>seek(t);
+    }
+    jump('flag','Flag  ·  T '+r.flagTick,r.flagTick);
+    jump('peak',r.peakSwings+' swings / 20 ticks',r.swingTick);
+    jump('step',r.stepTick==null?'No eligible step':'Longest step  ·  '+(r.maxStepMm/1000).toFixed(3)+' blocks',r.stepTick);
+    $('metrics').textContent=r.pingMs+' ms ping at flag   ·   Excluded steps '+r.excludedSteps+'   ·   Slow intervals '+r.slowTicks.length;
+    $('loss').textContent=[r.lostEvents?'Events dropped':'',r.ending==='complete'?'':'Ended early · '+r.ending.replace('_',' ')].filter(Boolean).join(' / ');
+    $('context').textContent='Case '+r.id+'   /   '+new Date(r.flaggedUtcMs).toISOString()+'   /   '+r.sampleCount+' samples in '+(r.elapsedMs/1000).toFixed(2)+'s';
+    document.querySelector('.hint').textContent='Manual review only   ·   Position sampled every 4 ticks before the flag, then every tick. Playback interpolates gaps at 20 Hz. Contact markers show event positions, not reach.';
+    tick=r.flagTick;
+}
 const participants=tracks.map((_,i)=>{
     $('follow').add(new Option('Follow '+labels[i],i));
     const row=document.createElement('div');
@@ -22,7 +42,7 @@ const participants=tracks.map((_,i)=>{
 function describe(a){
     const label=a.kind.replaceAll('_',' ');
     const target=a.target==null?'':' → '+labels[a.target];
-    const value=(a.kind==='hit'||a.kind==='heal')?'  '+a.amount/100+' HP': a.amount?' ×'+a.amount:'';
+    const value=['hit','heal','strike','damage'].includes(a.kind)?'  '+a.amount/100+' HP': a.amount?' ×'+a.amount:'';
     const detail=a.detail?'  ·  '+a.detail.replaceAll('_',' '):'';
     return labels[a.actor]+'  '+label+target+value+detail;
 }
@@ -123,8 +143,8 @@ function draw(){
     for(const i of ps.map((_,i)=>i).sort((a,b)=>flat[a][1]-flat[b][1])){
         const [x,y,z]=ps[i],p=poses[i],ink=colors[i],a=p.yaw*PI/1800;
         const [u,v]=point(x,y,z);
-        const hurt=recent.some(e=>e.kind==='hit'&&e.target===i&&tick-e.t<4);
-        const swinging=recent.some(e=>e.actor===i&&['hit','swing','interact'].includes(e.kind)&&tick-e.t<5);
+        const hurt=recent.some(e=>((e.kind==='hit'&&e.target===i)||(e.kind==='damage'&&e.actor===i))&&tick-e.t<4);
+        const swinging=recent.some(e=>e.actor===i&&['hit','swing','strike','interact'].includes(e.kind)&&tick-e.t<5);
         const low=!!(p.flags&1);
         const moving=tick && !p.cut && tracks[i][tick-1].pos.some((q,k)=>q!==p.pos[k]);
         const stride=moving?sin(tick*((p.flags & 2) ? .98 : .61))*.14:0;
@@ -187,6 +207,13 @@ function draw(){
         const from=point(x,y+1,z),to=point(q[0],q[1]+1,q[2]);
         const color=e.kind==='hit'?'#ffac7a':e.kind==='heal'?'#a5fa90':colors[e.actor];
         ctx.globalAlpha=Math.min(1,1.5-k*1.5);
+        if(e.kind==='strike'||e.kind==='damage'){
+            const [px,py]=point(...e.at.map(v=>v/1000));
+            const ink=e.kind==='strike'?'#ffc481':'#ff887e';
+            ellipse(px,py,17,8,ink);ellipse(px,py,14,6,'#172624');
+            line([px,py],[px,py-44],ink,1.5);
+            txt(e.kind==='strike'?'TARGET':'SOURCE',px,py-52,ink,11);
+        }
         if(e.target!=null){
             ctx.setLineDash(e.kind==='hit'?[]:[5,4]);line(from,to,color,2.5);ctx.setLineDash([]);
             ellipse(from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k,4,4,'#ffffff');
@@ -214,7 +241,7 @@ function draw(){
         lastShown=cursor;
     }
     $('time').textContent=clock(tick)+' / '+clock(duration);
-    $('tick').textContent='T '+tick;
+    $('tick').textContent='T '+tick+(report?'  /  '+(tick===report.flagTick?'FLAG':tick<report.flagTick?'PRE':'POST'):'');
     $('slider').value=tick;
 }
 function pause(){ playing=false;$('play').textContent='Play' }

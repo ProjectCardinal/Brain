@@ -1,4 +1,7 @@
 node: main
+# Enable after publishing your server's moderation notice and retention policy.
+review:
+  enabled: false
 # Only mapped worlds record exploration. Replace the sample names for each server.
 maps:
   - { world: world, floor: 1, scope: floor }

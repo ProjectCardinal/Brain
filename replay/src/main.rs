@@ -1,3 +1,5 @@
+mod inbox;
+use std::path::Path;
 use std::{
     env,
     fs::File,
@@ -7,10 +9,25 @@ use std::{
 
 fn run() -> Result<(), String> {
     let args: Vec<String> = env::args().skip(1).collect();
-    let usage = "usage: cardinal-replay check FILE | frame FILE TICK | html FILE NEW_OUTPUT.html | json FILE";
+    let usage = "usage: cardinal-replay check FILE | frame FILE TICK | html FILE NEW_OUTPUT.html | json FILE | report CASE | review CASE NEW_OUTPUT.html | inbox SPOOL OUTPUT_DIR";
     let [mode, file, rest @ ..] = args.as_slice() else {
         return Err(usage.into());
     };
+    if let ("inbox", [out]) = (mode.as_str(), rest) {
+        return inbox::process(Path::new(file), Path::new(out));
+    }
+    if matches!(mode.as_str(), "report" | "review") {
+        let review =
+            cardinal_replay::review::read_case(File::open(file).map_err(|e| e.to_string())?)?;
+        return match (mode.as_str(), rest) {
+            ("report", []) => serde_json::to_writer_pretty(io::stdout(), &review.report)
+                .map_err(|e| e.to_string()),
+            ("review", [path]) if path.to_ascii_lowercase().ends_with(".html") => {
+                export(path, review.html())
+            }
+            _ => Err(usage.into()),
+        };
+    }
     let replay = cardinal_replay::read(File::open(file).map_err(|e| e.to_string())?)?;
     match (mode.as_str(), rest) {
         ("check", []) => println!(
@@ -26,13 +43,16 @@ fn run() -> Result<(), String> {
         }
         ("json", []) => serde_json::to_writer(io::stdout(), &replay).map_err(|e| e.to_string())?,
         ("html", [path]) if path.to_ascii_lowercase().ends_with(".html") => {
-            let data = replay.html();
-            let mut out = File::create_new(path).map_err(|e| e.to_string())?;
-            out.write_all(data.as_bytes()).map_err(|e| e.to_string())?;
+            export(path, replay.html())?;
         }
         _ => return Err(usage.into()),
     }
     Ok(())
+}
+
+fn export(path: &str, data: String) -> Result<(), String> {
+    let mut out = File::create_new(path).map_err(|e| e.to_string())?;
+    out.write_all(data.as_bytes()).map_err(|e| e.to_string())
 }
 
 fn main() -> ExitCode {

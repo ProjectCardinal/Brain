@@ -34,8 +34,12 @@ class ReplayRecorder(private val plugin:JavaPlugin) : Listener {
     private val consent=mutableMapOf<UUID,Long>()
     private var session:Session?=null
     private var writer:CompletableFuture<Void>?=null
+    private var review:ReviewRecorder?=null
 
     fun register() {
+        if(plugin.config.getBoolean("review.enabled",false)) {
+            review=ReviewRecorder(plugin).also { it.register() }
+        }
         plugin.server.pluginManager.registerEvents(this,plugin)
         plugin.server.getScheduler().runTaskTimer(plugin,Runnable { tick() },1,1)
     }
@@ -44,6 +48,7 @@ class ReplayRecorder(private val plugin:JavaPlugin) : Listener {
         fun reply(text:String):Boolean { sender.sendMessage(Component.text(text));return true }
         val active=session
         when(args.firstOrNull()) {
+            "flag","status" -> return review?.command(sender,args) ?: reply("Staff review is disabled.")
             "allow" -> {
                 if(sender !is Player) return false
                 consent[sender.uniqueId]=System.nanoTime()
@@ -106,6 +111,8 @@ class ReplayRecorder(private val plugin:JavaPlugin) : Listener {
         if(!snapshot(s,t) || t>=s.limit) finish()
     }
     private fun record(p:Player,kind:String,target:Player?=null,detail:String="",amount:Int=0,where:Location?=null) {
+        if(kind!="hit" && kind!="drop" && kind!="pickup" && kind!="hand_off")
+            review?.action(p,kind,detail,amount,where)
         val s=session ?: return
         val i=s.players.indexOf(p)
         if(i<0 || p.world!=s.origin.world) return
@@ -125,6 +132,11 @@ class ReplayRecorder(private val plugin:JavaPlugin) : Listener {
     fun hit(e:EntityDamageByEntityEvent) {
         val victim=e.entity as? Player ?: return
         val source=e.damager as? Player ?: (e.damager as? Projectile)?.shooter as? Player ?: return
+        review?.let {
+            val amount=(e.finalDamage*100).roundToInt()
+            it.action(source,"strike",e.cause.name,amount,victim.location)
+            it.action(victim,"damage",e.cause.name,amount,source.location)
+        }
         record(source,"hit",victim,e.cause.name,(e.finalDamage*100).roundToInt())
     }
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
@@ -146,6 +158,10 @@ class ReplayRecorder(private val plugin:JavaPlugin) : Listener {
     fun destroy(e:BlockBreakEvent) = record(e.player,"break",detail=e.block.type.name,where=e.block.location)
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
     fun drop(e:PlayerDropItemEvent) {
+        review?.let {
+            val item=e.itemDrop.itemStack
+            it.action(e.player,"drop",item.type.name,item.amount,null)
+        }
         val s=session ?: return
         val i=s.players.indexOf(e.player)
         if(i<0) return
@@ -155,6 +171,10 @@ class ReplayRecorder(private val plugin:JavaPlugin) : Listener {
     }
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
     fun pickup(e:EntityPickupItemEvent) {
+        if(review!=null && e.entity is Player) {
+            val item=e.item.itemStack
+            review?.action(e.entity as Player,"pickup",item.type.name,item.amount-e.remaining,null)
+        }
         val s=session ?: return
         val source=s.drops[e.item.uniqueId]
         if(e.remaining==0) s.drops.remove(e.item.uniqueId)
@@ -198,5 +218,5 @@ class ReplayRecorder(private val plugin:JavaPlugin) : Listener {
         }.whenComplete { _,failure -> if(failure!=null) plugin.logger.severe("Replay save failed: "+name) }
         s.players.filter { it.isOnline }.forEach { it.sendMessage(Component.text("Recording ended.")) }
     }
-    fun shutdown() { finish(); runCatching { writer?.join() }; consent.clear() }
+    fun shutdown() { review?.shutdown(); finish(); runCatching { writer?.join() }; consent.clear() }
 }
