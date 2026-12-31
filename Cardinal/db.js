@@ -12,6 +12,8 @@
  * Tables:
  *   items, players, inventory, player_skills, server_variables, transfer_tokens   (v1)
  *   audit_log, boss_clears, reward_claims + items.crucible_id / items.tags_json   (v2)
+ *   historical profiling and mob definitions                                    (v3)
+ *   neuron_scenes                                                              (v4)
  */
 
 const fs = require('node:fs');
@@ -140,11 +142,100 @@ const MIGRATIONS = [
       createHistoricalProfiler(db);
     },
   },
+  {
+    version: 4,
+    name: 'Neuron dungeon visual definitions',
+    up(db) {
+      db.exec('CREATE TABLE IF NOT EXISTS neuron_scenes (id TEXT PRIMARY KEY, definition TEXT NOT NULL)');
+    },
+  },
+  {
+    version: 5,
+    name: 'Durable replay receipts for signed requests',
+    up(db) {
+      db.exec(`CREATE TABLE IF NOT EXISTS signed_requests (
+        node TEXT NOT NULL, nonce TEXT NOT NULL, expiry INTEGER NOT NULL,
+        PRIMARY KEY(node, nonce)
+      ) WITHOUT ROWID;
+      CREATE INDEX IF NOT EXISTS request_expiry ON signed_requests(expiry);`);
+    },
+  },
+  { version: 6, name: 'Recoverable bridge leases', up: require('./ownership').install },
+  {
+    version: 7,
+    name: 'proficiency, equipment, capabilities, panel revisions, and relay request replay cache',
+    up(db) {
+      addColumnIfMissing(db, 'players', 'panel_revision', 'INTEGER NOT NULL DEFAULT 1');
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS player_proficiency (
+          player_id INTEGER NOT NULL,
+          weapon_type TEXT NOT NULL,
+          value INTEGER NOT NULL DEFAULT 0 CHECK (value BETWEEN 0 AND 1000),
+          PRIMARY KEY (player_id, weapon_type),
+          FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS player_equipment (
+          player_id INTEGER NOT NULL,
+          slot TEXT NOT NULL CHECK (slot IN ('mainHand', 'offHand', 'armor')),
+          item_id INTEGER NOT NULL,
+          PRIMARY KEY (player_id, slot),
+          FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE CASCADE,
+          FOREIGN KEY (item_id) REFERENCES items(internal_id)
+        );
+
+        CREATE TABLE IF NOT EXISTS player_capabilities (
+          player_uuid TEXT NOT NULL,
+          capability TEXT NOT NULL,
+          granted_by TEXT NOT NULL DEFAULT 'cardinal',
+          granted_at INTEGER NOT NULL,
+          PRIMARY KEY (player_uuid, capability)
+        );
+
+        CREATE TABLE IF NOT EXISTS system_panel_requests (
+          request_id TEXT PRIMARY KEY,
+          player_uuid TEXT NOT NULL,
+          action_id TEXT NOT NULL,
+          result_json TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_panel_req_time ON system_panel_requests (created_at);
+      `);
+    },
+  },
+  { version:8, name:'Completed cinematic introductions', up(db) {
+    db.exec(`CREATE TABLE cinematic_views (
+      uuid TEXT NOT NULL REFERENCES players(uuid) ON DELETE CASCADE,
+      cinematic TEXT NOT NULL, PRIMARY KEY(uuid,cinematic)
+    ) WITHOUT ROWID`);
+  }},
+  { version:9, name:'Field surveys and transferable chart editions', up(db) {
+    db.exec(`
+      CREATE TABLE cartographers (
+        uuid TEXT PRIMARY KEY REFERENCES players(uuid) ON DELETE CASCADE,
+        level INTEGER NOT NULL DEFAULT 1 CHECK (level BETWEEN 1 AND 100)
+      );
+      CREATE TABLE surveys (
+        uuid TEXT REFERENCES cartographers(uuid) ON DELETE CASCADE,
+        floor INTEGER, scope TEXT, data TEXT NOT NULL, PRIMARY KEY(uuid,floor,scope)
+      ) WITHOUT ROWID;
+      CREATE TABLE editions (
+        id INTEGER PRIMARY KEY, author TEXT NOT NULL, floor INTEGER, scope TEXT, data TEXT NOT NULL
+      );
+      CREATE TABLE map_items (
+        token TEXT PRIMARY KEY, edition INTEGER NOT NULL REFERENCES editions(id),
+        issuer TEXT NOT NULL, pending INTEGER NOT NULL DEFAULT 1, claimed TEXT
+      );
+      CREATE UNIQUE INDEX one_delivery ON map_items(issuer) WHERE pending=1;
+      CREATE INDEX map_receipts ON map_items(claimed,edition);
+      CREATE INDEX map_authors ON editions(author,floor,scope);
+    `);
+  }},
 ];
 
 const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
 
-function openDatabase(dbPath = DEFAULT_DB_PATH) {
+function openDatabase(dbPath = DEFAULT_DB_PATH, {mapSites}={}) {
   if (dbPath !== ':memory:') {
     fs.mkdirSync(path.dirname(path.resolve(dbPath)), { recursive: true });
   }
@@ -181,6 +272,10 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
 
   // ---- migrations ----
   const currentVersion = db.prepare('PRAGMA user_version').get().user_version;
+  if (currentVersion > SCHEMA_VERSION) {
+    db.close();
+    throw new Error('Database is newer than this build');
+  }
   for (const m of MIGRATIONS) {
     if (m.version <= currentVersion) continue;
     tx(() => {
@@ -214,8 +309,8 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
   const selectItemsStmt = db.prepare('SELECT * FROM items ORDER BY internal_id ASC');
 
   const upsertPlayerStmt = db.prepare(`
-    INSERT INTO players (id, uuid, username, displayname, currency, state, authority, floor, owner_node, reaction_samples_json, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO players (id, uuid, username, displayname, currency, state, authority, floor, owner_node, panel_revision, reaction_samples_json, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       uuid = excluded.uuid,
       username = excluded.username,
@@ -225,6 +320,7 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
       authority = excluded.authority,
       floor = excluded.floor,
       owner_node = excluded.owner_node,
+      panel_revision = excluded.panel_revision,
       reaction_samples_json = excluded.reaction_samples_json,
       updated_at = excluded.updated_at
   `);
@@ -233,9 +329,32 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
   const insertInventoryStmt = db.prepare('INSERT INTO inventory (player_id, item_id, quantity) VALUES (?, ?, ?)');
   const deleteSkillsStmt = db.prepare('DELETE FROM player_skills WHERE player_id = ?');
   const insertSkillStmt = db.prepare('INSERT INTO player_skills (player_id, skill_id, level, xp) VALUES (?, ?, ?, ?)');
+  const deleteProficiencyStmt = db.prepare('DELETE FROM player_proficiency WHERE player_id = ?');
+  const insertProficiencyStmt = db.prepare('INSERT INTO player_proficiency (player_id, weapon_type, value) VALUES (?, ?, ?)');
+  const deleteEquipmentStmt = db.prepare('DELETE FROM player_equipment WHERE player_id = ?');
+  const insertEquipmentStmt = db.prepare('INSERT INTO player_equipment (player_id, slot, item_id) VALUES (?, ?, ?)');
+  const deleteEquipmentForItemStmt = db.prepare('DELETE FROM player_equipment WHERE item_id = ?');
   const selectPlayersStmt = db.prepare('SELECT * FROM players ORDER BY id ASC');
   const selectInventoryStmt = db.prepare('SELECT item_id, quantity FROM inventory WHERE player_id = ?');
   const selectSkillsStmt = db.prepare('SELECT skill_id, level, xp FROM player_skills WHERE player_id = ?');
+  const selectProficiencyStmt = db.prepare('SELECT weapon_type, value FROM player_proficiency WHERE player_id = ?');
+  const selectEquipmentStmt = db.prepare('SELECT slot, item_id FROM player_equipment WHERE player_id = ?');
+
+  const upsertCapabilityStmt = db.prepare(`
+    INSERT INTO player_capabilities (player_uuid, capability, granted_by, granted_at)
+    VALUES (?, ?, ?, ?)
+    ON CONFLICT(player_uuid, capability) DO UPDATE SET granted_by = excluded.granted_by, granted_at = excluded.granted_at
+  `);
+  const deleteCapabilityStmt = db.prepare('DELETE FROM player_capabilities WHERE player_uuid = ? AND capability = ?');
+  const deleteCapabilitiesForPlayerStmt = db.prepare('DELETE FROM player_capabilities WHERE player_uuid = ?');
+  const selectCapabilitiesStmt = db.prepare('SELECT capability FROM player_capabilities WHERE player_uuid = ? ORDER BY capability ASC');
+
+  const insertPanelReqStmt = db.prepare(`
+    INSERT INTO system_panel_requests (request_id, player_uuid, action_id, result_json, created_at)
+    VALUES (?, ?, ?, ?, ?)
+  `);
+  const selectPanelReqStmt = db.prepare('SELECT * FROM system_panel_requests WHERE request_id = ?');
+  const purgePanelReqsStmt = db.prepare('DELETE FROM system_panel_requests WHERE created_at < ?');
 
   const upsertVarStmt = db.prepare(`
     INSERT INTO server_variables (key, value_json, updated_at)
@@ -289,6 +408,7 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
       player.authority,
       player.floor,
       ownerNode,
+      player.panelRevision ?? 1,
       JSON.stringify(player.reactionSamples || []),
       Date.now(),
     );
@@ -309,6 +429,22 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
     for (const [skillId, skill] of player.skills) {
       insertSkillStmt.run(player.id, skillId, skill.level ?? 0, skill.xp ?? 0);
     }
+
+    deleteProficiencyStmt.run(player.id);
+    if (player.proficiency) {
+      for (const [weaponType, value] of player.proficiency) {
+        insertProficiencyStmt.run(player.id, weaponType, Math.max(0, Math.min(1000, Math.floor(value))));
+      }
+    }
+
+    deleteEquipmentStmt.run(player.id);
+    if (player.equipment) {
+      for (const slot of ['mainHand', 'offHand', 'armor']) {
+        const itemId = player.equipment[slot];
+        if (!Number.isInteger(itemId) || !itemExistsStmt.get(itemId)) continue;
+        insertEquipmentStmt.run(player.id, slot, itemId);
+      }
+    }
     return { droppedItemIds };
   }
 
@@ -319,6 +455,15 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
     advancedProfiling,
     /** Runs fn inside a single transaction (joins an outer one if already inside). */
     transaction: tx,
+    ownership: require('./ownership').ownership(db,tx),
+    cartography: require('./cartography').store(db,tx,mapSites),
+    claimNonce(node, nonce, expiry, now) {
+      return tx(() => {
+        db.prepare('DELETE FROM signed_requests WHERE expiry < ?').run(now);
+        return db.prepare('INSERT OR IGNORE INTO signed_requests VALUES (?,?,?)')
+          .run(node, nonce, expiry).changes === 1;
+      });
+    },
 
     // ---- items ----
     upsertItem(item) {
@@ -339,6 +484,7 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
     eradicateItems(itemIds) {
       tx(() => {
         for (const id of itemIds) {
+          deleteEquipmentForItemStmt.run(id);
           deleteInventoryForItemStmt.run(id);
           deleteItemStmt.run(id);
         }
@@ -364,15 +510,55 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
       });
     },
     deletePlayerByUuid(uuid) {
-      return deletePlayerStmt.run(uuid).changes > 0;
+      return tx(() => {
+        deleteCapabilitiesForPlayerStmt.run(uuid);
+        return deletePlayerStmt.run(uuid).changes > 0;
+      });
     },
     loadPlayers() {
-      return selectPlayersStmt.all().map((row) => ({
-        ...row,
-        reactionSamples: JSON.parse(row.reaction_samples_json || '[]'),
-        inventory: selectInventoryStmt.all(row.id),
-        skills: selectSkillsStmt.all(row.id),
-      }));
+      return selectPlayersStmt.all().map((row) => {
+        const equipment = { mainHand: null, offHand: null, armor: null };
+        for (const eq of selectEquipmentStmt.all(row.id)) equipment[eq.slot] = eq.item_id;
+        return {
+          ...row,
+          panelRevision: row.panel_revision ?? 1,
+          reactionSamples: JSON.parse(row.reaction_samples_json || '[]'),
+          inventory: selectInventoryStmt.all(row.id),
+          skills: selectSkillsStmt.all(row.id),
+          proficiency: selectProficiencyStmt.all(row.id),
+          equipment,
+          capabilities: selectCapabilitiesStmt.all(row.uuid).map((c) => c.capability),
+        };
+      });
+    },
+
+    // ---- explicit capability grants (protected admin path) ----
+    grantCapability(playerUuid, capability, grantedBy = 'cardinal') {
+      upsertCapabilityStmt.run(playerUuid, capability, String(grantedBy).slice(0, 32), Date.now());
+    },
+    revokeCapability(playerUuid, capability) {
+      return deleteCapabilityStmt.run(playerUuid, capability).changes > 0;
+    },
+    listCapabilities(playerUuid) {
+      return selectCapabilitiesStmt.all(playerUuid).map((r) => r.capability);
+    },
+
+    // ---- System Panel action idempotency / replay cache ----
+    getPanelRequest(requestId) {
+      const row = selectPanelReqStmt.get(String(requestId));
+      return row ? {
+        requestId: row.request_id,
+        playerUuid: row.player_uuid,
+        actionId: row.action_id,
+        result: JSON.parse(row.result_json),
+        createdAt: row.created_at,
+      } : null;
+    },
+    recordPanelRequest(requestId, playerUuid, actionId, result) {
+      insertPanelReqStmt.run(String(requestId), String(playerUuid), String(actionId), JSON.stringify(result), Date.now());
+    },
+    purgeOldPanelRequests(graceMs = 86_400_000) {
+      return purgePanelReqsStmt.run(Date.now() - graceMs).changes;
     },
 
     // ---- server variables ----
@@ -409,7 +595,7 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
     /** Read-only look at a token row (null if unknown). */
     peekTransferToken(token) {
       const row = getTokenStmt.get(token);
-      return row ? { consumed: Boolean(row.consumed), expiresAt: row.expires_at, targetServer: row.target_server } : null;
+      return row ? { playerUuid: row.player_uuid, consumed: Boolean(row.consumed), expiresAt: row.expires_at, targetServer: row.target_server } : null;
     },
     /** Force-expires a live, unconsumed token right now (e.g. a transfer was cancelled). */
     expireTransferToken(token) {
@@ -446,6 +632,21 @@ function openDatabase(dbPath = DEFAULT_DB_PATH) {
     /** Keeps only the newest `keepRows` audit rows. */
     pruneAudit(keepRows = 100_000) {
       return pruneAuditStmt.run(Math.max(1, Math.floor(keepRows))).changes;
+    },
+
+    hasWatched(uuid,id) {
+      return !!db.prepare('SELECT 1 FROM cinematic_views WHERE uuid=? AND cinematic=?').get(uuid,id);
+    },
+    markWatched(uuid,id) {
+      db.prepare('INSERT INTO cinematic_views VALUES (?,?) ON CONFLICT DO NOTHING').run(uuid,id);
+    },
+    saveScene(definition) {
+      db.prepare('INSERT INTO neuron_scenes VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET definition=excluded.definition')
+        .run(definition.id, JSON.stringify(definition));
+    },
+    loadScene(id) {
+      const row = db.prepare('SELECT definition FROM neuron_scenes WHERE id = ?').get(id);
+      return row ? JSON.parse(row.definition) : null;
     },
 
     // ---- boss clears ----

@@ -5,13 +5,14 @@
  *
  * SECURITY BOUNDARY:
  *   Binds ONLY to 127.0.0.1:4928 by default (never expose publicly).
- *   Only SAOMainServer and SAODungeonServer hold CARDINAL_SHARED_SECRET.
+ *   Each node holds one key. Only Brain knows the full registry.
  *
  * Setup: npm install   Run: npm start   Test: npm test   Backup: npm run backup
  * All routes live in Cardinal/app.js (a factory, so tests can run them against an in-memory database).
  */
 
-const { openDatabase } = require('./Cardinal/db');
+const { networkKey, networkIdentity } = require('./Cardinal/neuron-identity');
+const { openDatabase, DEFAULT_DB_PATH } = require('./Cardinal/db');
 const { createCardinal } = require('./Cardinal/app');
 const { playIntro } = require('./Cardinal/intro');
 const { parseBool, log } = require('./Cardinal/util');
@@ -27,10 +28,23 @@ const BACKUP_KEEP = Number(process.env.CARDINAL_BACKUP_KEEP) || 14;
 const DEV = parseBool(process.env.DEV, false) || parseBool(process.env.DEVENV, false);
 
 function main() {
+  const nodeSecrets = process.env.CARDINAL_NODE_SECRETS;
+  if (!DEV && !nodeSecrets && !(SHARED_SECRET && parseBool(process.env.CARDINAL_ALLOW_LEGACY_HTTP, false)))
+    throw new Error('Configure CARDINAL_NODE_SECRETS or explicitly enable isolated legacy mode');
+  if (DEV && !['localhost','127.0.0.1','::1'].includes(HOST)) throw new Error('Development requires loopback');
+  if (nodeSecrets) require('./Cardinal/node-auth').nodeKeys(nodeSecrets);
+  const neuronKey = networkKey({
+    dbPath: DEFAULT_DB_PATH, file: process.env.NEURON_KEY_FILE,
+    enabled: parseBool(process.env.NEURON_ENABLED, true), secret: Boolean(SHARED_SECRET || nodeSecrets), dev: DEV,
+  });
+  if (neuronKey) log('Neuron network ID: ' + networkIdentity(neuronKey).fingerprint);
   const db = openDatabase();
   const cardinal = createCardinal({
     db,
     secret: SHARED_SECRET,
+    nodeSecrets,
+    approvalSecret: process.env.CARDINAL_ADMIN_APPROVAL_SECRET,
+    neuronKey,
     dev: DEV,
     debugAuth: parseBool(process.env.CARDINAL_DEBUG_AUTH, false),
     dualBladesMinSamples: Number(process.env.DUAL_BLADES_MIN_SAMPLES) || 5,
@@ -40,7 +54,7 @@ function main() {
   cardinal.hydrate();
 
   if (DEV) log('DEV mode: signature checks are skipped for loopback callers. Never enable this on a shared machine.', 'warn');
-  if (!SHARED_SECRET) log('CARDINAL_SHARED_SECRET is empty: only unsigned loopback callers are accepted.', 'warn');
+  if (!nodeSecrets && !SHARED_SECRET) log('CARDINAL_SHARED_SECRET is empty: only unsigned loopback callers are accepted.', 'warn');
 
   const listener = cardinal.app.listen(PORT, HOST, () => {
     log(`Cardinal listening on ${HOST}:${PORT} (${cardinal.registry.getRegisteredCount()} players loaded, schema v${db.schemaVersion}).`);

@@ -2,26 +2,40 @@
 
 /**
  * Cardinal/player.js
- * Authoritative player entity, inventory rules, and status/mastery progression.
+ * Authoritative player entity, inventory/equipment rules, proficiency, capabilities,
+ * dirty-flag tracking, and status/mastery progression.
  *
- * TODO [Anti-Cheat Blueprint]:
- *   - Rate-limit struggle presses (about 18/s) in SAOMainServer BEFORE forwarding batches to Cardinal.
- *   - Cardinal already writes audit rows for inventory changes (db.logAudit); add a periodic job that flags
- *     players whose item counts rise without a matching audit event (dupe detection).
- * TODO [Equipment]: equipment slots (main hand, off hand, armor) once items carry slot tags.
+ * Anti-cheat invariant: clients NEVER mutate any field here directly. Every update enters
+ * through an authenticated Paper game node (SAOMainServer / SAODungeonServer), and privileged
+ * authority/capability grants require Cardinal's separate approval secret.
  */
 
 const { STATES, getAuthorityClass, Item, findItem } = require('./game');
-const { defaultRegistry, PlayerRegistry } = require('./server');
+const { defaultRegistry } = require('./server');
 const {
   calculateAntiParalysisRequirement,
   applyStruggleXp,
   MAX_PRESSES_PER_BATCH,
+  WEAPON_TYPES,
+  MAX_PROFICIENCY,
 } = require('./skills');
 
 const MAX_INVENTORY_SLOTS = Number(process.env.CARDINAL_MAX_INVENTORY_SLOTS) || 54;
 const MAX_REACTION_SAMPLES = 20;
 const MAX_ITEM_COUNT_PER_CALL = 100_000;
+const EQUIPMENT_SLOTS = Object.freeze(['mainHand', 'offHand', 'armor']);
+const MAIN_HAND_TAGS = new Set(['weapon', 'sword', 'dagger', 'rapier', 'spear', 'mace', 'bow']);
+
+function normalizeEquipment(raw) {
+  const out = { mainHand: null, offHand: null, armor: null };
+  if (raw && typeof raw === 'object') {
+    for (const slot of EQUIPMENT_SLOTS) {
+      const val = raw[slot];
+      if (Number.isInteger(val) && val > 0) out[slot] = val;
+    }
+  }
+  return out;
+}
 
 class Player {
   /**
@@ -37,6 +51,10 @@ class Player {
     username = 'Adventurer',
     skills = new Map(),
     inventory = new Map(),
+    proficiency = new Map(),
+    equipment = null,
+    capabilities = new Set(),
+    panelRevision = 1,
     currency = 0,
     state = 'ALIVE',
     authority = 0,
@@ -52,6 +70,10 @@ class Player {
     this.displayname = String(displayname).trim() || this.username;
     this.skills = new Map(skills);
     this.inventory = new Map(inventory);
+    this.proficiency = new Map(proficiency);
+    this.equipment = normalizeEquipment(equipment);
+    this.capabilities = new Set(capabilities);
+    this.panelRevision = Number.isInteger(panelRevision) && panelRevision >= 1 ? panelRevision : 1;
     this.currency = Math.max(0, Math.floor(Number(currency) || 0));
     this.state = STATES.has(state) ? state : 'ALIVE';
     this.authority = Number.isInteger(authority) && authority >= 0 ? authority : 0;
@@ -63,6 +85,7 @@ class Player {
       ? reactionSamples.filter((n) => Number.isFinite(n) && n > 0).slice(-MAX_REACTION_SAMPLES)
       : [];
     this.paralysisPresses = 0;
+    this.dirty = !restoring;
 
     if (!this.skills.has('anti_paralysis')) {
       this.skills.set('anti_paralysis', { level: 0, xp: 0 });
@@ -72,6 +95,29 @@ class Player {
     registry.registerPlayer(this);
   }
 
+  markDirty() {
+    this.dirty = true;
+  }
+
+  clearDirty() {
+    this.dirty = false;
+  }
+
+  bumpPanelRevision() {
+    this.panelRevision += 1;
+    this.markDirty();
+    return this.panelRevision;
+  }
+
+  setAuthority(level) {
+    if (getAuthorityClass(level) === 'UNKNOWN') {
+      throw new RangeError(`Invalid authority level: ${String(level)} (allowed: 0-10 or 999).`);
+    }
+    this.authority = level;
+    this.authorityClass = getAuthorityClass(level);
+    this.bumpPanelRevision();
+  }
+
   setState(state) {
     if (!STATES.has(state)) throw new TypeError(`Invalid state: ${String(state)}`);
     this.state = state;
@@ -79,6 +125,7 @@ class Player {
     if (state === 'PARALYZED') {
       this.paralysisRequired = calculateAntiParalysisRequirement(this.skills.get('anti_paralysis')?.level ?? 0);
     }
+    this.markDirty();
   }
 
   hasItem(internalId) {
@@ -116,6 +163,7 @@ class Player {
     }
 
     this.inventory.set(internalId, nextAmount);
+    this.markDirty();
   }
 
   removeItem(internalId, count = 1) {
@@ -123,9 +171,91 @@ class Player {
     const { has, amount } = this.hasItem(internalId);
     if (!has || amount < count) return false;
     const remaining = amount - count;
-    if (remaining === 0) this.inventory.delete(internalId);
-    else this.inventory.set(internalId, remaining);
+    if (remaining === 0) {
+      this.inventory.delete(internalId);
+      for (const slot of EQUIPMENT_SLOTS) {
+        if (this.equipment[slot] === internalId) this.equipment[slot] = null;
+      }
+    } else {
+      this.inventory.set(internalId, remaining);
+      if (this.equipment.mainHand === internalId && this.equipment.offHand === internalId && remaining < 2) {
+        this.equipment.offHand = null;
+      }
+    }
+    this.markDirty();
     return true;
+  }
+
+  /**
+   * Equips an owned item into mainHand, offHand, or armor using tag-based rules:
+   * - offHand accepts shields, or light swords ONLY if the player currently holds `dual_blades`.
+   * - A unique item (or single copy of a stackable weapon) cannot fill both hand slots.
+   */
+  equipItem(slot, internalId) {
+    if (!EQUIPMENT_SLOTS.includes(slot)) {
+      throw new RangeError(`Invalid equipment slot "${String(slot)}" (allowed: ${EQUIPMENT_SLOTS.join(', ')}).`);
+    }
+    const id = Number(internalId);
+    const record = Number.isInteger(id) ? findItem(id) : undefined;
+    if (!record || record.Destroyed) {
+      throw Object.assign(new Error('Item does not exist or has been destroyed.'), { status: 404 });
+    }
+    const owned = this.hasItem(id).amount;
+    if (owned < 1) {
+      throw Object.assign(new Error('Player does not own that item.'), { status: 409 });
+    }
+
+    const tags = new Set(record.Tags || []);
+    if (slot === 'mainHand') {
+      const ok = [...tags].some((t) => MAIN_HAND_TAGS.has(t));
+      if (!ok) throw new RangeError(`Item "${record.Name}" lacks a weapon tag for mainHand.`);
+      if (this.equipment.offHand === id && (record.Unique || owned < 2)) {
+        throw Object.assign(new Error('Cannot equip the same single copy in both hands.'), { status: 409 });
+      }
+    } else if (slot === 'offHand') {
+      const isShield = tags.has('shield');
+      const isLightSword = tags.has('light') && tags.has('sword');
+      if (isLightSword && !this.skills.has('dual_blades')) {
+        throw Object.assign(new Error('Dual-wielding a light sword in offHand requires the dual_blades skill.'), { status: 403 });
+      }
+      if (!isShield && !isLightSword) {
+        throw new RangeError(`Item "${record.Name}" cannot be equipped in offHand (requires shield or dual_blades + light sword).`);
+      }
+      if (this.equipment.mainHand === id && (record.Unique || owned < 2)) {
+        throw Object.assign(new Error('Cannot equip the same single copy in both hands.'), { status: 409 });
+      }
+    } else if (slot === 'armor') {
+      if (!tags.has('armor')) {
+        throw new RangeError(`Item "${record.Name}" lacks the "armor" tag.`);
+      }
+    }
+
+    this.equipment[slot] = id;
+    this.markDirty();
+    return { ...this.equipment };
+  }
+
+  unequipSlot(slot) {
+    if (!EQUIPMENT_SLOTS.includes(slot)) {
+      throw new RangeError(`Invalid equipment slot "${String(slot)}" (allowed: ${EQUIPMENT_SLOTS.join(', ')}).`);
+    }
+    this.equipment[slot] = null;
+    this.markDirty();
+    return { ...this.equipment };
+  }
+
+  addProficiency(weaponType, amount) {
+    if (!WEAPON_TYPES.has(weaponType)) {
+      throw new RangeError(`Unknown weaponType "${String(weaponType)}".`);
+    }
+    if (!Number.isInteger(amount) || amount < 1 || amount > MAX_PROFICIENCY) {
+      throw new RangeError(`Proficiency delta must be an integer between 1 and ${MAX_PROFICIENCY}.`);
+    }
+    const current = this.proficiency.get(weaponType) ?? 0;
+    const next = Math.min(MAX_PROFICIENCY, current + amount);
+    this.proficiency.set(weaponType, next);
+    this.markDirty();
+    return { weaponType, previous: current, value: next };
   }
 
   getUsedSlots() {
@@ -143,6 +273,7 @@ class Player {
     }
     this.reactionSamples.push(Math.round(reactionMs));
     if (this.reactionSamples.length > MAX_REACTION_SAMPLES) this.reactionSamples.shift();
+    this.markDirty();
     return this.getMedianReactionMs();
   }
 
@@ -173,6 +304,7 @@ class Player {
       this.paralysisPresses = 0;
       this.paralysisRequired = calculateAntiParalysisRequirement(skill.level);
     }
+    this.markDirty();
     return {
       cleared,
       masteryLevel: skill.level,
@@ -216,12 +348,17 @@ class Player {
       authorityClass: this.authorityClass,
       floor: this.floor,
       ownerNode: this.ownerNode,
+      panelRevision: this.panelRevision,
       usedSlots: this.getUsedSlots(),
       maxSlots: this.maxSlots,
       medianReactionMs: this.getMedianReactionMs(),
       inventory: this.getInventory(),
+      equipment: { ...this.equipment },
+      proficiency: Object.fromEntries(this.proficiency.entries()),
       skills: Object.fromEntries(this.skills.entries()),
+      capabilities: [...this.capabilities].sort(),
     };
   }
 }
-module.exports = { Player, MAX_INVENTORY_SLOTS };
+
+module.exports = { Player, MAX_INVENTORY_SLOTS, EQUIPMENT_SLOTS };

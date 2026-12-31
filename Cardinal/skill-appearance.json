@@ -1,0 +1,104 @@
+{
+  "tracks": {
+    "strength": {
+      "item": "minecraft:iron_axe",
+      "holder": "#FF855F"
+    },
+    "agility": {
+      "item": "minecraft:rabbit_foot",
+      "holder": "#64EBBD",
+      "texture": "agility"
+    },
+    "vitality": {
+      "item": "minecraft:golden_apple",
+      "holder": "#FF729A"
+    },
+    "defence": {
+      "item": "minecraft:iron_chestplate",
+      "holder": "#76BAFF"
+    },
+    "dexterity": {
+      "item": "minecraft:feather",
+      "holder": "#FFCB69"
+    },
+    "stability": {
+      "item": "minecraft:anvil",
+      "holder": "#C199FF"
+    }
+  },
+  "slots": {
+    "agility": {
+      "1": {
+        "effects": [
+          "Passive • Movement"
+        ]
+      },
+      "2": {
+        "item": "minecraft:feather",
+        "holder": "#A0F1D8"
+      }
+    }
+  },
+  "trees": {
+    "sword": {
+      "holder": "#6BD9FF"
+    },
+    "archery": {
+      "holder": "#9BE587"
+    },
+    "claymore": {
+      "holder": "#FFAC69"
+    }
+  },
+  "items": {
+    "sword": "minecraft:iron_sword",
+    "slash": "minecraft:golden_sword",
+    "boots": "minecraft:diamond_boots",
+    "edge": "minecraft:diamond_sword",
+    "feather": "minecraft:feather",
+    "wing": "minecraft:elytra",
+    "moon": "minecraft:phantom_membrane",
+    "wind": "minecraft:wind_charge",
+    "sun": "minecraft:sunflower",
+    "dual": "minecraft:diamond_sword",
+    "totem": "minecraft:totem_of_undying",
+    "rain": "minecraft:arrow",
+    "bow": "minecraft:bow",
+    "eye": "minecraft:ender_eye",
+    "arrow": "minecraft:spectral_arrow",
+    "web": "minecraft:cobweb",
+    "fork": "minecraft:crossbow",
+    "scope": "minecraft:spyglass",
+    "star": "minecraft:nether_star",
+    "prism": "minecraft:end_crystal",
+    "eclipse": "minecraft:dragon_egg",
+    "heavy": "minecraft:netherite_sword",
+    "guard": "minecraft:shield",
+    "rock": "minecraft:pointed_dripstone",
+    "gear": "minecraft:heavy_core",
+    "hammer": "minecraft:mace",
+    "fire": "minecraft:fire_charge",
+    "wall": "minecraft:netherite_chestplate",
+    "peak": "minecraft:amethyst_cluster",
+    "anvil": "minecraft:anvil",
+    "anchor": "minecraft:respawn_anchor"
+  },
+  "skills": {
+    "horizontal_arc": {
+      "model": "crescent",
+      "effects": [
+        "Attack • Frontal sweep"
+      ]
+    },
+    "steady_aim": {
+      "effects": [
+        "Passive • Bow"
+      ]
+    },
+    "heavy_guard": {
+      "effects": [
+        "Defence • Block"
+      ]
+    }
+  }
+}

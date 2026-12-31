@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"floorcheck","version":"1.0.0","environment":"client","depends":{"neuron":"26.4"},"entrypoints":{"client":["check.FloorCheck"]}}

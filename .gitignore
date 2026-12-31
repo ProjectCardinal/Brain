@@ -2,4 +2,9 @@ node_modules/
 data/
 .env
 *.log
+*.neuron.pem
+# Local files left by builds before the Neuron repository split
+/ClientMod/.gradle/
+/ClientMod/build/
+/ClientMod/run/
 lat.js

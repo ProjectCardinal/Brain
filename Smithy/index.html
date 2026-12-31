@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cardinal · Smithy</title>
+<style>
+*{box-sizing:border-box}
+body{background:#10181c;color:#f9f5ec;font:16px/1.5 'Segoe UI',system-ui,sans-serif;margin:0}
+main{max-width:1040px;margin:auto;padding:32px 24px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #3c494e;padding-bottom:18px}
+small,b,output,button{font:600 12px/1.5 Consolas,monospace;letter-spacing:.06em}
+small{color:#91cec5;text-transform:uppercase}output{color:#ffc374;font-size:15px}
+h1,h2,p{margin:0}h1{font:normal clamp(30px,5vw,48px) Georgia,serif;margin:26px 0 6px}
+h2{font:normal 26px Georgia,serif;margin:7px 0 15px}
+p{color:#bbcbcc}nav{justify-content:start;margin:24px 0 16px}
+button{border:1px solid #526165;cursor:pointer;background:#1b282e;color:inherit;padding:10px 13px;font-size:13px;border-radius:5px;letter-spacing:0}
+button:hover,button:focus-visible,button[aria-pressed=true]{border-color:#f1b969;color:#ffc374}
+button.action{background:#ffc374;color:#201c16;border-color:#ffc374}
+button.action:hover{background:#ffda9e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+section{padding:24px;background:#19252b;border:1px solid #334348;border-radius:9px;min-width:0}
+hr{border:0;border-top:1px solid #35454b;margin:17px 0}
+meter,progress,input[type=range]{width:100%;accent-color:#6ad5bd;height:10px;margin:7px 0 16px}
+select{background:#111b20;border:1px solid #526165;color:inherit;padding:8px;border-radius:4px}
+label,.note,footer,summary{font-size:14px;color:#bbcace}
+label{display:block}
+#notice{color:#91e0cd;min-height:44px;margin-top:12px;font-size:14px}
+.stat{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;margin:11px 0}
+.stat strong{color:#f4d6a2}
+.track{height:12px;background:#334046;border-radius:2px;overflow:hidden}
+.track i{display:block;height:100%;background:#ffc374;transition:width .18s}
+#fresh{background:#77d5cc}
+details{border-top:1px solid #344449;margin:22px 0;padding:15px 0}summary{cursor:pointer;color:#f6e6bf}
+details p{margin:10px 0}#compare{margin-top:20px;color:#f9f5ec}footer{margin-bottom:8px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}main{padding:18px 12px}section{padding:18px}}
+button:disabled{opacity:.5;cursor:default}</style>
+<main>
+<header><small>◆ &nbsp; Project Cardinal &nbsp; / &nbsp; Design study</small><small>Offline simulator · No saved data</small></header>
+<h1>Keep the blade or switch?</h1>
+<p>Try a paid enhancement, raise a weapon’s cap, or test how long a rare drop stays competitive.</p>
+<nav id="examples"><button data-i="0">01 &nbsp; XP carryover</button><button data-i="1">02 &nbsp; Starter at cap</button><button data-i="2">03 &nbsp; Floor 50 rare</button></nav>
+<div class="grid"><section>
+<div class="row"><small id="origin"></small><b id="rank"></b></div>
+<h2 id="blade"></h2>
+<div class="row"><label for="xp">Weapon experience</label><output id="numbers"></output></div>
+<progress id="xp"></progress>
+<div class="row"><button id="hit">+40 XP</button><button id="bank">Fill next bar</button><button id="reset">Reset example</button></div>
+<hr><label for="smith">Who works the forge?</label>
+<div class="row"><select id="smith"><option value="player">Player blacksmith</option><option value="npc">Town NPC</option></select><output id="price"></output></div>
+<div id="split" class="note" style="margin:10px 0"></div>
+<div class="row"><button id="upgrade" class="action">Enhance once</button><button id="raise">Raise cap +5</button></div>
+<p id="notice" role="status"></p>
+<hr><div class="row note"><span id="wallet"></span><span id="materials"></span></div>
+<p class="note" id="cap"></p>
+</section><section>
+<small>Equal weapon type · Power index</small>
+<h2>Replacement test</h2>
+<div class="stat">Your weapon<strong id="mine"></strong></div><div class="track"><i id="old"></i></div>
+<div class="stat"><span id="newlabel"></span><strong id="other"></strong></div><div class="track"><i id="fresh"></i></div>
+<p id="compare"></p><hr>
+<label for="floor" class="row">Current floor<output id="floorv"></output></label><input type="range" id="floor" min="1" max="100">
+<label for="newlevel" class="row">New common weapon level<output id="newlevelv"></output></label><input type="range" id="newlevel" min="1" max="10" value="1">
+<label for="growth" class="row">Base growth per floor<output id="growthv"></output></label><input type="range" id="growth" min="0.5" max="5" step=".1" value="2">
+<label for="rarity" class="row">Rare base premium<output id="rarityv"></output></label><input type="range" id="rarity" min="0" max="50" value="25">
+</section></div>
+<details><summary>How the proposed rules work</summary>
+<p>Each level costs 100 XP plus 20 per level already gained. Only the quoted amount is consumed. At a cap, you may earn up to one additional bar. Already earned surplus is never removed by a cap.</p>
+<p>Each enhancement through level 10 adds 2% of original base power. Later ranks add 1% each, up to level 30. The reference base is 100 on Floor 1. Rarity changes the starting base. All numbers are design assumptions.</p>
+<p>The demo grants four example cores. The current floor selects the highest material tier available for the demo. Move it forward to prototype later drops. In-game, each reforge would consume a qualifying item. A higher tier can substitute, with the final tier capped at Floor 100.</p>
+<p>Player service includes a materials charge and a commission. NPC prices and all balances are illustrative. The simulator skips historical costs when loading an advanced example and never touches your save.</p></details>
+<footer>Changing sliders adjusts the comparison. Select an example to restore default tuning.</footer>
+</main>
+<script id="rules">
+// Pure balance model. All currency, materials, and weapons in this page are disposable examples.
+const limit = 30;
+const need = level => 100 + 20 * (level - 1);
+const base = (origin, rare, growth, rarity) => 100 * (1 + growth / 100) ** (origin - 1) * (rare ? 1 + rarity / 100 : 1);
+function power(origin, rare, level, growth, rarity) {
+  return base(origin,rare,growth,rarity) * (1 + .02 * Math.min(level-1,9) + .01 * Math.max(0,level-10));
+}
+const atFloor = (origin, cap) => Math.min(100, origin + cap - 5);
+const quote = (level, player) => player
+  ? {fee: 8*level, smith: 3*level, sink: 5*level}
+  : {fee: 10*level, smith: 0, sink: 10*level};
+function weapon(origin=1,rare=false,level=1,xp=120,floor=origin) {
+  const cap = Math.max(10, 5*Math.ceil(level/5));
+  return {origin,rare,level,cap,xp,floor,col:5000,cores:4,paid:0};
+}
+function enhance(w,player) {
+  if (w.level >= limit) return 'Fully enhanced.';
+  if (w.level >= w.cap) return 'Raise the level cap first.';
+  const price=quote(w.level,player), cost=need(w.level);
+  if (w.xp < cost) return 'Earn '+(cost-w.xp)+' more weapon XP.';
+  if (w.col < price.fee) return 'Insufficient Col.';
+  w.col -= price.fee;
+  w.paid += price.smith;
+  w.xp -= cost;
+  w.level++;
+  return 'Level '+w.level+' reached. '+w.xp+' XP carried over.';
+}
+function reforge(w) {
+  if (w.cap>=limit) return 'Maximum cap reached.';
+  if (w.level!==w.cap) return 'Reach the current cap first.';
+  if (w.floor<atFloor(w.origin,w.cap) || !w.cores) return 'You need a qualifying core from Floor '+atFloor(w.origin,w.cap)+' or higher.';
+  w.cores--; w.cap += 5;
+  return 'Cap raised to '+w.cap+'. Banked XP retained.';
+}
+function earn(w, amount) {
+  if (w.level >= limit) return 'Fully enhanced.';
+  if (w.level===w.cap && w.xp>=need(w.level)) return 'One full upgrade banked at the cap. Reforge to earn more.';
+  const credit = w.level===w.cap ? Math.min(amount,need(w.level)-w.xp) : amount;
+  w.xp+=credit;
+  return '+'+credit+' weapon XP.';
+}
+</script>
+<script id="ui">
+const $=id=>document.getElementById(id);
+const show=(id,value)=>$(id).textContent=value;
+const examples=document.querySelectorAll('[data-i]');
+const player=()=>$('smith').value==='player';
+let w, example;
+function render(message='') {
+  const max=w.level===limit, cost=need(w.level);
+  show('origin','Floor '+w.origin+' / '+(w.rare?'Rare':'Common'));
+  show('rank','LV '+w.level+' / '+w.cap);
+  show('blade',w.rare?'Twilight longsword':'Starter longsword');
+  show('numbers',max?'MAX · '+w.xp+' XP left':w.xp+' / '+cost+' XP');
+  $('xp').max=cost;
+  $('xp').value=max?cost:Math.min(w.xp,cost);
+  const q=quote(w.level,player());
+  show('price',max?'MAX':q.fee+' Col');
+  show('split',max?'Fully enhanced.':player()?q.smith+' to smith · '+q.sink+' for materials':'Entire fee goes to town.');
+  show('notice',message);
+  show('wallet',w.col+' Col left · '+w.paid+' paid to players');
+  show('materials',w.cores+' cores');
+  show('cap',w.cap===limit?'Maximum cap unlocked.':'At level '+w.cap+', consume one core from Floor '+atFloor(w.origin,w.cap)+' or higher for +5 cap.');
+  for (const id of ['hit','bank','upgrade']) $(id).disabled=max;
+  $('raise').disabled=w.cap===limit;
+  const g=+$('growth').value, r=+$('rarity').value, level=+$('newlevel').value;
+  const a=power(w.origin,w.rare,w.level,g,r), b=power(w.floor,false,level,g,r);
+  show('mine',a.toFixed(2));
+  show('newlabel','Floor '+w.floor+' common · LV '+level);
+  show('other',b.toFixed(2));
+  $('old').style.width=100*a/Math.max(a,b)+'%';
+  $('fresh').style.width=100*b/Math.max(a,b)+'%';
+  const diff=100*(a/b-1);
+  show('compare',Math.abs(diff)<.05?'Effectively equal power.':'Your weapon is '+Math.abs(diff).toFixed(1)+'% '+(diff>0?'stronger':'weaker')+' than this drop.');
+  for (const id of ['growth','rarity','floor','newlevel']) show(id+'v',$(id).value+(['growth','rarity'].includes(id)?'%':''));
+}
+function start(i) {
+  example=i;
+  w=[weapon(),weapon(1,false,10,280,6),weapon(50,true,25,580,75)][i];
+  $('floor').min=w.cap>10?atFloor(w.origin,w.cap-5):w.origin;
+  $('floor').value=w.floor;
+  $('newlevel').value=1;
+  $('growth').value=2;
+  $('rarity').value=25;
+  $('smith').value='player';
+  examples.forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.i===i)));
+  render(['Enhance once to carry 20 XP into level 2.','Raise the cap, then enhance with your banked XP.','Move the new weapon to level 2 to see when it pulls ahead.'][i]);
+}
+examples.forEach(el=>el.onclick=()=>start(+el.dataset.i));
+$('reset').onclick=()=>start(example);
+$('upgrade').onclick=()=>render(enhance(w,player()));
+$('raise').onclick=()=>{
+  const before=w.cap, msg=reforge(w);
+  if (w.cap>before) $('floor').min=atFloor(w.origin,before);
+  render(msg);
+};
+$('hit').onclick=()=>render(earn(w,40));
+$('bank').onclick=()=>render(w.xp>=need(w.level)?'Already funded with XP.':earn(w,need(w.level)-w.xp));
+for (const id of ['growth','rarity','floor','newlevel','smith']) $(id).oninput=()=>{
+  w.floor=+$('floor').value;
+  render();
+};
+start(0);
+</script></html>

@@ -32,6 +32,8 @@
 - [x] Add `references/floor_biomes.md` / `floor_biomes.json` and `scripts/apply-floor-names.js`; replace generic names while preserving anchor IDs and coordinates
 
 ## Phase 4 — Fabric Mod & Content Authoring
+- [x] [Neuron 26.4 blueprint](ClientMod/README.md) with a linking menu, configured servers, private Brain proof and native resource-pack checks.
+- [ ] Implement the [configuration listener](ClientMod/HANDOFF.md) in the Paper bridge and verify proof, pack delivery and backend switches through Velocity.
 - [ ] Capture Spacebar keystrokes during `PARALYZED` and send throttled custom payloads to **SAOMainServer** (never Cardinal!).
 - [ ] **Neuron System Panel** — add an authorization-gated, collapsible right-side scoreboard with categorized dropdowns and quick actions; full design: `ClientMod/NEURON_SYSTEM_PANEL.md`.
   - [ ] Define a versioned `SYSTEM_PANEL` descriptor / refresh / action / result protocol over the existing Minecraft server connection.
@@ -46,7 +48,7 @@
 - [ ] Build the Paper bridge plugin (see the `subpar-sao` skill, SAO supplement): Cardinal HTTP client, MythicMobs/Crucible/Dungeons hooks
 
 ## Phase 5 — Open design questions
-- [ ] Weapon proficiency tracking (needed before `masteryReq` in `Cardinal/skills.js` can be enforced)
+- [x] Independent Sword, Archery and Claymore proficiency with prerequisite checks on a single player. See [the handoff](ClientMod/HANDOFF.md#one-player-one-character).
 - [ ] Equipment slots + `tags`-driven weapon rules (light swords only for Dual Blades)
 - [ ] Dirty-flag autosave (currently all active players are written every 60 s, fine up to ~100 players)
 - [ ] **Security blocker:** remove/restrict client- or game-node-controlled `authority` assignment through `POST /players`; trusted administrator grants must be provisioned through a separate protected path with audit logging. The Neuron System Panel must not ship privileged actions until this is fixed.

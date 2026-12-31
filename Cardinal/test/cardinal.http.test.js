@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const crypto = require('node:crypto');
 
 const { openDatabase } = require('../db');
 const { createCardinal } = require('../app');
@@ -14,9 +15,9 @@ const { findItem } = require('../game');
 
 const SECRET = 'http-test-secret-http-test-secret';
 
-async function boot({ dbPath = ':memory:', dev = false, secret = SECRET } = {}) {
+async function boot({ dbPath = ':memory:', dev = false, secret = SECRET, neuronKey, neuronBlockedMods = [] } = {}) {
   const db = openDatabase(dbPath);
-  const cardinal = createCardinal({ db, secret, dev, maxDungeonCol: 1000 });
+  const cardinal = createCardinal({ db, secret, dev, neuronKey, neuronBlockedMods, maxDungeonCol: 1000 });
   cardinal.hydrate();
   const server = await new Promise((resolve) => {
     const s = cardinal.app.listen(0, '127.0.0.1', () => resolve(s));
@@ -59,6 +60,189 @@ test('unsigned and replayed requests are rejected; DEV=false does not bypass', a
     assert.equal((await t.client.get('/health')).status, 'ok');
   } finally {
     await t.close();
+  }
+});
+
+test('Neuron proof requires a signed, owning node and only attests a v1 challenge', async () => {
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
+  const t = await boot({ neuronKey: privateKey });
+  const uuid = crypto.randomUUID();
+  const nonce = crypto.randomBytes(32).toString('hex');
+  const challenge = { uuid, nonce, version: '26.4', protocol: 1 };
+  const route = '/internal/neuron/link';
+  try {
+    const dungeon = createClient({ baseUrl: t.baseUrl, node: 'dungeon', secret: SECRET });
+    assert.equal((await fetch(t.baseUrl + route, { method: 'POST' })).status, 403);
+    assert.equal(await status(t.client.post(route, challenge)), 404);
+    await t.client.post('/players', { uuid, username: 'TestLink' });
+    await t.client.post(`/players/${uuid}/join`, { node: 'main' });
+    assert.equal(await status(dungeon.post(route, challenge)), 409);
+    for (const bad of [{ nonce: 'ff' }, { protocol: 3 }, { version: '26.3' }, { authority: 99 }]) {
+      assert.equal(await status(t.client.post(route, { ...challenge, ...bad })), 400);
+    }
+    const frame = Buffer.from('01' + nonce, 'hex');
+    await assert.rejects(t.client.neuronLink(uuid, frame.subarray(1)), /Invalid Neuron/);
+    await assert.rejects(t.client.neuronLink(uuid, Buffer.alloc(33)), /Invalid Neuron/);
+    const proof = await t.client.neuronLink(uuid, frame);
+    assert.equal(proof.length, 65);
+    assert.equal(proof[0], 1);
+    const message = Buffer.from(`projectcardinal:link/v1/26.4/${uuid}/${nonce}`);
+    assert.ok(crypto.verify(null, message, publicKey, proof.subarray(1)));
+    const audit = await t.client.get(`/players/${uuid}/audit`);
+    assert.equal(audit.filter(row => row.action === 'neuron.link_issued').length, 1);
+    assert.ok(!JSON.stringify(audit).includes(nonce));
+    await t.client.post(`/players/${uuid}/quit`);
+    assert.equal(await status(t.client.post(route, challenge)), 409);
+  } finally {
+    await t.close();
+  }
+});
+
+test('independent nodes advertise one v2 identity and verify fresh proofs after transfers', async () => {
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
+  const t = await boot({ neuronKey: privateKey });
+  const uuid = crypto.randomUUID();
+  try {
+    const dungeon = createClient({ baseUrl: t.baseUrl, node: 'dungeon', secret: SECRET });
+    assert.equal((await fetch(t.baseUrl + '/internal/neuron/identity')).status, 403);
+    const identity = await t.client.neuronIdentity();
+    const der = publicKey.export({ type: 'spki', format: 'der' });
+    assert.deepEqual(identity.hello, Buffer.concat([Buffer.from([2, 7]), der]));
+    assert.equal(identity.statusVersion, 'ProjectCardinal/2/' + crypto.createHash('sha256').update(der).digest('hex'));
+    assert.deepEqual(await dungeon.neuronIdentity(), identity);
+    await t.client.post('/players', { uuid, username: 'Traveller' });
+    await t.client.post(`/players/${uuid}/join`, { node: 'main' });
+    for (const node of [t.client, dungeon]) {
+      if (node === dungeon) {
+        const { token } = await t.client.post('/internal/transfer-token', { uuid, targetServer: 'dungeon' });
+        await dungeon.post('/internal/consume-transfer-token', { token });
+      }
+      const nonce = crypto.randomBytes(32);
+      const frame = Buffer.concat([Buffer.from([2]), nonce]);
+      const proof = await node.neuronLink(uuid, frame);
+      assert.equal(proof[0], 2);
+      const text = Buffer.from(`projectcardinal:link/v2/26.4/07/${uuid}/${nonce.toString('hex')}`);
+      assert.ok(crypto.verify(null, text, publicKey, proof.subarray(1)));
+      const decision = await node.neuronMods(uuid, frame, [{ id: 'neuron', name: 'Neuron', version: '26.4' }]);
+      assert.equal(decision.allowed, true);
+    }
+  } finally {
+    await t.close();
+  }
+});
+
+test('Neuron inventories require a current link and return a single use policy decision', async () => {
+  const { privateKey } = crypto.generateKeyPairSync('ed25519');
+  const t = await boot({ neuronKey: privateKey, neuronBlockedMods: [' blocked_mod '] });
+  const uuid = crypto.randomUUID();
+  const neuron = { id: 'neuron', name: 'Neuron', version: '26.4' };
+  const blocked = { id: 'blocked_mod', name: 'Example display name', version: '1' };
+  const frame = () => Buffer.concat([Buffer.from([1]), crypto.randomBytes(32)]);
+  const dungeon = createClient({ baseUrl: t.baseUrl, node: 'dungeon', secret: SECRET });
+  try {
+    await t.client.post('/players', { uuid, username: 'ModTest' });
+    await t.client.post(`/players/${uuid}/join`, { node: 'main' });
+    const first = frame();
+    const check = (challenge, mods = [neuron]) => t.client.neuronMods(uuid, challenge, mods);
+    assert.throws(() => check(Buffer.alloc(32)), /Invalid Neuron challenge/);
+    assert.equal(await status(check(first)), 409);
+    await t.client.neuronLink(uuid, first);
+    assert.equal(await status(dungeon.neuronMods(uuid, first, [neuron])), 409);
+    assert.equal(await status(check(frame())), 409);
+    assert.deepEqual(await check(first), { allowed: true, blocked: [] });
+    assert.equal(await status(check(first)), 409);
+
+    for (const [mods, result] of [
+      [[neuron, blocked], { allowed: false, blocked: ['blocked_mod'] }],
+      [[{ ...neuron, id: 'other' }], { allowed: false, blocked: [] }],
+    ]) {
+      const next = frame();
+      await t.client.neuronLink(uuid, next);
+      assert.deepEqual(await check(next, mods), result);
+    }
+    const bad = frame();
+    await t.client.neuronLink(uuid, bad);
+    assert.equal(await status(check(bad, [neuron, neuron])), 400);
+    assert.equal(await status(check(bad)), 409);
+    const audit = await t.client.get(`/players/${uuid}/audit`);
+    assert.equal(audit.filter(row => row.action === 'neuron.mods_checked').length, 3);
+    assert.ok(!JSON.stringify(audit).includes(blocked.name));
+
+    const pending = frame();
+    await t.client.neuronLink(uuid, pending);
+    await t.client.post(`/players/${uuid}/quit`);
+    await t.client.post(`/players/${uuid}/join`, { node: 'main' });
+    assert.equal(await status(check(pending)), 409);
+  } finally {
+    await t.close();
+  }
+});
+
+test('scene registration persists and only the current approved link receives ordered frames', async t => {
+  const { privateKey: neuronKey } = crypto.generateKeyPairSync('ed25519');
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'cardinal-scenes-'));
+  const dbPath = path.join(folder, 'brain.sqlite');
+  const uuid = crypto.randomUUID();
+  const demo = require('../../SAODungeonServer/example-scene/floor_99.json');
+  const def = { ...demo, holograms: Array.from({ length: 64 }, (_, i) => ({ ...demo.holograms[0], id: 'm' + i })) };
+  let host = await boot({ dbPath, neuronKey });
+  t.after(async () => { await host.close(); fs.rmSync(folder, { recursive: true, force: true }); });
+  assert.deepEqual(await host.client.registerScene(def), { id: def.id, entries: 66 });
+  assert.equal(await status(host.client.registerScene({ ...def, holograms: [null] })), 400);
+  await host.close();
+  host = await boot({ dbPath, neuronKey });
+  const node = host.client;
+  const dungeon = createClient({ baseUrl: host.baseUrl, node: 'dungeon', secret: SECRET });
+  const challenge = Buffer.concat([Buffer.from([2]), crypto.randomBytes(32)]);
+  const sync = { action: 'SYNC_SCENE', instanceId: 'run_1', dungeonId: def.id, dimension: 'minecraft:overworld' };
+  const delta = { action: 'UPDATE_AMBIENCE', instanceId: sync.instanceId, zone: 'boss_room', shader: 'ice' };
+  const frames = [];
+  const send = node.sceneSender(uuid, challenge, async (channel, bytes) => {
+    assert.equal(channel, 'projectcardinal:scene_v2');
+    frames.push([bytes[1], bytes.readInt32BE(2)]);
+  });
+  await node.post('/players', { uuid, username: 'DungeonTester' });
+  await node.post('/players/' + uuid + '/join', { node: 'main' });
+  await node.neuronLink(uuid, challenge);
+  assert.equal(await status(send(sync)), 409);
+  await node.neuronMods(uuid, challenge, [{ id: 'neuron', name: 'Neuron', version: '26.4' }]);
+  assert.equal(await status(dungeon.sceneSender(uuid, challenge, () => {})(sync)), 409);
+  assert.equal(await status(send({ ...sync, dungeonId: 'missing' })), 404);
+  await Promise.all([send(sync), send(delta)]);
+  assert.deepEqual(frames, [[0,1],[0,1],[0,1],[4,2]]);
+  const fail = node.sceneSender(uuid, challenge, () => { throw new Error('connection lost'); });
+  await assert.rejects(fail(sync), /connection lost/);
+  await assert.rejects(fail(delta), /synchronization required/);
+  await send(sync);
+  const stopped = node.sceneSender(uuid, challenge, () => assert.fail('stale delivery'));
+  const queued = stopped(sync);
+  stopped.close();
+  await assert.rejects(queued, /Closed scene stream/);
+  const { token } = await node.post('/internal/transfer-token', { uuid, targetServer: 'dungeon' });
+  await dungeon.post('/internal/consume-transfer-token', { token });
+  assert.equal(await status(send(delta)), 409);
+  const next = Buffer.concat([Buffer.from([2]), crypto.randomBytes(32)]);
+  await dungeon.neuronLink(uuid, next);
+  await dungeon.neuronMods(uuid, next, [{ id: 'neuron', name: 'Neuron', version: '26.4' }]);
+  const enter = dungeon.sceneSender(uuid, next, (channel, b) => frames.push([b[1], b.readInt32BE(2)]));
+  await enter(sync);
+  await enter({ action: 'CLEAR_SCENE', instanceId: sync.instanceId });
+  assert.deepEqual(frames.at(-1), [5,2]);
+  await dungeon.post('/players/' + uuid + '/quit');
+  assert.equal(await status(enter(sync)), 409);
+});
+
+test('Neuron signing stays disabled without a key or in unsigned loopback mode', async () => {
+  const { privateKey } = crypto.generateKeyPairSync('ed25519');
+  for (const options of [{}, { dev: true, neuronKey: privateKey }, { secret: '', neuronKey: privateKey }]) {
+    const t = await boot(options);
+    try {
+      assert.equal(await status(t.client.post('/internal/neuron/link', {})), 503);
+      assert.equal(await status(t.client.get('/internal/neuron/identity')), 503);
+      assert.equal(await status(t.client.post('/internal/neuron/mods', {})), 503);
+    } finally {
+      await t.close();
+    }
   }
 });
 

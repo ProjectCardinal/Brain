@@ -1,0 +1,15 @@
+FLOORCHECK virtual SDL type=6
+FLOORCHECK signed link and mod policy passed
+FLOORCHECK HTTPS served 3275 bytes
+FLOORCHECK pack applied, controller DualSense
+FLOORCHECK red + model at (400.5, 4.0, 294.5)
+FLOORCHECK acquired hostile target
+FLOORCHECK ice + model at (412.0, 4.0, 303.0)
+FLOORCHECK adaptive=true reset=true LED=true rumble=true
+FLOORCHECK General purchase and prerequisite passed
+FLOORCHECK one player [sword=541+20, archery=702+10, claymore=350+60]
+FLOORCHECK connected tree and one discovered unique
+FLOORCHECK action "examine"
+FLOORCHECK courtyard and party status updates received
+FLOORCHECK PASS
+KCHECK PASS sodium=true

@@ -67,6 +67,10 @@ The architecture is already described in the root README and server READMEs. Tre
 
 **Never let a client decide its own currency, inventory, progression, role, permissions, dungeon rewards or transfer destination.** Neuron is presentation/input only. Cardinal should remain private and must never be listed as a Velocity backend.
 
+### Dungeon visuals and Neuron
+
+The [scene v2 guide](SAODungeonServer/SCENES.md) covers the implemented Brain registry, pack builder and game-node adapters. World authors supply one JSON template plus effect and model assets. Game-node developers bind each run to its actual dimension and send a sync after the destination pack loads. Encounter code sends targeted updates to each participant, including current phase overrides to late joiners. Always clear or close the stream on exit. Read the [integration handoff](ClientMod/HANDOFF.md#sending-a-scene) and [wire specification](PROTOCOL_SPEC.md#scene-v2) before integrating. Paper and Velocity still need live staging verification.
+
 ### Paper bridge boundary
 
 The bridge belongs on the Paper side, not in the Fabric client and not inside the Node.js process. It is the adapter between Bukkit/Paper events and Cardinal's authenticated HTTP contract.

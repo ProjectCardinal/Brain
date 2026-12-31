@@ -1,0 +1,76 @@
+import java.security.MessageDigest
+plugins { id 'net.fabricmc.fabric-loom' version '1.20.2' }
+group = 'org.projectcardinal.test'
+version = '1.0.0'
+repositories { mavenCentral() }
+def clientJar = file('../../../Neuron/build/libs/neuron-26.4.jar')
+dependencies {
+    minecraft 'com.mojang:minecraft:26.4'
+    implementation 'net.fabricmc:fabric-loader:0.20.1'
+    implementation 'net.fabricmc.fabric-api:fabric-api:0.169.4+26.4'
+    compileOnly files(clientJar)
+    compileOnly 'org.jetbrains.kotlin:kotlin-stdlib:2.4.20'
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+tasks.register('fixtureCertificate', Exec) {
+    def store = file('build/floor-test.p12')
+    doFirst { store.parentFile.mkdirs(); if (store.exists()) store.delete() }
+    commandLine 'keytool','-genkeypair','-alias','floorcheck','-dname','CN=localhost',
+        '-ext','SAN=IP:127.0.0.1','-keyalg','RSA','-validity','1','-storetype','PKCS12',
+        '-keystore',store,'-storepass','floorcheck','-noprompt'
+}
+tasks.named('fixtureCertificate') {
+    doLast {
+        def trust = java.security.KeyStore.getInstance('PKCS12')
+        def cacerts = file(System.getProperty('java.home') + '/lib/security/cacerts')
+        cacerts.withInputStream { trust.load(it, null) }
+        def fixture = java.security.KeyStore.getInstance('PKCS12')
+        file('build/floor-test.p12').withInputStream { fixture.load(it, 'floorcheck'.toCharArray()) }
+        trust.setCertificateEntry('floorcheck', fixture.getCertificate('floorcheck'))
+        file('build/trust.p12').withOutputStream { trust.store(it,'floorcheck'.toCharArray()) }
+    }
+}
+tasks.register('prepareFloor', Exec) {
+    def pack = file('build/floor99.zip')
+    doFirst {
+        pack.parentFile.mkdirs()
+        if (pack.exists()) pack.delete()
+        file('build/floor99.zip.json').delete()
+    }
+    commandLine 'node', '../../scripts/neuron-scene.js', '../../SAODungeonServer/example-scene/floor_99.json', '--pack', pack
+    doLast {
+        copy { from clientJar; into 'run/mods' }
+        file('run/config').mkdirs()
+        file('run/config/neuron-theme.txt').text='neuron'
+        if (project.hasProperty('performanceMods')) {
+            copy { from 'probe'; into 'run/shaderpacks/CardinalProbe/shaders' }
+            copy {
+                from 'probe'
+                include 'gbuffers_entities.*'
+                rename { it.replace('entities','hand') }
+                into 'run/shaderpacks/CardinalProbe/shaders'
+            }
+            file('run/config/iris.properties').text='enableShaders=true\nshaderPack=CardinalProbe\n'
+        }
+        file('run/options.txt').text='tutorialStep:none\nonboardAccessibility:false\nresourcePacks:["vanilla"]\nrenderDistance:4\nsimulationDistance:5\npauseOnLostFocus:false\n'
+    }
+}
+tasks.named('runClient') {
+    dependsOn 'prepareFloor','fixtureCertificate'
+    systemProperty 'javax.net.ssl.trustStore', file('build/trust.p12').absolutePath
+    systemProperty 'javax.net.ssl.trustStorePassword','floorcheck'
+    systemProperty 'check.pad', project.hasProperty('virtualPad')
+    systemProperty 'check.atlas', project.hasProperty('atlasDemo')
+    systemProperty 'check.profile', project.hasProperty('performanceMods')
+    if (project.hasProperty('performanceMods')) {
+        // Use the exact files pinned by the release profile. Loom already supplies Fabric API.
+        def index = new groovy.json.JsonSlurper().parse(file('../../../Neuron/pack/modrinth.index.json'))
+        index.files.findAll { !it.path.startsWith('mods/fabric-api-') }.each { entry ->
+            def mod = new File(file(project.property('performanceMods')),new File(entry.path).name)
+            if (MessageDigest.getInstance('SHA-512').digest(mod.bytes).encodeHex().toString()!=entry.hashes.sha512)
+                throw new GradleException("Profile hash mismatch for ${entry.path}")
+            classpath files(mod)
+        }
+    }
+    args '--width', '1080', '--height', '720'
+}

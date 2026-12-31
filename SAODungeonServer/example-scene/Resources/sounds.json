@@ -1,0 +1,18 @@
+{
+  "furnace": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.furnace.fire_crackle"
+      }
+    ]
+  },
+  "wind": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:ambient.basalt_deltas.loop"
+      }
+    ]
+  }
+}
