@@ -1,6 +1,7 @@
 package org.projectcardinal.bridge;
 
 import com.google.gson.*;
+import org.projectcardinal.protocol.FloorRules;
 import com.destroystokyo.paper.event.server.PaperServerListPingEvent;
 import io.papermc.paper.connection.*;
 import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent;
@@ -30,6 +31,9 @@ import org.bukkit.plugin.messaging.PluginMessageListener;
 public final class CardinalBridge extends JavaPlugin implements Listener, PluginMessageListener {
     private static final String MAP="projectcardinal:map", MAP_REQUEST="projectcardinal:map_request";
     private MapItems atlas;
+    private static final String POLICY="projectcardinal:floor_policy";
+    private final Isolation isolation=new Isolation();
+    public FloorRules floorRules(Player player) { return isolation.get(player); }
     private Studio studio;
     private final ReplayRecorder replays=new ReplayRecorder(this);
     private static final String LINK="projectcardinal:link", MODS="projectcardinal:mods",
@@ -40,6 +44,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         final Set<UUID> pending=new HashSet<>();
         volatile Player player;
         volatile boolean closed, ready;
+        int policyEpoch;
         int queued;
         int presentation;
         boolean guarded, studying;
@@ -90,6 +95,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             packs.add(new Pack(id,url,HexFormat.of().parseHex(hash)));
         }
         atlas=new MapItems(this);
+        getServer().getPluginManager().registerEvents(isolation,this);
         var duelWorlds=Set.copyOf(getConfig().getStringList("duel-worlds"));
         if(!duelWorlds.isEmpty()) {
             arenas=new DuelArenas(duelWorlds);
@@ -104,10 +110,11 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             messenger.registerIncomingPluginChannel(this,StudioWire.REQUEST,this);
         }
         messenger.registerOutgoingPluginChannel(this,MAP);
+        messenger.registerOutgoingPluginChannel(this,POLICY);
         messenger.registerIncomingPluginChannel(this,MAP_REQUEST,this);
         getServer().getScheduler().runTaskTimer(this,()-> {
             for (var s:sessions.values()) {
-                if(!s.ready || s.closed || s.guarded || s.player==null || s.player.isDead()) continue;
+                if(!s.ready || s.closed || s.guarded || s.player==null || s.player.isDead() || !floorRules(s.player).getAtlas()) continue;
                 var pos=atlas.position(s.player);
                 if(pos.isEmpty() || pos.equals(s.lastSurvey)) continue;
                 s.lastSurvey=pos;
@@ -302,6 +309,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             mapRequest(s,JsonParser.parseString("{\"v\":1,\"op\":\"claim\"}").getAsJsonObject(),token);
     }
     private void mapRequest(Session s,JsonObject request,String token) {
+        if(!floorRules(s.player).getAtlas()) return;
         long now=System.nanoTime();
         boolean stop="stop".equals(request.get("op").getAsString());
         if((stop ? !s.studying : now-s.lastAction<175_000_000L) || s.player.isDead()) return;
@@ -326,7 +334,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
                     if(!result.has("spent")) replays.chart(s.player);
                     s.player.sendMessage(Component.text(result.has("spent")?"This chart has already been used.":result.get("notice").getAsString()));
                 }
-                if(!result.has("delivery")) return;
+                if(!result.has("delivery") || !floorRules(s.player).getAtlas()) return;
                 var d=result.getAsJsonObject("delivery");
                 if(atlas.deliver(s.player,d))
                     enqueue(s,()->s.play("cartography",Map.of("delivered",d.get("token").getAsString())));
@@ -368,6 +376,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     }
     private synchronized void release(Session s) {
         if(!sessions.remove(s.uuid,s)) return;
+        isolation.forget(s.uuid);
         s.closed=true;
         s.cancelMovie();
         var pendingWrites=s.tail;
@@ -456,7 +465,9 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     private void send(Session s,String channel,String encoded) {
         byte[] packet=Base64.getDecoder().decode(encoded);
         if(packet.length>30000) throw new IllegalArgumentException("Oversized packet");
-        onMain(s,()->s.player.sendPluginMessage(this,channel,packet));
+        onMain(s,()->{
+            if(!MAP.equals(channel) || floorRules(s.player).getAtlas()) s.player.sendPluginMessage(this,channel,packet);
+        });
     }
     private void scene(Session s,Map<String,?> command) throws Exception {
         var response=s.play("scene",Map.of("command",command));
@@ -570,7 +581,38 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         enqueue(s,true,()->mastery(s,report));
     }
 
+    private void syncPolicy(Session s) {
+        int epoch=++s.policyEpoch;
+        isolation.set(s.player,FloorRules.Companion.getWAIT());
+        s.studying=false;
+        s.lastSurvey=Map.of();
+        String name=s.player.getWorld().getName();
+        var fields=new HashMap<String,Object>();
+        fields.put("world",name);
+        var floor=atlas.floor(name);
+        if(floor!=null) fields.put("floor",floor);
+        enqueue(s,()->{
+            try {
+                var response=s.play("floor-policy",fields);
+                var rules=FloorRules.read(response);
+                var bytes=response.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                onMain(s,()->{
+                    if(epoch!=s.policyEpoch) return;
+                    isolation.set(s.player,rules);
+                    s.player.sendPluginMessage(this,POLICY,bytes);
+                });
+            } catch(Exception failure) {
+                onMain(s,()->{
+                    if(epoch==s.policyEpoch) {
+                        getLogger().warning("Floor policy unavailable. Check Brain version and world mappings.");
+                        s.player.kick(Component.text("Floor unavailable. Please reconnect."));
+                    }
+                });
+            }
+        });
+    }
     private void refresh(Session s) {
+        syncPolicy(s);
         var world=s.player.getWorld().getKey().toString();
         enqueue(s,()->{
             if (!dungeon.isBlank()) scene(s,Map.of("action","SYNC_SCENE","dimension",world,

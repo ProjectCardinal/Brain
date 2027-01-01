@@ -1,0 +1,6 @@
+{
+  "worlds": { "backrooms": 88, "floor_88": 88, "labyrinth_88": 88, "boss_88": 88 },
+  "floors": {
+    "88": { "atlas": false, "chat": false, "social": false, "publishing": false, "shader": "greyscale" }
+  }
+}

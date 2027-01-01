@@ -2,6 +2,10 @@
 
 This is the normative contract. The client-facing layers retain the deployed link and play encodings. The new server-only HTTP v2 is independently versioned. The game client never has operator or node credentials.
 
+## Floor rules v1
+
+The signed game node adds `floorPolicy: 1` to the v2 mod report to start restricted. After approval and on every world change it calls `POST /internal/neuron/floor-policy` with the player lease, UUID, link nonce, Bukkit world name in `world` and an optional numeric `floor` from trusted configuration. The response is the [floor policy](FLOOR_POLICY.md). Paper forwards that JSON verbatim as a UTF-8 clientbound play payload on `projectcardinal:floor_policy` (512 bytes maximum). There is no serverbound client equivalent. Invalid versions, fields or mappings must never grant access.
+
 ## Development studio v1
 
 The optional `projectcardinal:studio_request` and `projectcardinal:studio` play channels use the [Studio contract](STUDIO.md). The production default is off. No new credentials or global link capabilities are sent to clients. The signed server endpoint requires an approved v2 session, a matching lease, System authority and an explicitly enabled development environment for each operation.

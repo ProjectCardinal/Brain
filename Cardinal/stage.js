@@ -161,7 +161,7 @@ function stageStream(seen=()=>false,record=()=>{}) {
     delete current.pending;
     return true;
   }
-  return {sync,action,complete};
+  return {sync,action,complete,invalidateActions:()=>current?.actions.clear()};
 }
 // Complete time/party/marker refresh, independent of floor and camera state.
 function vitalsPacket(input) {

@@ -5,6 +5,7 @@ const manifest=loadAnchorsManifest();
 const size=25, scopes=['floor','labyrinth','boss'];
 const safe=new Set(['town','quest','labyrinth']);
 const tactics=['Rally','Defend','Flank','Retreat','Shortcut'];
+const policy=require('./floor-policy');
 function check(ok) {
   if (!ok) throw Object.assign(new Error('Invalid map request.'),{status:400});
 }
@@ -82,6 +83,8 @@ function store(db,tx,extras=require('./map-sites.json')) {
     }
     check(r?.v===1 && ['open','visit','publish','copy','claim','pin','study','stop'].includes(r.op));
     const op=r.op;
+    if(position?.floor!==undefined) policy.checkMap(policy.rules(position.floor),op);
+    if(r.floor!==undefined) policy.checkMap(policy.rules(r.floor),op);
     if(op!=='visit' && op!=='stop') {
       if(now<(session.nextMap ?? 0)) return {busy:true};
       session.nextMap=now+150;
@@ -95,6 +98,7 @@ function store(db,tx,extras=require('./map-sites.json')) {
     const target=item ?? (r.floor!==undefined ? r : position);
     check(target && valid(target));
     const {floor,scope}=target;
+    policy.checkMap(policy.rules(floor),op);
     const {marks,bounds}=chart(floor,scope);
     const at=position?.floor===floor && position.scope===scope ? cell(position.x,position.z,bounds) : -1;
     db.prepare('INSERT OR IGNORE INTO cartographers(uuid) VALUES(?)').run(uuid);
@@ -195,7 +199,8 @@ function store(db,tx,extras=require('./map-sites.json')) {
     if(Buffer.byteLength(JSON.stringify(view))>30000) { delete view.changes; delete view.borrowed; }
     const frame=Buffer.from(JSON.stringify(view));
     check(frame.length<=30000);
-    return {frame:frame.toString('base64'),delivery:pending.get(uuid),consumed:!!item,notice};
+    const delivery=pending.get(uuid);
+    return {frame:frame.toString('base64'),delivery:delivery&&policy.rules(delivery.floor).atlas?delivery:undefined,consumed:!!item,notice};
   });
 }
 module.exports={store,catalog};

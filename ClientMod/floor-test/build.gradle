@@ -69,9 +69,10 @@ tasks.named('runClient') {
     systemProperty 'javax.net.ssl.trustStore', file('build/trust.p12').absolutePath
     systemProperty 'javax.net.ssl.trustStorePassword','floorcheck'
     systemProperty 'check.pad', project.hasProperty('virtualPad')
-    systemProperty 'check.atlas', project.hasProperty('atlasDemo')
+    systemProperty 'check.floor88', project.hasProperty('floor88Demo')
+    systemProperty 'check.atlas', project.hasProperty('atlasDemo') || project.hasProperty('floor88Demo')
     systemProperty 'check.workbench', project.hasProperty('workbenchDemo')
-    systemProperty 'check.replay', project.hasProperty('replayDemo')
+    systemProperty 'check.replay', project.hasProperty('replayDemo') || project.hasProperty('floor88Demo')
     systemProperty 'check.studio', project.hasProperty('studioDemo')
     systemProperty 'check.profile', project.hasProperty('performanceMods')
     if (project.hasProperty('performanceMods')) {

@@ -29,6 +29,12 @@ const server = brain.app.listen(0, '127.0.0.1', async () => {
         await client.post('/internal/neuron/admit',{uuid,username:'FloorTest'});
         await admin.registerScene(floor);
         reply((await client.neuronIdentity()).hello.toString('base64'));
+      } else if (['backrooms','binary','leave'].includes(command)) {
+        const world=command==='leave'?'world':'backrooms';
+        const rules=await client.post('/internal/neuron/floor-policy',{uuid,nonce:challenge.subarray(1).toString('hex'),world});
+        // Preview the operator's alternate rendering without changing the production JSON.
+        if(command==='binary') rules.shader='black_white';
+        reply(Buffer.from(JSON.stringify(rules)).toString('base64'));
       } else if (command === 'link') {
         challenge = Buffer.from(data,'base64');
         reply((await client.neuronLink(uuid,challenge)).toString('base64'));

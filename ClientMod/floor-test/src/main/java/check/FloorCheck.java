@@ -350,6 +350,40 @@ public final class FloorCheck implements ClientModInitializer {
                 }
             });
         }
+        if(Boolean.getBoolean("check.floor88")) {
+            mc.player.setYRot(0);
+            mc.player.setXRot(6);
+            // Allow chunk uploads to settle on slower renderers before the first comparison frame.
+            n-=140;
+            if(n==36) {
+                if(!Atlas.INSTANCE.available()) throw new AssertionError("Missing atlas channel");
+                capture(mc,"floor88-before");
+            }
+            if(n==42 || n==75 || n==108) {
+                var command=n==42?"backrooms":n==75?"binary":"leave";
+                var bytes=Base64.getDecoder().decode(request(command,new byte[0]).getAsString());
+                var server=Objects.requireNonNull(mc.getSingleplayerServer());
+                server.execute(()->ServerPlayNetworking.send(server.getPlayerList().getPlayers().getFirst(),new FloorPolicy.Message(bytes)));
+            }
+            if(n==68 || n==101 || n==134) {
+                var access=FloorPolicy.INSTANCE.getCurrent();
+                boolean open=n==134;
+                var effects=mc.gameRenderer.getAppliedPostEffects();
+                String expected=n==68?"greyscale":n==101?"black_white":"none";
+                if(Atlas.INSTANCE.available()!=open || access.getSocial()!=open || access.getChat()!=open ||
+                   access.getPublishing()!=open || !expected.equals(access.getShader()) ||
+                   (open ? effects.stream().anyMatch(id->id.toString().matches("neuron:(greyscale|black_white)")) :
+                    effects.isEmpty() || !effects.getLast().toString().equals("neuron:"+expected)))
+                    throw new AssertionError("Floor policy mismatch "+access+" "+effects);
+                System.out.println("FLOORCHECK "+access+" post effects "+effects);
+                capture(mc,"floor88-"+expected);
+            }
+            if(n==150) {
+                System.out.println("FLOORCHECK PASS floor restrictions, greyscale, binary and exit");
+                mc.stop();
+            }
+            return;
+        }
         if (n < 75) {
             mc.player.setYRot(0);
             mc.player.setXRot(6);

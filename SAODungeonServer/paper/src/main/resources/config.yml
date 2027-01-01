@@ -13,6 +13,8 @@ maps:
   - { world: world, floor: 1, scope: floor }
   - { world: labyrinth_1, floor: 1, scope: labyrinth }
   - { world: boss_1, floor: 1, scope: boss }
+  # Brain disables exploration and chat for this mapped world.
+  - { world: backrooms, floor: 88, scope: floor }
 # Hide respawn and end a death-respawn session. Persistent elimination is a game policy.
 CANON: false
 # Private, authenticated Brain endpoint. Read CARDINAL_NODE_SECRET from the environment.

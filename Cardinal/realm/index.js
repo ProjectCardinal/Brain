@@ -23,6 +23,10 @@ function delta(before,after) {
 }
 
 // Copy-on-write for all participants. A failed credit, constraint or save aborts the entire operation.
+const {rules}=require('../floor-policy');
+const social=new Set(['inbox','invite','proposeDuel','acceptDuel','beginDuel','volunteer','readiness','reserve',
+  'consumeReservation','beneficiary','approveBequest','guildInvite','guildDuties','trade','confirmTrade','mandate','repair','ship']);
+const publishing=new Set(['exhibit','museum','digest','release','bestiary']);
 function service({db,registry,requirePlayer,clock,scenes}) {
   const s=db.realm;
   function run(group,op,args={},actor=null,token=null) {
@@ -31,6 +35,12 @@ function service({db,registry,requirePlayer,clock,scenes}) {
     ensure(args&&typeof args==='object'&&!Array.isArray(args));
     const now=clock(),pending=new Map();
     const player=id=>pending.get(key(id))||requirePlayer(id);
+    const access=id=>scenes.get(id)?.access??rules(player(id).floor);
+    const checkContact=id=>ensure(access(id).social,'Contact unavailable',403);
+    if(group==='player') {
+      if(social.has(op)) checkContact(actor);
+      if(publishing.has(op)) ensure(access(actor).publishing,'Publishing unavailable',403);
+    }
     function edit(id) {
       if (!pending.has(id)) {
         const p=player(id);
@@ -55,12 +65,14 @@ function service({db,registry,requirePlayer,clock,scenes}) {
     }
     function notify(id,type,body) {s.mail(id,now,{type,...body});}
     function online(id) {
+      if(group==='player'&&social.has(op)) checkContact(id);
       const live=db.ownership.current(id,now);
       ensure(live&&!live.detached&&!live.target&&scenes.get(id)?.node===live.node,'Active session required',409);
       return live;
     }
     function contact(id,to) {
       ensure(id!==to&&player(to));
+      checkContact(to);
       ensure(!s.get('block',id+':'+to)&&!s.get('block',to+':'+id),'Contact unavailable',403);
       const pair=id+':'+to;
       const last=(s.get('invites',pair)||[]).filter(ts=>ts>now-60000);

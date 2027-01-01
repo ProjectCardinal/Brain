@@ -118,6 +118,14 @@ class BridgeTest {
             assertThrows(IllegalStateException.class,()->second.prove(challenge));
             second.approve(new ModFrames().append(report()));
             second.heartbeat();
+            var explorer=Map.of("request",Map.of("v",1,"op","visit"),"position",Map.of("floor",1,"scope","floor","x",0,"z",0));
+            assertEquals("Brain HTTP 403",assertThrows(java.io.IOException.class,()->second.play("cartography",explorer)).getMessage());
+            var locked=org.projectcardinal.protocol.FloorRules.read(second.play("floor-policy",Map.of("world","backrooms")));
+            assertFalse(locked.getAtlas() || locked.getChat() || locked.getPublishing() || locked.getSocial());
+            assertEquals("greyscale",locked.getShader());
+            assertEquals("Brain HTTP 403",assertThrows(java.io.IOException.class,()->second.play("cartography",explorer)).getMessage());
+            var restored=org.projectcardinal.protocol.FloorRules.read(second.play("floor-policy",Map.of("world","world","floor",1)));
+            assertTrue(restored.getAtlas() && restored.getChat() && restored.getSocial());
             assertThrows(IllegalArgumentException.class,()->second.play("mastery",Map.of("uuid",uuid)));
             assertTrue(second.play("mastery",Map.of()).has("frame"));
             var chart=second.play("cartography",Map.of("request",Map.of("v",1,"op","publish"),

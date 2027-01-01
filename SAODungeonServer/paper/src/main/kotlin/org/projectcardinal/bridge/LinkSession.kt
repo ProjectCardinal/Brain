@@ -65,7 +65,7 @@ open class LinkSession(
 
     @Synchronized fun approve(mods: JsonArray) {
         check(phase == Phase.CHALLENGED)
-        val report = mapOf("uuid" to uuid,"nonce" to challenge,"mods" to mods)
+        val report = mapOf("uuid" to uuid,"nonce" to challenge,"mods" to mods,"floorPolicy" to 1)
         val allowed = transport.call(ROOT+"mods",report,lease).getAsJsonPrimitive("allowed")
         check(allowed.isBoolean && allowed.asBoolean)
         phase = Phase.APPROVED
@@ -105,7 +105,7 @@ open class LinkSession(
     companion object {
         private const val ROOT = "/internal/neuron/"
         private val reserved = setOf("uuid","nonce","lease")
-        private val operations = setOf("scene","stage","cinematic-end","mastery","action","vitals","cartography","studio")
+        private val operations = setOf("scene","stage","cinematic-end","mastery","action","vitals","cartography","studio","floor-policy")
         internal val destinations = setOf("main","dungeon")
 
         @JvmStatic fun identity(api: CardinalHttp): JsonObject {

@@ -29,6 +29,7 @@ const { SKILL_TREE, trainWeapon, discover, masterySnapshot } = require('./skills
 const httpAuth = require('./node-auth');
 const { createVerifier } = require('./auth');
 const { validateMods } = require('./neuron');
+const policy = require('./floor-policy');
 const { stageStream, vitalsPacket } = require('./stage');
 const { CHANNEL, validateScene, sceneStream } = require('./scenes');
 const { networkIdentity } = require('./neuron-identity');
@@ -659,7 +660,8 @@ function createCardinal({
     try {
       if (!identity) return res.status(503).json({ error: 'Neuron signing is disabled.' });
       const node = source(req);
-      const { uuid, nonce, mods } = payload(req);
+      const { uuid, nonce, mods, floorPolicy } = payload(req);
+      if(floorPolicy!==undefined && floorPolicy!==1) throw new HttpError(400,'Unsupported floor policy version.');
       if (keys) sessions.check(uuid,node,req.get('x-cardinal-lease'),clock());
       const pending = pendingReports.get(uuid);
       if (!pending || pending.node !== node || pending.nonce !== nonce || pending.until <= clock() ||
@@ -672,6 +674,7 @@ function createCardinal({
       db.logAudit({ playerUuid: uuid, source: node, action: 'neuron.mods_checked',
         detail: { count: mods.length, allowed, blocked } });
       if (allowed && pending.protocol === 2) scenes.set(uuid, { node, nonce, encode: sceneStream(),
+        access: floorPolicy===1 ? policy.waiting : undefined,
         stage: stageStream(id=>db.hasWatched(uuid,id),id=>db.markWatched(uuid,id)) });
       res.json({ allowed, blocked });
     } catch (err) {
@@ -710,7 +713,7 @@ function createCardinal({
   });
 
   // The node resolves the connected UUID and retains the nonce. Clients submit only revision and ID.
-  for (const operation of ['stage','cinematic-end','action','mastery','vitals','cartography','studio']) {
+  for (const operation of ['stage','cinematic-end','action','mastery','vitals','cartography','studio','floor-policy']) {
     app.post('/internal/neuron/' + operation, (req,res,next) => {
       try {
         const {uuid,nonce,definition,request} = payload(req);
@@ -733,6 +736,16 @@ function createCardinal({
           session.nextStudio=now+250;
           return res.json(require('./studio').execute(db,request,uuid,session.node));
         }
+        if (operation === 'floor-policy') {
+          if (!keys) throw new HttpError(403,'Signed node required.');
+          const access=policy.resolve(payload(req),requirePlayer(uuid).floor);
+          if(session.access?.floor!==access.floor) session.stage.invalidateActions();
+          session.access=access;
+          delete session.study;
+          return res.json(access);
+        }
+        const access=session.access??policy.rules(requirePlayer(uuid).floor);
+        if (operation === 'cartography' && !payload(req).delivered) policy.checkMap(access,request?.op);
         if (operation === 'cartography') return res.json(db.cartography(uuid,payload(req),session,clock()));
         if (operation === 'mastery') {
           const player = requirePlayer(uuid);
@@ -780,8 +793,12 @@ function createCardinal({
           const message = {v:2,sequence:session.masteryRevision,trees,general,panel:keys ? 1 : 0};
           return res.json({channel:'projectcardinal:mastery',frame:Buffer.from(JSON.stringify(message)).toString('base64')});
         }
-        if (operation === 'vitals') return res.json(vitalsPacket(definition));
-        if (operation === 'stage') return res.json(session.stage.sync(definition));
+        if (operation === 'vitals') return res.json(vitalsPacket(access.social?definition:{...definition,party:[]}));
+        if (operation === 'stage') {
+          const stage=access.social ? definition : {...definition,party:[]};
+          if(!access.social && Array.isArray(stage.panels)) stage.panels=stage.panels.filter(p=>p.template!=='party');
+          return res.json(session.stage.sync(stage));
+        }
         if (operation === 'cinematic-end') return res.json({recorded:session.stage.complete(payload(req).revision)});
         const result = session.stage.action(request);
         if (!result) throw new HttpError(409,'Unknown, stale or repeated action.');
