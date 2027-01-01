@@ -1,6 +1,6 @@
 # Studio and native replay delivery
 
-The [feature ledger](ideas/delivery.csv) tracks all 200 retained selections by their original IDs. Eleven features landed in the applications, seven are offline tools, thirteen are offline analyses and three have narrower coverage. The other 166 rows remain in the backlog. The requested authoring and replay work is tracked separately below.
+The [feature ledger](ideas/delivery.csv) tracks all 200 retained selections by their original IDs. Eleven features landed in the applications, eight are offline tools, thirteen are offline analyses and four have narrower coverage. The other 164 rows remain in the backlog. The requested authoring and replay work is tracked separately below.
 
 ## Changes and limits
 

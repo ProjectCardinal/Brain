@@ -1,5 +1,16 @@
 # Local developer tools
 
+## Recovery checkpoint and drill · B201 and B199
+
+From a **stopped or quiesced** development network, obtain a complete SQLite backup (use Brain's backup command) and a completed world archive from the same pause. Put them in one private backup directory. The tool records the supplied pairing. It cannot make live saves simultaneous. Use trusted inputs with simple ASCII filenames, one world archive containing all relevant worlds, and a new manifest path.
+
+```powershell
+node tools/recovery.js pair backups/run-1.json cardinal-snapshot.sqlite worlds.zip
+node tools/recovery.js drill backups/run-1.json
+```
+
+Pair stores SHA-256 digests and filenames. Keep the manifest protected alongside the backups. Checksums detect a mismatched file, and anyone with write access could replace both. Drill validates both digests, checks SQLite integrity and foreign keys on a new temporary copy, migrates it, starts Brain on a random loopback port and exercises a fresh signed admission, link and mod check. It closes the listener and removes the temporary copy. Run it as a standalone process on a private recovery host with sufficient protected temporary storage. Repeat after backups via your own scheduler. Timings distinguish database boot through simulated login from the full check. It does not launch the world archive, verify terrain, simulate Paper or install a periodic task.
+
 ## Local asset inspection · X092 and X094
 
 Open [Asset inspector](asset-inspector.html) locally. For PNG sheets enter one name and four pixel coordinates per row (x, y, width, height). Select **Inspect** to check overlaps and transparent padding at each edge. Input limits are 8 MiB, 4096 pixels per side and 256 rectangles. For a Minecraft block JSON or Blockbench file choose **Model pivots** and enter a grip in model units. The two projections and offset table compare element origins in that coordinate system. Nested bone transforms, animation and final in-game poses are outside this check. No upload or external script is used.

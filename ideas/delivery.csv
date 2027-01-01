@@ -27,8 +27,8 @@ B157,Brain,Marketplace warnings,Backlog,,No implementation in these PRs.
 B159,Brain,Spoiler boundaries,Backlog,,No implementation in these PRs.
 B181,Brain,Portable character archive,Backlog,,No implementation in these PRs.
 B182,Brain,Deletion grace period,Backlog,,No implementation in these PRs.
-B199,Brain,Restore drills,Backlog,,No implementation in these PRs.
-B201,Brain,Cross-system checkpoints,Backlog,,No implementation in these PRs.
+B199,Brain,Restore drills,Partial,Brain tools/recovery.js,Measures a disposable Brain restoration through signed login. No automatic schedule or world boot.
+B201,Brain,Cross-system checkpoints,Offline tool,Brain tools/recovery.js,Pairs database and world snapshots from an operator-controlled pause and verifies both digests.
 B202,Brain,Conflict previews,Backlog,,No implementation in these PRs.
 B209,Brain,World repair estimates,Backlog,,No implementation in these PRs.
 B210,Brain,Recovery notice delivery,Backlog,,No implementation in these PRs.

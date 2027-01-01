@@ -28,6 +28,6 @@ jobs:
           java-version: '25'
       - name: Run offline tool checks
         run: |
-          node --test tools/save-factory.test.js
+          node --test tools/save-factory.test.js tools/recovery.test.js
           python3 -B tools/test_tools.py
           python3 -B tools/balance_test.py
