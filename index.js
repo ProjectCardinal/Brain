@@ -92,6 +92,7 @@ function main() {
 
   // ---- background jobs (unref'd: they never keep the process alive) ----
   const timers = [];
+  timers.push(setInterval(localTask('Realm settlements',cardinal.realm.tick),5000));
   const build=process.env.CARDINAL_BUILD_ID;
   if (build && /^[0-9a-f]{7,40}$/i.test(build)) log('Deployment '+build);
   timers.push(setInterval(localTask('Heap monitor',require('./Cardinal/operations').pressureWatch(log)),30000));

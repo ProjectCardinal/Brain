@@ -232,6 +232,7 @@ const MIGRATIONS = [
     `);
   }},
   { version: 10, name: 'Development studio definitions', up: require('./studio').install },
+  { version: 11, name: 'Realm services and custody history', up: require('./realm/store').install },
 ];
 
 const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
@@ -399,6 +400,7 @@ function openDatabase(dbPath = DEFAULT_DB_PATH, {mapSites}={}) {
     'INSERT OR IGNORE INTO reward_claims (claim_key, created_at, summary_json) VALUES (?, ?, ?)',
   );
 
+  const realm=require('./realm/store').store(db);
   function writePlayer(player, ownerNode) {
     upsertPlayerStmt.run(
       player.id,
@@ -427,6 +429,7 @@ function openDatabase(dbPath = DEFAULT_DB_PATH, {mapSites}={}) {
       insertInventoryStmt.run(player.id, itemId, qty);
     }
 
+    realm.saveInventory(player);
     deleteSkillsStmt.run(player.id);
     for (const [skillId, skill] of player.skills) {
       insertSkillStmt.run(player.id, skillId, skill.level ?? 0, skill.xp ?? 0);
@@ -460,6 +463,7 @@ function openDatabase(dbPath = DEFAULT_DB_PATH, {mapSites}={}) {
     ownership: require('./ownership').ownership(db,tx),
     cartography: require('./cartography').store(db,tx,mapSites),
     studio: require('./studio').store(db),
+    realm,
     claimNonce(node, nonce, expiry, now) {
       return tx(() => {
         db.prepare('DELETE FROM signed_requests WHERE expiry < ?').run(now);
@@ -514,6 +518,8 @@ function openDatabase(dbPath = DEFAULT_DB_PATH, {mapSites}={}) {
     },
     deletePlayerByUuid(uuid) {
       return tx(() => {
+        realm.clearMail(uuid);
+        realm.forget(uuid);
         deleteCapabilitiesForPlayerStmt.run(uuid);
         return deletePlayerStmt.run(uuid).changes > 0;
       });

@@ -1,6 +1,6 @@
 # Project Cardinal feature proposals
 
-The 200 retained selections are in [shortlist.csv](shortlist.csv). A fresh browser starts with these saved. Existing local choices stay intact. The selection is a design backlog. See the implementation report for verified changes.
+The 200 retained selections are in [shortlist.csv](shortlist.csv). A fresh browser starts with these saved. Existing local choices stay intact. Use [delivery.csv](delivery.csv) for feature coverage and [the report](../STUDIO_REPORT.md) for rollout limits.
 
 ![The searchable feature catalog](preview.png)
 

@@ -87,6 +87,21 @@ def cohorts(data):
 
 
 def ranks(data):
+    # Weighted scoring is isolated from live rewards. Legacy snapshots may
+    # still include externally computed scores for side-by-side comparison.
+    if isinstance(data, dict):
+        weights = data["weights"]
+        check(isinstance(weights, dict) and 1 <= len(weights) <= 32)
+        for name, value in weights.items():
+            label(name)
+            count(value, 0, 10**6)
+        check(any(weights.values()))
+        proposed_rows = []
+        for alias, current, metrics in rows(data["competitors"]):
+            check(isinstance(metrics, dict) and metrics.keys() == weights.keys())
+            proposed = sum(weight * count(metrics[name]) for name, weight in weights.items())
+            proposed_rows.append([alias, current, count(proposed)])
+        data = proposed_rows
     scores = {}
     for alias, current, proposed in rows(data):
         check(label(alias) not in scores, "duplicate competitor")

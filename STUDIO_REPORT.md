@@ -1,6 +1,15 @@
 # Studio and native replay delivery
 
-The [feature ledger](ideas/delivery.csv) tracks all 200 retained selections by their original IDs. Eleven features landed in the applications, eight are offline tools, thirteen are offline analyses and four have narrower coverage. The other 164 rows remain in the backlog. The requested authoring and replay work is tracked separately below.
+The [feature ledger](ideas/delivery.csv) tracks all 200 retained selections by their original IDs. The follow-up implements the 164 previously untouched selections and expands the four partial entries. The ledger classifies 173 by application code, 13 by offline tools and 14 by offline analysis. These labels describe where the implementation lives. They do not certify every behavior in a live deployment.
+
+## Follow-up playtest
+
+- Start with the [Realm contract](Cardinal/realm/README.md). Back up the database before migration 11. Deploy Brain before the companion Paper bridge. Use fresh staging credentials, strict leases and the existing signed v2 transport.
+- Pilot gameplay adapters in a private world. Server-side operations are exposed to trusted game code. They do not each receive a separate Neuron menu. Dungeon allocation and stake settlement belong to the relevant game logic. Opt into duel worlds explicitly.
+- Review [journal integration](JOURNAL_HANDOFF.md), [authoring and diagnostics](tools/PLAYTEST.md), [operator tools](tools/README.md) and the Neuron checkout's WORKBENCH.md, JOURNAL.md and FIELD_CONTROLS.md.
+- The test client uses a local world and signed ephemeral Brain. Repeat with your actual controller, shader stack and Paper server before deploying. A simulated restore uses a fixture JVM. The operator must supply an appropriate server distribution and a consistent backup for a real drill.
+
+The original authoring and replay changes are tracked below.
 
 ## Changes and limits
 
@@ -12,7 +21,7 @@ The [feature ledger](ideas/delivery.csv) tracks all 200 retained selections by t
 | Highest authority | Existing System authority was 999. Legacy DEV mode disabled HTTP authentication. | The new signed route checks development mode, explicit enablement, lease, approved session, owner and current authority at each action. Studio is disabled by default. The grant helper checks the private server health response first. | Brain STUDIO.md, scripts/studio-authority.js, index.js, Cardinal/app.js, node-auth.js, db.js and studio.js. Paper Studio.kt, LinkSession.kt and CardinalBridge.java |
 | Content tools | No Neuron catalog editor. | Six editable types with optimistic revision checks and a saved boss dependency. Physical development samples are supported for three equipment types. Accessory bonuses are metadata. Skills, mobs and dungeons are definitions only. Connecting arbitrary drafts directly to live gameplay would need execution, placement and release rules. | Neuron Studio.kt, StudioScreen.kt, StudioCatalog.kt, SystemPanel.kt and STUDIO.md. Brain tools/README.md |
 | Recovery and logging | Console only. An optional failed job could disrupt other work. | Bounded rotating JSON logs, health counters, incident references, job isolation, and controlled shutdown. Unexpected process-level faults still exit nonzero because a failed invariant can make later writes unsafe. Use supervision. | Brain Cardinal/LOGGING.md, logger.js, operations.js, util.js, app.js, intro.js, index.js and scripts/init-config.js |
-| Selection scope | The CSV contained one excluded selection, B255. The original catalog contained a related category. | B255 was removed from the selection and the category replaced with replay proposals. Retained IDs and wording were verified against the input. The catalog is still a proposal bank. The ledger separates runnable work from unimplemented selections. | Brain ideas/shortlist.csv, delivery.csv, features.tsv, catalog.html.in, build.py and index.html |
+| Selection scope | The CSV contained one excluded selection, B255. The original catalog contained a related category. | B255 was removed from the selection and the category replaced with replay proposals. Retained IDs and wording were verified against the input. The catalog is still a proposal bank. The ledger identifies the runtime, source files and scope of each selection. | Brain ideas/shortlist.csv, delivery.csv, features.tsv, catalog.html.in, build.py and index.html |
 | Performance | Full scans, synchronous or unbounded work in a live tick are risky. | Replay uses one-time pose preparation, indexed event lookup, asynchronous local file loading, and draw limits. The review writer remains bounded. Log I/O batches have a fixed queue budget. Studio limits active requests, bytes and catalog size. No production TPS, load or universal optimization claim is made. | Neuron ReplayTrack.kt, ReplayProjection.kt and ReplayScreen.kt. Brain Cardinal/logger.js, studio.js and Paper CardinalBridge.java |
 
 ## Release checks

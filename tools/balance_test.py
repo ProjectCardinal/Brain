@@ -5,6 +5,15 @@ from balance import analyze
 
 
 class Lab(unittest.TestCase):
+    def test_weighted_ranking(self):
+        sample = {"weights": {"clears": 4, "saves": 2}, "competitors": [
+            ["alpha", 10, {"clears": 1, "saves": 1}], ["beta", 2, {"clears": 0, "saves": 4}]
+        ]}
+        self.assertEqual(analyze({"B245": sample})["B245"][0]["placesGained"], 1)
+        del sample["competitors"][0][2]["clears"]
+        with self.assertRaises(ValueError):
+            analyze({"B245": sample})
+
     def setUp(self):
         self.sample = json.loads(Path(__file__).with_name("balance.example.json").read_bytes())
         self.r = analyze(self.sample)

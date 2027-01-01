@@ -9,3 +9,4 @@ data/
 /ClientMod/build/
 /ClientMod/run/
 lat.js
+__pycache__/

@@ -44,6 +44,7 @@ function verifier(keys, db, clock) {
 // Deliberately match the exact request path. Express also accepts case and slash variants.
 function allowed(node, method, path) {
   if (path === '/health' && method === 'GET') return true;
+  if (path === '/internal/realm/player') return method==='POST' && (node==='main'||node==='dungeon');
   if (path === '/internal/dungeon/complete') return method==='POST' && node==='dungeon';
   if (node === 'admin') return !/^\/internal\/neuron\//i.test(path) || path === '/internal/neuron/scenes/register';
   if (method === 'GET') return path === '/internal/neuron/identity' ||

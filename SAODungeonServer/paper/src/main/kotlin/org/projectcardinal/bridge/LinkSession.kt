@@ -21,6 +21,8 @@ open class LinkSession(
     // This opaque ID can travel to clients. The lease never enters any game payload.
     @JvmField val instanceId = "run_" + UUID.randomUUID()
     private val lease: String
+    val quietArrival: Boolean
+    val sanctuary: String?
     private val hello: ByteArray
     private lateinit var challenge: String
 
@@ -29,6 +31,24 @@ open class LinkSession(
         hello = CardinalHttp.packet(2,id.get("publicKey").asString,44)
         val ticket = transport.call(ROOT+"admit",mapOf("uuid" to uuid,"username" to name))
         lease = UUID.fromString(ticket.get("lease").asString).toString()
+        quietArrival = ticket.get("quietArrival")?.asBoolean ?: false
+        sanctuary = if (transport.node == "main") ticket.getAsJsonObject("sanctuary")?.get("sanctuary")?.asString else null
+    }
+
+    /** Only player operations go through this path. Never forward an identity or role from the caller. */
+    fun realm(operation: String, fields: JsonObject, requestId: UUID): JsonObject {
+        check(approved())
+        require(operation.matches(Regex("[a-zA-Z][a-zA-Z0-9_]{0,63}")) && operation != "sanctuaryArrival")
+        val request=mapOf("uuid" to uuid,"nonce" to challenge,"requestId" to requestId,
+            "op" to operation,"args" to fields)
+        return transport.call("/internal/realm/player",request,lease)
+    }
+
+    fun confirmExtraction() {
+        check(approved() && sanctuary != null && transport.node == "main")
+        val request = mapOf("uuid" to uuid, "nonce" to challenge, "op" to "sanctuaryArrival",
+            "args" to mapOf("sanctuary" to sanctuary), "requestId" to UUID.randomUUID())
+        check(transport.call("/internal/realm/player", request, lease).get("arrived").asBoolean)
     }
 
     fun hello() = hello.copyOf()

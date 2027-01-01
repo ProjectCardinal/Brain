@@ -68,7 +68,11 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     private static final String INSTALL="projectcardinal:install";
     private BiConsumer<Player,String> handler=(player,id)->player.sendMessage(Component.text("Selected "+id));
 
+    private PluginLens lens;
+    public PluginLens studioProfiler() { return lens; }
+    private DuelArenas arenas;
     @Override public void onEnable() {
+        long started=System.nanoTime();
         saveDefaultConfig();
         velocity=getConfig().getBoolean("velocity");
         if (!getServer().getOnlineMode() && !velocity)
@@ -86,6 +90,12 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             packs.add(new Pack(id,url,HexFormat.of().parseHex(hash)));
         }
         atlas=new MapItems(this);
+        var duelWorlds=Set.copyOf(getConfig().getStringList("duel-worlds"));
+        if(!duelWorlds.isEmpty()) {
+            arenas=new DuelArenas(duelWorlds);
+            getServer().getPluginManager().registerEvents(arenas,this);
+            getServer().getScheduler().runTaskTimer(this,arenas::expire,100,100);
+        }
         replays.register();
         var messenger=getServer().getMessenger();
         if(getConfig().getBoolean("studio-enabled",false)) {
@@ -125,6 +135,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
                 });
             }
         },600,600);
+        if(getConfig().getBoolean("studio-enabled",false)) lens=new PluginLens(this,started);
     }
 
     @EventHandler public void ping(PaperServerListPingEvent event) {
@@ -219,6 +230,33 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         var s=sessions.get(p.getUniqueId());
         if(s==null || s.closed || !s.approved()) {p.kick(Component.text("Neuron configuration required."));return;}
         s.player=p;
+        if(s.getQuietArrival()) event.joinMessage(null);
+        if(s.getSanctuary()!=null) {
+            // Only an approved Brain extraction can choose a loaded main-server world.
+            // Keep the normal pre-ready movement and damage guards through the teleport.
+            var world=getServer().getWorld(s.getSanctuary());
+            if(world==null) {
+                p.kick(Component.text("Sanctuary unavailable. Contact a server operator."));
+                return;
+            }
+            p.teleportAsync(world.getSpawnLocation()).whenComplete((moved,error)->onMain(s,()->{
+                if(error!=null || !Boolean.TRUE.equals(moved)) {
+                    p.kick(Component.text("Sanctuary unavailable. Please reconnect."));
+                    return;
+                }
+                // Ordinary gameplay work is intentionally rejected until packs are ready.
+                s.tail=CompletableFuture.runAsync(s::confirmExtraction,workers)
+                    .whenComplete((ignored,failure)->onMain(s,()->{
+                        if(failure==null) beginPacks(s,p);
+                        else p.kick(Component.text("Could not confirm extraction. Please reconnect."));
+                    }));
+            }));
+            return;
+        }
+        beginPacks(s,p);
+    }
+
+    private void beginPacks(Session s,Player p) {
         for (var pack:packs) s.pending.add(pack.id);
         progress(s);
         for (var pack:packs) p.addResourcePack(pack.id,pack.url,pack.hash,"ProjectCardinal assets",true);
@@ -355,6 +393,42 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     }
 
     @FunctionalInterface private interface Work {void run() throws Exception;}
+    /** Consume a short-lived, two-party Brain consent grant. No per-hit network requests. */
+    public CompletableFuture<Boolean> beginDuel(Player a,Player b,UUID grant) {
+        if(!getServer().isPrimaryThread()) throw new IllegalStateException("Call beginDuel on the game thread");
+        if(arenas==null || a==b || a.getWorld()!=b.getWorld() || restricted(a) || restricted(b))
+            return CompletableFuture.completedFuture(false);
+        String world=a.getWorld().getName();
+        if(!arenas.accepts(world)) return CompletableFuture.completedFuture(false);
+        var fields=new JsonObject();
+        fields.addProperty("arena",world);
+        fields.addProperty("opponent",b.getUniqueId().toString());
+        fields.addProperty("id",grant.toString());
+        return realm(a,"beginDuel",fields,UUID.randomUUID()).thenApplyAsync(
+            reply->arenas.activate(a,b,world,reply),
+            task->getServer().getScheduler().runTask(this,task));
+    }
+
+    /** Main-thread API for trusted Paper plugins. Results complete asynchronously, never block the server tick. */
+    public synchronized CompletableFuture<JsonObject> realm(Player player,String operation,JsonObject fields,UUID requestId) {
+        if(!getServer().isPrimaryThread()) throw new IllegalStateException("Call realm on the game thread");
+        var s=sessions.get(player.getUniqueId());
+        if(s==null || !isEnabled() || s.player!=player || s.closed || !s.ready || s.guarded || s.queued>=64)
+            return CompletableFuture.failedFuture(new IllegalStateException("Player is unavailable"));
+        if(fields.toString().length()>8192)
+            return CompletableFuture.failedFuture(new IllegalArgumentException("Realm request too large"));
+        var copy=fields.deepCopy();
+        var result=new CompletableFuture<JsonObject>();
+        enqueue(s,()->{
+            try {result.complete(s.realm(operation,copy,Objects.requireNonNull(requestId)));}
+            catch(Exception failure) { result.completeExceptionally(failure); }
+        });
+        s.tail.whenComplete((v,error)-> {
+            if(!result.isDone()) result.completeExceptionally(new IllegalStateException("Session ended"));
+        });
+        return result;
+    }
+
     private void enqueue(Session s,Work job) { enqueue(s,false,job); }
 
     private synchronized void enqueue(Session s,boolean persistOnQuit,Work job) {
@@ -670,6 +744,10 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         prepareTransfer(p,target,()->p.sendPluginMessage(this,"BungeeCord",message));
     }
     @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args) {
+        if(command.getName().equalsIgnoreCase("cardinallens")) {
+            if(lens==null) { sender.sendMessage(Component.text("Studio is disabled.")); return true; }
+            return lens.show(sender,args);
+        }
         if(command.getName().equalsIgnoreCase("cardinalreplay")) return replays.command(sender,args);
         if (command.getName().equalsIgnoreCase("cardinaltransfer")) {
             if (!velocity || args.length!=2 || !Set.of("main","dungeon").contains(args[1]) || args[1].equals(api.node)) return false;

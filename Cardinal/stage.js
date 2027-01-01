@@ -20,6 +20,7 @@ function environment(e) {
   fields(e,'shader sky weather music ambience underwater sound particles bloom distortion',id);
   fields(e,'light skyColor water fog',s=>check(typeof s==='string' && /^#[a-f0-9]{6}$/i.test(s)));
   fields(e,'priority brightness time fogEnd intensity volume',numeric);
+  fields(e,'lock',n=>check(n===0 || n===1));
 }
 function stagePacket(definition,revision,seen=()=>false) {
   check(definition && typeof definition==='object' && typeof definition.world==='string' &&
@@ -31,6 +32,14 @@ function stagePacket(definition,revision,seen=()=>false) {
     check(typeof a.uuid==='string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(a.uuid) && !players.has(a.uuid));
     players.add(a.uuid);
     fields(a,'weapon',s=>check(['sword','axe','claymore','thrust'].includes(s)));
+    fields(a,'backAccessory',v=>check(typeof v==='boolean' && (!v || !!a.slots?.back)));
+    fields(a,'anchors',o=>{
+      check(o && typeof o==='object' && !Array.isArray(o));
+      for(const [slot,offset] of Object.entries(o)){
+        check(Object.hasOwn(a.slots||{},slot));
+        point(offset); check(offset.every(v=>Math.abs(v)<=4));
+      }
+    });
     fields(a,'slots pose',o=>check(o && typeof o==='object' && !Array.isArray(o)));
     for(const [slot,model] of Object.entries(a.slots || {})) {
       check(['head','back','chest','waist','left','right'].includes(slot));
@@ -69,7 +78,8 @@ function stagePacket(definition,revision,seen=()=>false) {
     check(!objects.has(id(obj.id))); objects.add(obj.id);
     point(obj.at); fields(obj,'end',point);
     if (obj.model) id(obj.model); else { text(obj.text); check(obj.text.trim()); }
-    fields(obj,'sound particle lod',id);
+    fields(obj,'sound particle lod fallback material',id);
+    fields(obj,'cloth',n=>check(n===0 || n===1));
     fields(obj,'period radius scale spin start duration follow bob opacity billboard',numeric);
     for(const f of rows(obj,'frames',16)) id(f.model);
     if (obj.action) grant(obj.action,'object');
@@ -104,13 +114,25 @@ function stagePacket(definition,revision,seen=()=>false) {
         if(['quest','party'].includes(panel.template)) check(Number.isInteger(row.percent) && row.percent>=0 && row.percent<=100);
       }
       text(row.label); fields(row,'slot',numeric);
+      for (const reward of rows(row,'rewards',32)) {
+        id(reward.item);
+        check(Number.isInteger(reward.count) && reward.count>=1 && reward.count<=4096);
+      }
       if (row.action) grant(row.action,'button');
     }
   }
   for (const member of rows(state,'party',8)) { text(member.name); numeric(member.hp); fields(member,"maxHp",numeric); }
   for (const skill of rows(state,'skills',8)) {
     text(skill.name); fields(skill,'cooldown',numeric); grant(skill.id,'skill');
+    fields(skill,'cooldownGroup',id);
   }
+  // A receipt can explain an existing action, never introduce one.
+  fields(state,'receipt',receipt=>{
+    check(receipt && typeof receipt==='object' && !Array.isArray(receipt));
+    check(actions.has(id(receipt.action)));
+    text(receipt.reason);
+    check(receipt.reason.trim() && receipt.reason.length<=96);
+  });
   const raw = Buffer.from(JSON.stringify(state));
   // Paper appends a world-clock start tick after terrain preflight.
   check(raw.length<=(state.cinematic ? 29960 : 30000));
@@ -170,8 +192,22 @@ function vitalsPacket(input) {
   if ('party' in input) out.party=rows(input,'party',8).map(m=>{
     text(m.name);
     check(m.name.trim() && m.name.length<=32);
-    return {name:m.name,...health(m)};
+    const member={name:m.name,...health(m)};
+    for (const key of ['floor','instance']) if (key in m) {
+      text(m[key]);
+      check(m[key].length<=32 && m[key].trim());
+      member[key]=m[key];
+    }
+    for (const key of ['guest','leader','online']) if (key in m) {
+      check(typeof m[key]==='boolean');
+      member[key]=m[key];
+    }
+    return member;
   });
+  if (out.party) {
+    check(out.party.filter(m=>m.leader).length<=1);
+    check(new Set(out.party.map(m=>m.name)).size===out.party.length);
+  }
   if ('cursors' in input) out.cursors=rows(input,'cursors',128).map(({uuid,kind})=>{
     check(typeof uuid==='string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(uuid));
     check(['player','criminal','npc','monster','boss'].includes(kind));

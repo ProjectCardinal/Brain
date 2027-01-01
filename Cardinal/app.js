@@ -274,6 +274,7 @@ function createCardinal({
 
   // ------------------------------------------------------------------ health & ops
   require('./services').install(app, {db, registry, requirePlayer, payload, source, approvalSecret, keys, clock, scenes});
+  const realm=require('./realm').install(app,{db,registry,requirePlayer,payload,source,approvalSecret,keys,clock,scenes});
 
   app.get('/health', (_req, res) => {
     res.json({
@@ -443,6 +444,7 @@ function createCardinal({
       const id = Number(req.params.id);
       const rec = Number.isInteger(id) ? findItem(id) : undefined;
       if (!rec) throw new HttpError(404, 'Item not found');
+      if (db.realm.deposited(id)) throw new HttpError(409,'Settle outstanding item deposits first.');
       const reason = String(payload(req).reason || req.query?.reason || 'Deleted via Cardinal API');
       const next_ = destroyItemById(id, reason);
       db.upsertItem(next_);
@@ -596,6 +598,10 @@ function createCardinal({
         throw err;
       }
       player.ownerNode=node;
+      if(keys) {
+        result.quietArrival=!!db.realm.get('quiet',uuid);
+        if(node==='main') result.sanctuary=db.realm.get('extraction',uuid);
+      }
       forget(uuid);
       res.json(result);
     } catch(err) { next(err); }
@@ -806,8 +812,11 @@ function createCardinal({
     try {
       const uuid = req.params.uuid;
       if (hasLease(uuid)) throw new HttpError(409,'Active bridge session.');
-      const removed = registry.removeByUuid(uuid);
+      const deletion=db.realm.get('deletion',uuid);
+      if (deletion && clock()<deletion.after) throw new HttpError(409,'Deletion grace period active.');
+      if (db.realm.get('escrow',uuid)) throw new HttpError(409,'Resolve outstanding deposits before deletion.');
       const dbRemoved = db.deletePlayerByUuid(uuid);
+      const removed = registry.removeByUuid(uuid);
       if (!removed && !dbRemoved) throw new HttpError(404, 'Player not found');
       scenes.delete(uuid);
       pendingReports.delete(uuid);
@@ -1095,7 +1104,8 @@ function createCardinal({
           },
           source: source(req),
         });
-        return { duplicate: false, boss };
+        const draft=success&&clear&&keys?require('./realm/community').draft(db.realm,seen,dungeonId,clock()):null;
+        return { duplicate: false, boss, draft };
       });
 
       res.json({
@@ -1103,6 +1113,7 @@ function createCardinal({
         duplicate: outcome.duplicate,
         success,
         firstClear: outcome.boss?.firstClear ?? null,
+        ...(outcome.draft?{draft:outcome.draft}:{}),
         players: outcome.duplicate ? [] : plan.map((x) => x.player.toJSON()),
       });
     } catch (err) {
@@ -1133,7 +1144,7 @@ function createCardinal({
     return res.status(status).json({ error: err.type === 'entity.parse.failed' ? 'Malformed JSON' : err.message || 'Bad request' });
   });
 
-  return { app, db, registry, hydrate, saveAll, saveActive, reconcileDualBladesHolder };
+  return { app, db, registry, hydrate, saveAll, saveActive, reconcileDualBladesHolder, realm };
 }
 
 module.exports = { createCardinal, HttpError, payload };

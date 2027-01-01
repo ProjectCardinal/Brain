@@ -337,7 +337,18 @@ public final class FloorCheck implements ClientModInitializer {
         int n = replayTicks++;
         if (n == 0) {
             var server = Objects.requireNonNull(mc.getSingleplayerServer());
-            server.execute(() -> courtyard(server.getPlayerList().getPlayers().getFirst()));
+            server.execute(() -> {
+                var player=server.getPlayerList().getPlayers().getFirst();
+                courtyard(player);
+                if(Boolean.getBoolean("check.workbench")) {
+                    for (var item: List.of(Items.DIAMOND_SWORD,Items.BOW,Items.CROSSBOW,Items.IRON_AXE,
+                         Items.IRON_PICKAXE,Items.SHIELD,Items.COMPASS,Items.BOOK,Items.ENDER_PEARL,
+                         Items.LEATHER_CHESTPLATE,Items.DIAMOND_HELMET,Items.CHAINMAIL_LEGGINGS,Items.GOLDEN_BOOTS,
+                         Items.LAPIS_LAZULI,Items.EMERALD,Items.AMETHYST_SHARD,Items.RABBIT_FOOT,Items.MAP))
+                        player.getInventory().add(new ItemStack(item));
+                    player.inventoryMenu.broadcastChanges();
+                }
+            });
         }
         if (n < 75) {
             mc.player.setYRot(0);
@@ -347,6 +358,34 @@ public final class FloorCheck implements ClientModInitializer {
         if (n == 75) {
             KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD.getOrCreate(
                 com.mojang.blaze3d.platform.InputConstants.KEY_F8));
+            return;
+        }
+        if (Boolean.getBoolean("check.workbench") && n >= 218) {
+            var parent=new SettingsScreen(new LinkScreen());
+            switch(n) {
+                case 218 -> mc.gui.setScreen(new EffectsScreen(parent));
+                case 233 -> {
+                    var targets=Set.of(net.minecraft.client.renderer.PostChain.MAIN_TARGET_ID);
+                    for(int i=1;i<=8;i++) {
+                        var name=net.minecraft.resources.Identifier.fromNamespaceAndPath("neuron",i==8?"polished":"polished_"+i);
+                        if(mc.getShaderManager().getPostChain(name,targets)==null) throw new AssertionError("Missing "+name);
+                    }
+                    capture(mc,"neuron-mix");
+                }
+                case 235 -> mc.gui.setScreen(new LoreBench(parent));
+                case 250 -> capture(mc,"neuron-lore");
+                case 252 -> mc.gui.setScreen(new JournalScreen(parent));
+                case 270 -> {
+                    if(mc.player.getInventory().isEmpty()) throw new AssertionError("Test inventory empty");
+                    capture(mc,"neuron-gear");
+                }
+                case 272 -> mc.gui.setScreen(new FittingRoom(parent,null));
+                case 295 -> capture(mc,"neuron-fitting");
+                case 300 -> {
+                    System.out.println("FLOORCHECK PASS workbench: effects, lore, gear and fitting");
+                    mc.stop();
+                }
+            }
             return;
         }
         if (n >= 218) {
@@ -360,6 +399,8 @@ public final class FloorCheck implements ClientModInitializer {
             screen.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_HOME,0,0,false));
         }
         if (n >= 112 && n <= 212) {
+            if (Boolean.getBoolean("check.workbench") && n%20 == 0)
+                screen.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_L,0,0,false));
             if (n == 145) capture(mc,"replay-hit");
             if (n == 212) capture(mc,"replay-place");
             if (n >= 122 && n <= 172) capture(mc,"replay-frame-"+n);

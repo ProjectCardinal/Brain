@@ -85,6 +85,10 @@ class Studio(private val plugin:JavaPlugin) {
         val meta=stack.itemMeta
         meta.displayName(Component.text("[DEV] "+entry["name"].asString))
         meta.persistentDataContainer.set(definition,PersistentDataType.STRING,entry.toString())
+        if(stack.maxStackSize==1) {
+            val key=requireNotNull(NamespacedKey.fromString("projectcardinal:item_id"))
+            meta.persistentDataContainer.set(key,PersistentDataType.STRING,java.util.UUID.randomUUID().toString())
+        }
         val id=entry["id"].asString
         val kind=entry["kind"].asString
         val stat=when(kind) {

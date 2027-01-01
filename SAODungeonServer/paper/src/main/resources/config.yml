@@ -1,6 +1,10 @@
 node: main
 # Enable only on isolated development worlds with a separate player save.
 studio-enabled: false
+
+# Only listed worlds gate PvP on Brain's two-party duel approvals.
+# Their spawn location is the arena center. Leave empty for ordinary survival worlds.
+duel-worlds: []
 # Bounded staff review. No automatic player messages.
 review:
   enabled: false
