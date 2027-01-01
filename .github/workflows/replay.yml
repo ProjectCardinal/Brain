@@ -20,6 +20,8 @@ jobs:
           cargo clippy --locked --all-targets -- -D warnings
           cargo run --locked -- html examples/encounter.json "$RUNNER_TEMP/replay.html"
           cargo run --locked -- review examples/review.json "$RUNNER_TEMP/review.html"
+          cargo run --locked -- track examples/review.json "$RUNNER_TEMP/review.json"
+          cargo run --locked -- check "$RUNNER_TEMP/review.json"
       - name: Regenerate the fixture and catalog
         run: |
           python3 replay/examples/encounter.py

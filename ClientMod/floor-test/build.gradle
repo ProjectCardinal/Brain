@@ -3,7 +3,7 @@ plugins { id 'net.fabricmc.fabric-loom' version '1.20.2' }
 group = 'org.projectcardinal.test'
 version = '1.0.0'
 repositories { mavenCentral() }
-def clientJar = file('../../../Neuron/build/libs/neuron-26.4.jar')
+def clientJar = file(findProperty('clientJar') ?: '../../../Neuron/build/libs/neuron-26.4.jar')
 dependencies {
     minecraft 'com.mojang:minecraft:26.4'
     implementation 'net.fabricmc:fabric-loader:0.20.1'
@@ -40,6 +40,15 @@ tasks.register('prepareFloor', Exec) {
     commandLine 'node', '../../scripts/neuron-scene.js', '../../SAODungeonServer/example-scene/floor_99.json', '--pack', pack
     doLast {
         copy { from clientJar; into 'run/mods' }
+        if (project.hasProperty('replayDemo')) {
+            def track = file(project.property('replayTrack'))
+            if (!track.isFile()) throw new GradleException('Supply -PreplayTrack=<expanded encounter.json>')
+            copy {
+                from track
+                into 'run/cardinal-replays'
+                rename { '000-encounter.json' }
+            }
+        }
         file('run/config').mkdirs()
         file('run/config/neuron-theme.txt').text='neuron'
         if (project.hasProperty('performanceMods')) {
@@ -61,6 +70,8 @@ tasks.named('runClient') {
     systemProperty 'javax.net.ssl.trustStorePassword','floorcheck'
     systemProperty 'check.pad', project.hasProperty('virtualPad')
     systemProperty 'check.atlas', project.hasProperty('atlasDemo')
+    systemProperty 'check.replay', project.hasProperty('replayDemo')
+    systemProperty 'check.studio', project.hasProperty('studioDemo')
     systemProperty 'check.profile', project.hasProperty('performanceMods')
     if (project.hasProperty('performanceMods')) {
         // Use the exact files pinned by the release profile. Loom already supplies Fabric API.
