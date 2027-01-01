@@ -42,6 +42,14 @@ def read_ideas(path):
 
 def build(source=ROOT / "features.tsv", destination=ROOT / "index.html"):
     ideas = read_ideas(source)
+    with (ROOT / "shortlist.csv").open(encoding="utf-8", newline="") as stream:
+        choices = list(csv.DictReader(stream))
+    catalog = {idea["id"]: idea for idea in ideas}
+    for choice in choices:
+        idea = catalog[choice["ID"]]
+        if idea.get("selected") or any(idea[field] != choice[field.title()] for field in HEADER):
+            raise ValueError("Duplicate or stale selection " + choice["ID"])
+        idea["selected"] = True
     template = (ROOT / "catalog.html.in").read_text(encoding="utf-8")
     marker = "__CARDINAL_IDEAS__"
     if template.count(marker) != 1:

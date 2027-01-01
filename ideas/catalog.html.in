@@ -176,7 +176,7 @@ for (const idea of all) {
 }
 get('count').textContent = format(all.length);
 try {
-  const local = JSON.parse(localStorage.getItem(key) || '[]');
+  const local = JSON.parse(localStorage.getItem(key) ?? JSON.stringify(all.filter(i=>i.selected).map(i=>i.key)));
   if (!Array.isArray(local)) throw new Error('Invalid shortlist');
   const known = new Set(all.map(idea => idea.key));
   saved = new Set(local.filter(item => known.has(item)));

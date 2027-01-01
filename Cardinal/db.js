@@ -231,9 +231,11 @@ const MIGRATIONS = [
       CREATE INDEX map_authors ON editions(author,floor,scope);
     `);
   }},
+  { version: 10, name: 'Development studio definitions', up: require('./studio').install },
 ];
 
 const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
+if (MIGRATIONS.some((step,index)=>step.version!==index+1)) throw new Error('Nonconsecutive database migrations');
 
 function openDatabase(dbPath = DEFAULT_DB_PATH, {mapSites}={}) {
   if (dbPath !== ':memory:') {
@@ -457,6 +459,7 @@ function openDatabase(dbPath = DEFAULT_DB_PATH, {mapSites}={}) {
     transaction: tx,
     ownership: require('./ownership').ownership(db,tx),
     cartography: require('./cartography').store(db,tx,mapSites),
+    studio: require('./studio').store(db),
     claimNonce(node, nonce, expiry, now) {
       return tx(() => {
         db.prepare('DELETE FROM signed_requests WHERE expiry < ?').run(now);

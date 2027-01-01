@@ -8,6 +8,26 @@ fn sample() -> Value {
 }
 
 #[test]
+fn native_review_export_is_reusable_without_overwriting() {
+    let dest = std::env::temp_dir().join(format!("studio-track-{}.json", std::process::id()));
+    let run = || {
+        Command::new(env!("CARGO_BIN_EXE_cardinal-replay"))
+            .args(["track", "examples/review.json"])
+            .arg(&dest)
+            .output()
+            .unwrap()
+    };
+    assert!(run().status.success());
+    assert!(!run().status.success());
+    let bytes = fs::read(&dest).unwrap();
+    let track = cardinal_replay::read(&bytes[..]).unwrap();
+    assert_eq!(track.duration(), 400);
+    assert_eq!(track.frame(252).unwrap().actions.len(), 2);
+    assert!(!String::from_utf8(bytes).unwrap().contains("flaggedUtcMs"));
+    fs::remove_file(dest).unwrap();
+}
+
+#[test]
 fn paper_case_has_expected_bookmarks() {
     let review = read_case(CASE.as_bytes()).unwrap();
     let r = &review.report;

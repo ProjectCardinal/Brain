@@ -2,7 +2,13 @@
 
 This is the normative contract. The client-facing layers retain the deployed link and play encodings. The new server-only HTTP v2 is independently versioned. The game client never has operator or node credentials.
 
+## Development studio v1
+
+The optional `projectcardinal:studio_request` and `projectcardinal:studio` play channels use the [Studio contract](STUDIO.md). The production default is off. No new credentials or global link capabilities are sent to clients. The signed server endpoint requires an approved v2 session, a matching lease, System authority and an explicitly enabled development environment for each operation.
+
 ## Field atlas v1
+
+Optional response fields `width` and `depth` declare the dimensions of the 25 × 25 grid in blocks. `borrowed` contains learned cells absent from the player's own survey. `changes` contains visible cells newly known or with different strategy flags relative to the selected authorized edition. Each list contains at most 625 visible tile indexes. Servers may omit these annotations to stay within 30,000 bytes. Clients hide the associated view if data is absent.
 
 Optional play channels within an approved Neuron v2 link. Paper advertises `projectcardinal:map_request`. Neuron hides Maps on older servers. Both channels use a single raw UTF-8 JSON object per payload, with no length prefix inside the packet. Version 1 uses a 25 × 25 grid, west to east then north to south. Cell 0 is northwest, 624 southeast. A page is identified by an integer floor 1–100 and a scope of `floor`, `labyrinth` or `boss`.
 

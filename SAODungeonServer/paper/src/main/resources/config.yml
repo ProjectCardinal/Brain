@@ -1,5 +1,7 @@
 node: main
-# Enable after publishing your server's moderation notice and retention policy.
+# Enable only on isolated development worlds with a separate player save.
+studio-enabled: false
+# Bounded staff review. No automatic player messages.
 review:
   enabled: false
 # Only mapped worlds record exploration. Replace the sample names for each server.

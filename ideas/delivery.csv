@@ -1,0 +1,201 @@
+ID,Domain,Title,This change,Files,Coverage
+B010,Brain,Sealed relic bids,Backlog,,No implementation in these PRs.
+B012,Brain,Market circuit breaker,Backlog,,No implementation in these PRs.
+B014,Brain,Comparable sales,Backlog,,No implementation in these PRs.
+B015,Brain,Market concentration alerts,Backlog,,No implementation in these PRs.
+B018,Brain,Repair mandates,Backlog,,No implementation in these PRs.
+B026,Brain,Uptime guarantees,Backlog,,No implementation in these PRs.
+B032,Brain,Consolidated shipments,Backlog,,No implementation in these PRs.
+B048,Brain,Tool calibration,Backlog,,No implementation in these PRs.
+B049,Brain,Recipe discovery pools,Backlog,,No implementation in these PRs.
+B050,Brain,Salvage accounting,Backlog,,No implementation in these PRs.
+B051,Brain,Maker signatures,Backlog,,No implementation in these PRs.
+B056,Brain,Finite production runs,Backlog,,No implementation in these PRs.
+B064,Brain,Item recall notices,Backlog,,No implementation in these PRs.
+B065,Brain,Session-safe trades,Backlog,,No implementation in these PRs.
+B071,Brain,Inheritance instructions,Backlog,,No implementation in these PRs.
+B078,Brain,Role succession,Backlog,,No implementation in these PRs.
+B122,Brain,Flexible party roles,Backlog,,No implementation in these PRs.
+B124,Brain,Group readiness,Backlog,,No implementation in these PRs.
+B126,Brain,Round-robin drafting,Backlog,,No implementation in these PRs.
+B151,Brain,Cross-node blocking,Backlog,,No implementation in these PRs.
+B152,Brain,Invitation budgets,Backlog,,No implementation in these PRs.
+B153,Brain,Quiet arrivals,Backlog,,No implementation in these PRs.
+B154,Brain,Safe extraction,Backlog,,No implementation in these PRs.
+B155,Brain,Consent-based duels,Backlog,,No implementation in these PRs.
+B157,Brain,Marketplace warnings,Backlog,,No implementation in these PRs.
+B159,Brain,Spoiler boundaries,Backlog,,No implementation in these PRs.
+B181,Brain,Portable character archive,Backlog,,No implementation in these PRs.
+B182,Brain,Deletion grace period,Backlog,,No implementation in these PRs.
+B199,Brain,Restore drills,Backlog,,No implementation in these PRs.
+B201,Brain,Cross-system checkpoints,Backlog,,No implementation in these PRs.
+B202,Brain,Conflict previews,Backlog,,No implementation in these PRs.
+B209,Brain,World repair estimates,Backlog,,No implementation in these PRs.
+B210,Brain,Recovery notice delivery,Backlog,,No implementation in these PRs.
+B218,Brain,Clock drift alarms,Implemented,Brain Cardinal/operations.js,"Warn near the authenticated time window, rate limited per node."
+B224,Brain,Self-hosting presets,Offline tool,Brain tools/host-plan.js,Suggest worker and memory budgets with resource headroom. No changes to live processes.
+B225,Brain,Incident timelines,Partial,Brain index.js and Cardinal/logger.js,"Local JSON timeline of configured deployment ID, heap pressure transitions and incident IDs. No multi-service aggregation."
+B227,Brain,Content dependency graphs,Backlog,,No implementation in these PRs.
+B228,Brain,Release bundles,Backlog,,No implementation in these PRs.
+B229,Brain,Story continuity checks,Backlog,,No implementation in these PRs.
+B230,Brain,Reward reachability,Backlog,,No implementation in these PRs.
+B241,Brain,Economy simulations,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B242,Brain,Drop variance reports,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B243,Brain,Skill diversity tracking,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B244,Brain,Difficulty cohort analysis,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B245,Brain,Shadow scoring,Partial,Brain tools/README.md,Compares ranks including ties. Analysts must supply proposed scores.
+B246,Brain,Opportunity cost reports,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B247,Brain,Solo progression audits,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B248,Brain,Market shock exercises,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B249,Brain,Content abandonment maps,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B250,Brain,Reward saturation checks,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B251,Brain,Accessibility parity studies,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B252,Brain,Seasonal baseline comparisons,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B253,Brain,Equipment lifespan analysis,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B254,Brain,Tournament fairness audits,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B264,Brain,Bestiary uncertainty,Backlog,,No implementation in these PRs.
+N001,Neuron,Directional lock selection,Backlog,,No implementation in these PRs.
+N002,Neuron,Lock loss explanation,Backlog,,No implementation in these PRs.
+N003,Neuron,Manual aim override,Backlog,,No implementation in these PRs.
+N004,Neuron,Attack recovery dial,Backlog,,No implementation in these PRs.
+N006,Neuron,Damage direction memory,Backlog,,No implementation in these PRs.
+N010,Neuron,Cooldown groups,Backlog,,No implementation in these PRs.
+N011,Neuron,Bow draw stages,Backlog,,No implementation in these PRs.
+N014,Neuron,Battle input receipt,Backlog,,No implementation in these PRs.
+N015,Neuron,Training rhythm readout,Backlog,,No implementation in these PRs.
+N016,Neuron,Snap guides,Backlog,,No implementation in these PRs.
+N018,Neuron,Named layout presets,Backlog,,No implementation in these PRs.
+N019,Neuron,Per-widget magnification,Backlog,,No implementation in these PRs.
+N022,Neuron,Sample encounter preview,Backlog,,No implementation in these PRs.
+N025,Neuron,Floating number consolidation,Backlog,,No implementation in these PRs.
+N026,Neuron,Clock comparison,Backlog,,No implementation in these PRs.
+N027,Neuron,Temporary clean view,Backlog,,No implementation in these PRs.
+N028,Neuron,Status icon glossary,Backlog,,No implementation in these PRs.
+N030,Neuron,Crosshair contrast outline,Backlog,,No implementation in these PRs.
+N031,Neuron,Command palette,Backlog,,No implementation in these PRs.
+N032,Neuron,Pinned actions,Backlog,,No implementation in these PRs.
+N037,Neuron,Damage interruption,Backlog,,No implementation in these PRs.
+N040,Neuron,Read-only menu primer,Backlog,,No implementation in these PRs.
+N044,Neuron,Long text expansion,Backlog,,No implementation in these PRs.
+N045,Neuron,Menu focus restoration,Backlog,,No implementation in these PRs.
+N046,Neuron,Prerequisite path tracing,Backlog,,No implementation in these PRs.
+N047,Neuron,Point budget planner,Backlog,,No implementation in these PRs.
+N048,Neuron,Branch cost comparison,Backlog,,No implementation in these PRs.
+N052,Neuron,Skill glossary links,Backlog,,No implementation in these PRs.
+N055,Neuron,Skill icon inspection,Backlog,,No implementation in these PRs.
+N057,Neuron,Controller branch traversal,Backlog,,No implementation in these PRs.
+N060,Neuron,Stat contribution breakdown,Backlog,,No implementation in these PRs.
+N061,Neuron,Equipped item comparison,Backlog,,No implementation in these PRs.
+N062,Neuron,Inventory text finder,Backlog,,No implementation in these PRs.
+N063,Neuron,Local item labels,Backlog,,No implementation in these PRs.
+N064,Neuron,Drop protection prompts,Backlog,,No implementation in these PRs.
+N066,Neuron,Crafting shortfall list,Backlog,,No implementation in these PRs.
+N067,Neuron,Container memory,Backlog,,No implementation in these PRs.
+N068,Neuron,Pickup ledger,Backlog,,No implementation in these PRs.
+N069,Neuron,Armor silhouette comparison,Backlog,,No implementation in these PRs.
+N070,Neuron,Item history card,Backlog,,No implementation in these PRs.
+N071,Neuron,Upgrade overflow preview,Backlog,,No implementation in these PRs.
+N072,Neuron,Tooltip format inspector,Backlog,,No implementation in these PRs.
+N073,Neuron,Favorite recipe shelf,Backlog,,No implementation in these PRs.
+N074,Neuron,Inventory space forecast,Backlog,,No implementation in these PRs.
+N075,Neuron,Lore reading mode,Backlog,,No implementation in these PRs.
+N077,Neuron,Atlas edition comparison,Implemented,Neuron AtlasScreen.kt and Brain Cardinal/cartography.js,Changes view compares visible tiles and flags with the selected edition.
+N078,Neuron,Marker category filters,Implemented,Neuron AtlasScreen.kt and Brain Cardinal/cartography.js,Click a legend category to hide or restore its markers.
+N079,Neuron,Distance ruler,Implemented,Neuron AtlasScreen.kt and Brain Cardinal/cartography.js,Ruler measures up to 64 successive tile centers in blocks using server scale.
+N081,Neuron,Atlas search,Backlog,,No implementation in these PRs.
+N082,Neuron,Multi-marker chooser,Implemented,Neuron AtlasScreen.kt and Brain Cardinal/cartography.js,Click overlapping markers to cycle individual descriptions.
+N083,Neuron,Map orientation toggle,Backlog,,No implementation in these PRs.
+N084,Neuron,Atlas grid coordinates,Implemented,Neuron AtlasScreen.kt and Brain Cardinal/cartography.js,Hover a tile for a letter and row callout.
+N086,Neuron,Coverage by region,Implemented,Neuron AtlasScreen.kt and Brain Cardinal/cartography.js,Regions view shows surveyed percentages for four quadrants.
+N088,Neuron,Map legend magnifier,Backlog,,No implementation in these PRs.
+N089,Neuron,Survey source shading,Implemented,Neuron AtlasScreen.kt and Brain Cardinal/cartography.js,Sources view distinguishes cells learned only from charts.
+N090,Neuron,Exploration postcard,Backlog,,No implementation in these PRs.
+N095,Neuron,Healing priority overlay,Backlog,,No implementation in these PRs.
+N096,Neuron,Party separation notices,Backlog,,No implementation in these PRs.
+N097,Neuron,Stale teammate data warning,Backlog,,No implementation in these PRs.
+N100,Neuron,Leader handoff cue,Backlog,,No implementation in these PRs.
+N103,Neuron,Guest player labels,Backlog,,No implementation in these PRs.
+N106,Neuron,Tabbed message inbox,Backlog,,No implementation in these PRs.
+N107,Neuron,Reply context preview,Backlog,,No implementation in these PRs.
+N108,Neuron,Coordinate sharing preview,Backlog,,No implementation in these PRs.
+N109,Neuron,Personal phrase wheel,Backlog,,No implementation in these PRs.
+N110,Neuron,Chat mention cues,Backlog,,No implementation in these PRs.
+N111,Neuron,Conversation bookmarks,Backlog,,No implementation in these PRs.
+N119,Neuron,Chat item preview,Backlog,,No implementation in these PRs.
+N120,Neuron,Unread conversation markers,Backlog,,No implementation in these PRs.
+N121,Neuron,Gyro fine aiming,Backlog,,No implementation in these PRs.
+N122,Neuron,Stick drift calibration,Backlog,,No implementation in these PRs.
+N123,Neuron,Trigger travel test,Backlog,,No implementation in these PRs.
+N124,Neuron,Touchpad atlas gestures,Backlog,,No implementation in these PRs.
+N125,Neuron,Controller binding layers,Backlog,,No implementation in these PRs.
+N126,Neuron,Independent vibration channels,Backlog,,No implementation in these PRs.
+N127,Neuron,Bluetooth battery display,Backlog,,No implementation in these PRs.
+N128,Neuron,Gamepad family support,Backlog,,No implementation in these PRs.
+N129,Neuron,Controller selection screen,Backlog,,No implementation in these PRs.
+N131,Neuron,Menu cursor magnetism,Backlog,,No implementation in these PRs.
+N132,Neuron,Gyro recenter binding,Backlog,,No implementation in these PRs.
+N133,Neuron,Directional haptic cues,Backlog,,No implementation in these PRs.
+N134,Neuron,Touch keyboard,Backlog,,No implementation in these PRs.
+N135,Neuron,Controller disconnect recovery,Backlog,,No implementation in these PRs.
+N137,Neuron,Action name search,Backlog,,No implementation in these PRs.
+N141,Neuron,Mouse sensitivity by context,Backlog,,No implementation in these PRs.
+N142,Neuron,Wheel input threshold,Backlog,,No implementation in these PRs.
+N143,Neuron,Temporary precision key,Backlog,,No implementation in these PRs.
+N151,Neuron,Shape-coded cursors,Backlog,,No implementation in these PRs.
+N167,Neuron,Night listening mode,Backlog,,No implementation in these PRs.
+N168,Neuron,Mono compatibility check,Backlog,,No implementation in these PRs.
+N170,Neuron,Material footstep layers,Backlog,,No implementation in these PRs.
+N171,Neuron,Occluded ambience,Backlog,,No implementation in these PRs.
+N173,Neuron,Sound cue library,Backlog,,No implementation in these PRs.
+N174,Neuron,Overlapping cue limiter,Backlog,,No implementation in these PRs.
+N181,Neuron,Sky gradient blending,Backlog,,No implementation in these PRs.
+N182,Neuron,Ground contact shadows,Backlog,,No implementation in these PRs.
+N183,Neuron,Weather shelter mask,Backlog,,No implementation in these PRs.
+N184,Neuron,Particle density by distance,Backlog,,No implementation in these PRs.
+N186,Neuron,Local lens wetness,Backlog,,No implementation in these PRs.
+N187,Neuron,Environmental wind response,Backlog,,No implementation in these PRs.
+N188,Neuron,Waterline transition,Backlog,,No implementation in these PRs.
+N189,Neuron,Hologram depth cues,Backlog,,No implementation in these PRs.
+N190,Neuron,Projectile trail cleanup,Backlog,,No implementation in these PRs.
+N191,Neuron,Cast origin alignment,Backlog,,No implementation in these PRs.
+N192,Neuron,Sunlight adaptation,Backlog,,No implementation in these PRs.
+N193,Neuron,Reflection quality presets,Backlog,,No implementation in these PRs.
+N194,Neuron,Shadow shimmer reduction,Backlog,,No implementation in these PRs.
+N195,Neuron,Fallback material preview,Backlog,,No implementation in these PRs.
+N198,Neuron,Pose gallery,Backlog,,No implementation in these PRs.
+N199,Neuron,Cape clearance test,Backlog,,No implementation in these PRs.
+N200,Neuron,Dye swatch preview,Backlog,,No implementation in these PRs.
+N201,Neuron,Outfit contact sheet,Backlog,,No implementation in these PRs.
+N203,Neuron,Wardrobe bookmarks,Backlog,,No implementation in these PRs.
+N206,Neuron,Idle animation selector,Backlog,,No implementation in these PRs.
+N214,Neuron,Per-cartridge preferences,Backlog,,No implementation in these PRs.
+N225,Neuron,Setting impact hints,Backlog,,No implementation in these PRs.
+N227,Neuron,Library quick search,Implemented,Neuron CartridgeLibrary.kt and LibraryScreen.kt,"Search names, local tags and floor numbers recognized in stage titles."
+N228,Neuron,Recent visit summary,Backlog,,No implementation in these PRs.
+N229,Neuron,Favorite server pinning,Implemented,Neuron CartridgeLibrary.kt and LibraryScreen.kt,Pin favorites to the beginning of the library.
+N231,Neuron,Paused pack downloads,Backlog,,No implementation in these PRs.
+N233,Neuron,Offline cartridge inspection,Backlog,,No implementation in these PRs.
+N236,Neuron,Cartridge maintenance alerts,Backlog,,No implementation in these PRs.
+N238,Neuron,Duplicate address detection,Implemented,Neuron CartridgeLibrary.kt and LibraryScreen.kt,Normalized duplicate addresses offer to open the existing entry.
+N245,Neuron,Model reuse cache,Backlog,,No implementation in these PRs.
+N247,Neuron,Animation update tiers,Backlog,,No implementation in these PRs.
+N248,Neuron,Incremental pack indexing,Backlog,,No implementation in these PRs.
+N249,Neuron,Low memory fallback,Backlog,,No implementation in these PRs.
+N252,Neuron,Long session diagnostics,Backlog,,No implementation in these PRs.
+X003,Beyond,Near-miss finder,Offline tool,Brain tools/README.md,Search local expanded recordings for consecutive low-HP survivals.
+X019,Beyond,Lighting rehearsal,Backlog,,No implementation in these PRs.
+X052,Beyond,Public artifact catalog,Backlog,,No implementation in these PRs.
+X055,Beyond,Opt-in anniversary digests,Backlog,,No implementation in these PRs.
+X092,Beyond,Texture atlas inspector,Offline tool,Brain tools/README.md,Local asset-inspector.html checks sprite overlaps and transparent margins.
+X094,Beyond,Model pivot inspector,Offline tool,Brain tools/README.md,Compare element pivot origins with a specified grip in front and side views.
+X096,Beyond,Lore layout workbench,Backlog,,No implementation in these PRs.
+X098,Beyond,Spawn table explorer,Offline tool,Brain tools/README.md,"Exact weights with nested table, floor and difficulty filters."
+X103,Beyond,Terrain seam visualizer,Offline tool,Brain tools/README.md,Inspect neighboring elevation profiles in a generated SVG.
+X110,Beyond,Plugin lifecycle profiler,Backlog,,No implementation in these PRs.
+X111,Beyond,Deterministic clock controls,Backlog,,No implementation in these PRs.
+X114,Beyond,Isolated save factories,Offline tool,Brain tools/README.md,Generate isolated disposable progression fixtures.
+X116,Beyond,Plugin contract explorer,Partial,Brain tools/README.md,"Static JAR metadata, declarations and registration sites only. Live registration state is unavailable."
+X118,Beyond,Asset hot swap sandbox,Backlog,,No implementation in these PRs.
+X120,Beyond,Contributor starter tasks,Backlog,,No implementation in these PRs.
+X126,Beyond,Placeholder catalog exporter,Backlog,,No implementation in these PRs.
+X127,Beyond,Blockbench attachment exchange,Backlog,,No implementation in these PRs.

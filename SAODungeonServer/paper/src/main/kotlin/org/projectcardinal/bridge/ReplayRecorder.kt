@@ -77,10 +77,7 @@ class ReplayRecorder(private val plugin:JavaPlugin) : Listener {
                 val next=Session(players,seconds*20)
                 if(!snapshot(next,0)) return reply("Participants too far apart.")
                 session=next
-                players.forEach {
-                    consent.remove(it.uniqueId)
-                    it.sendMessage(Component.text("Recording for up to "+seconds+"s. /cardinalreplay stop ends capture."))
-                }
+                players.forEach { consent.remove(it.uniqueId) }
                 return reply("Replay started.")
             }
             else -> return false
@@ -216,7 +213,6 @@ class ReplayRecorder(private val plugin:JavaPlugin) : Listener {
             Files.move(tmp,folder.resolve(name+".json"))
             plugin.logger.info("Replay saved: "+name+".json")
         }.whenComplete { _,failure -> if(failure!=null) plugin.logger.severe("Replay save failed: "+name) }
-        s.players.filter { it.isOnline }.forEach { it.sendMessage(Component.text("Recording ended.")) }
     }
     fun shutdown() { review?.shutdown(); finish(); runCatching { writer?.join() }; consent.clear() }
 }

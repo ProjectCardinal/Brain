@@ -15,7 +15,7 @@ review:
   enabled: true
 ```
 
-4. Players receive notice on joining. This is a separate moderation policy. The allow and stop commands still control voluntary recordings only. Limit `cardinal.replay.review` to trusted staff (operators by default).
+4. There are no automatic join, flag, start or end messages to recorded players. Direct command replies go to the sender. The allow and stop commands control only voluntary recordings. Limit `cardinal.replay.review` to trusted staff (operators by default).
 5. Run `/cardinalreplay status`. Check writer readiness, covered count, skipped joins, declined reservations, available file slots, busy jobs, saved files and errors. A declined reservation here means storage or writer pressure. Cooldowns and missing coverage have separate replies.
 6. Run `/cardinalreplay flag Alex combat`. Categories are `combat`, `movement`, `interaction`, and `other`. Record the returned random case ID, subject, reviewer and reason in a private staff ticket. Acceptance reserves capacity. Confirm a successful save in the log before relying on it. Server command logs may contain names.
 

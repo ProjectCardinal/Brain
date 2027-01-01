@@ -1,0 +1,14 @@
+{
+  "root": "quarry",
+  "tables": {
+    "quarry": [
+      {"weight": 6, "mob": "moth"},
+      {"weight": 4, "table": "den"},
+      {"weight": 2, "mob": "warden", "floors": [5, 15], "difficulty": "hard"}
+    ],
+    "den": [
+      {"weight": 3, "mob": "wolf"},
+      {"weight": 1, "mob": "moth"}
+    ]
+  }
+}

@@ -1,0 +1,201 @@
+ID,Domain,Area,Title,Behavior
+B010,Brain,Marketplaces,Sealed relic bids,Hold bids in escrow until a rare item auction closes and refund losing bidders automatically.
+B012,Brain,Marketplaces,Market circuit breaker,Pause a commodity’s order matching during extreme price swings and reopen with a clearing auction.
+B014,Brain,Marketplaces,Comparable sales,"Suggest price ranges using completed transactions for weapons of similar level, enhancement history and condition."
+B015,Brain,Marketplaces,Market concentration alerts,Notify operators when a small group controls most available supply of a critical progression material.
+B018,Brain,Contracts,Repair mandates,Give a smith permission to repair one specified item without transferring ownership or permission to dismantle it.
+B026,Brain,Contracts,Uptime guarantees,Extend job deadlines by verified server downtime so an outage cannot trigger a late penalty.
+B032,Brain,Logistics,Consolidated shipments,Combine parcels headed to the same depot while preserving individual ownership and delivery receipts.
+B048,Brain,Craft economy,Tool calibration,Let artisans tune a workshop for precision or speed and measure the resulting quality across a production batch.
+B049,Brain,Craft economy,Recipe discovery pools,Credit everyone who contributed verified experiments when a guild unlocks a new recipe.
+B050,Brain,Craft economy,Salvage accounting,Calculate recoverable materials from original inputs and prior repairs to prevent profitable dismantling loops.
+B051,Brain,Craft economy,Maker signatures,Attach an optional permanent maker’s mark to a finished item even after it changes hands.
+B056,Brain,Craft economy,Finite production runs,Assign each piece a serial number and retire the mold once the advertised edition size is reached.
+B064,Brain,Vaults and ownership,Item recall notices,Identify every current holder of a defective item definition and offer an equivalent replacement through Brain.
+B065,Brain,Vaults and ownership,Session-safe trades,Void unanswered trade confirmations when either player changes server or modifies the offered items.
+B071,Brain,Vaults and ownership,Inheritance instructions,Let players on permanent-death servers preassign eligible possessions to approved beneficiaries.
+B078,Brain,Guilds,Role succession,Transfer limited leadership duties to a designated deputy when a guild leader becomes inactive.
+B122,Brain,Party coordination,Flexible party roles,Let one character volunteer for several roles and resolve a valid party composition before departure.
+B124,Brain,Party coordination,Group readiness,"Check entry costs, prerequisites and inventory space for every participant before reserving a dungeon."
+B126,Brain,Party coordination,Round-robin drafting,Rotate first pick across eligible party members over a sequence of boss victories.
+B151,Brain,Player protection,Cross-node blocking,Carry a block preference across towns and instances so changing servers cannot reopen unwanted contact.
+B152,Brain,Player protection,Invitation budgets,"Limit repeated party, trade and guild invitations from the same sender to one recipient."
+B153,Brain,Player protection,Quiet arrivals,Let a player reconnect without sending presence announcements to optional social channels.
+B154,Brain,Player protection,Safe extraction,Provide a supervised return to a sanctuary when a player is trapped by a broken instance.
+B155,Brain,Player protection,Consent-based duels,"Require both players to approve permitted equipment, boundaries and stakes before combat begins."
+B157,Brain,Player protection,Marketplace warnings,Flag a large deviation from recent market prices before a player confirms an irreversible exchange.
+B159,Brain,Player protection,Spoiler boundaries,Exclude unreached floor names and quest outcomes from automated public announcements for newer players.
+B181,Brain,Privacy and identity,Portable character archive,"Export a player’s own inventory, skills and milestones in a documented format with other participants redacted."
+B182,Brain,Privacy and identity,Deletion grace period,Let players cancel a pending account deletion before irreversible cleanup begins.
+B199,Brain,Data recovery,Restore drills,Periodically boot a private recovery instance from backup and measure how long it takes to become playable.
+B201,Brain,Data recovery,Cross-system checkpoints,Associate world saves with database checkpoints so operators can restore both sides to a consistent boundary.
+B202,Brain,Data recovery,Conflict previews,Show which later trades would be affected before an operator reverses an earlier inventory mutation.
+B209,Brain,Data recovery,World repair estimates,"Measure affected chunks, objects and owners before starting a large restoration job."
+B210,Brain,Data recovery,Recovery notice delivery,Notify each affected player exactly which possessions or balances changed after an administrative repair.
+B218,Brain,Server operations,Clock drift alarms,Warn operators when clock differences between nodes approach the allowed authentication window.
+B224,Brain,Server operations,Self-hosting presets,Generate conservative worker counts and memory budgets from the operator’s available hardware and expected population.
+B225,Brain,Server operations,Incident timelines,"Correlate deployment changes, resource saturation and service errors in a shared operations record."
+B227,Brain,Creator publishing,Content dependency graphs,"Identify every quest, drop table and merchant affected by retiring an item definition."
+B228,Brain,Creator publishing,Release bundles,"Publish compatible server definitions, translations and client assets together under a single version."
+B229,Brain,Creator publishing,Story continuity checks,Flag quests whose required characters are permanently unavailable in an earlier branch.
+B230,Brain,Creator publishing,Reward reachability,Prove that every required progression item has at least one acquisition path before a floor opens.
+B241,Brain,Balance research,Economy simulations,Estimate how a proposed repair fee would affect Col circulation across several months of simulated play.
+B242,Brain,Balance research,Drop variance reports,Measure how many eligible players remain without an item after a chosen number of attempts.
+B243,Brain,Balance research,Skill diversity tracking,Compare viable combinations used in successful encounters while keeping undiscovered unique skills private.
+B244,Brain,Balance research,Difficulty cohort analysis,Separate first-time participants from experienced guides when measuring a boss’s completion rate.
+B245,Brain,Balance research,Shadow scoring,Compute proposed ranking results alongside current standings without affecting rewards or published ranks.
+B246,Brain,Balance research,Opportunity cost reports,Estimate the earnings a player gives up by choosing one profession over another for the same playtime.
+B247,Brain,Balance research,Solo progression audits,Detect required milestones that have become unreachable without access to an organized guild.
+B248,Brain,Balance research,Market shock exercises,Model the effect of a supply interruption on medicine prices before scheduling a long road closure.
+B249,Brain,Balance research,Content abandonment maps,Identify the exact quest step at which a high proportion of eligible players stop returning.
+B250,Brain,Balance research,Reward saturation checks,Find activities whose payouts have lost practical value because most returning players already own every reward.
+B251,Brain,Balance research,Accessibility parity studies,Compare completion outcomes for optional control schemes using consenting cohorts and minimum sample thresholds.
+B252,Brain,Balance research,Seasonal baseline comparisons,Correct for changing player populations before attributing a rise in encounter failures to a balance patch.
+B253,Brain,Balance research,Equipment lifespan analysis,Measure the number of floors players retain upgraded gear before replacing it with fresh drops.
+B254,Brain,Balance research,Tournament fairness audits,Compare starting position and turn order advantages across matched opponents before certifying a competitive ruleset.
+B264,Brain,Player knowledge,Bestiary uncertainty,Publish observed drop counts and sample sizes so rare sightings are distinguishable from established patterns.
+N001,Neuron,Combat feedback,Directional lock selection,Flick toward a visible hostile to move the existing lock in that direction instead of cycling through distant candidates.
+N002,Neuron,Combat feedback,Lock loss explanation,"A brief broken ring distinguishes lost sight, excess distance, a defeated enemy and a zone that disables locking."
+N003,Neuron,Combat feedback,Manual aim override,Holding the free-look key temporarily suspends camera assistance and restores it only if the target remains eligible.
+N004,Neuron,Combat feedback,Attack recovery dial,A thin arc around the crosshair fills from the observed attack cooldown and disappears at full strength.
+N006,Neuron,Combat feedback,Damage direction memory,The edge of the screen briefly retains the direction of the last confirmed hit without tracking an unseen attacker.
+N010,Neuron,Combat feedback,Cooldown groups,Link ability icons that share a cooldown so players can see why an apparently unused ability is unavailable.
+N011,Neuron,Combat feedback,Bow draw stages,"Three distinct reticle positions communicate partial, full and released draw without displaying a predicted projectile path."
+N014,Neuron,Combat feedback,Battle input receipt,"When an action is rejected, show the returned reason beside the relevant button instead of covering the middle of the screen."
+N015,Neuron,Combat feedback,Training rhythm readout,"After a practice sequence, compare the intervals between the player's own attacks against their weapon's recovery time."
+N016,Neuron,HUD layout,Snap guides,Show alignment lines and matching gaps while dragging HUD elements near one another.
+N018,Neuron,HUD layout,Named layout presets,"Save separate HUD layouts for raiding, travel and gathering and switch between them with one command from the field menu."
+N019,Neuron,HUD layout,Per-widget magnification,Resize the target card independently from the clock and personal vitals.
+N022,Neuron,HUD layout,Sample encounter preview,"Populate the layout editor with a full party, long objective and timed effects to reveal crowding before play."
+N025,Neuron,HUD layout,Floating number consolidation,Combine bursts of small gains into one labeled total with an optional hit count.
+N026,Neuron,HUD layout,Clock comparison,Let players display local real time beside Aincrad time and label each clearly.
+N027,Neuron,HUD layout,Temporary clean view,Hold a key to hide decorative overlays until release while preserving critical health and mandatory warnings.
+N028,Neuron,HUD layout,Status icon glossary,Focusing a status icon in the field menu explains its source and visible remaining duration.
+N030,Neuron,HUD layout,Crosshair contrast outline,"Change the reticle outline when it passes over bright snow, dark walls or luminous effects."
+N031,Neuron,Field menu,Command palette,"Type a few letters to jump directly to a local setting, map page or available server panel."
+N032,Neuron,Field menu,Pinned actions,Place frequently used field menu actions on the first page without changing the underlying server menu.
+N037,Neuron,Field menu,Damage interruption,Offer a preference to collapse nonessential menus on taking damage and preserve the interrupted page for later.
+N040,Neuron,Field menu,Read-only menu primer,Walk through a sample field menu before joining a server without submitting inventory or gameplay requests.
+N044,Neuron,Field menu,Long text expansion,Expand truncated panel labels in a fixed reading area without moving neighboring buttons.
+N045,Neuron,Field menu,Menu focus restoration,"After a popup closes, return keyboard or controller focus to the action that opened it even when rows were reordered."
+N046,Neuron,Skill planning,Prerequisite path tracing,Highlight every visible prerequisite leading to a selected node while dimming unrelated paths.
+N047,Neuron,Skill planning,Point budget planner,Try a sequence of purchases against a local copy of the current point balance before spending anything.
+N048,Neuron,Skill planning,Branch cost comparison,Compare two visible goals by the number of additional nodes required after shared prerequisites are counted once.
+N052,Neuron,Skill planning,Skill glossary links,Open a short explanation of unfamiliar stat names directly from the selected node's tooltip.
+N055,Neuron,Skill planning,Skill icon inspection,Enlarge a selected ability's pixel art or rotate its supplied model without changing the map zoom.
+N057,Neuron,Skill planning,Controller branch traversal,Move focus along visible prerequisite edges with the D-pad and choose a fork using a short list.
+N060,Neuron,Skill planning,Stat contribution breakdown,Explain each displayed general stat total using the bonuses already disclosed for learned nodes and equipped gear.
+N061,Neuron,Gear inspection,Equipped item comparison,Hold a modifier over an item to compare its disclosed attributes against the piece currently occupying that slot.
+N062,Neuron,Gear inspection,Inventory text finder,"Highlight matching slots by item name, lore phrase or visible equipment category."
+N063,Neuron,Gear inspection,Local item labels,Attach private labels such as spare shield or gift to identifiable items without renaming the actual stacks.
+N064,Neuron,Gear inspection,Drop protection prompts,Require confirmation before dropping an item the player has personally marked as important.
+N066,Neuron,Gear inspection,Crafting shortfall list,Compare a selected recipe against accessible inventory counts and list only the missing quantities.
+N067,Neuron,Gear inspection,Container memory,Record the last observed contents of named containers locally and mark older observations as possibly outdated.
+N068,Neuron,Gear inspection,Pickup ledger,Summarize items added and removed during one trip and let players exclude ordinary building materials.
+N069,Neuron,Gear inspection,Armor silhouette comparison,Toggle between two equipment previews on the same character pose to inspect their appearance from identical angles.
+N070,Neuron,Gear inspection,Item history card,"When an item has a stable identifier, show its first observed floor and subsequent visible name or attribute changes."
+N071,Neuron,Gear inspection,Upgrade overflow preview,"When a weapon exposes its threshold and surplus XP, show the projected remainder after a single smith upgrade."
+N072,Neuron,Gear inspection,Tooltip format inspector,Reveal raw numeric precision and units on demand when rounded tooltip values make two items look identical.
+N073,Neuron,Gear inspection,Favorite recipe shelf,Keep a small personal list of crafting recipes within the field menu and open the original recipe view from each.
+N074,Neuron,Gear inspection,Inventory space forecast,Estimate how many available stacks would be needed for a displayed reward bundle using current free slots.
+N075,Neuron,Gear inspection,Lore reading mode,Open long item descriptions as scrollable pages with preserved color cues and scalable text.
+N077,Neuron,Atlas tools,Atlas edition comparison,Compare the selected edition with the current atlas and highlight newly recorded cells and changed flags.
+N078,Neuron,Atlas tools,Marker category filters,Independently hide discovered sites by category without losing the underlying survey.
+N079,Neuron,Atlas tools,Distance ruler,Measure a straight line or a sequence of surveyed tiles in blocks using the map's declared scale.
+N081,Neuron,Atlas tools,Atlas search,Find previously discovered towns and quest locations across known floors by name.
+N082,Neuron,Atlas tools,Multi-marker chooser,"When several sites share a tile, expose a selectable stack of markers with separate descriptions."
+N083,Neuron,Atlas tools,Map orientation toggle,Choose a fixed north-up view or let the map rotate with the player's facing direction.
+N084,Neuron,Atlas tools,Atlas grid coordinates,Label grid rows and columns with short callouts that players can quote in party chat.
+N086,Neuron,Atlas tools,Coverage by region,Divide the current atlas into quadrants and show the percentage of known terrain in each.
+N088,Neuron,Atlas tools,Map legend magnifier,Open a larger local view of a dense surveyed area with readable nonoverlapping site labels.
+N089,Neuron,Atlas tools,Survey source shading,Distinguish tiles the player surveyed from those learned through a traded map when source flags are available.
+N090,Neuron,Atlas tools,Exploration postcard,"Export a stylized image of a selected survey with controls for redacting coordinates, author names and tactical pins."
+N095,Neuron,Party view,Healing priority overlay,"On demand, rank visible party members by missing health with no automatic targeting or spell casting."
+N096,Neuron,Party view,Party separation notices,Mark a teammate as being on another floor or in another instance when the roster reports a location change.
+N097,Neuron,Party view,Stale teammate data warning,Fade a disconnected member's last known vitals and show how long ago the roster updated.
+N100,Neuron,Party view,Leader handoff cue,"When leadership changes, briefly indicate the new leader and move the crown marker without reshuffling the roster."
+N103,Neuron,Party view,Guest player labels,Distinguish temporary allies from regular party members in crowded group displays.
+N106,Neuron,Communication,Tabbed message inbox,"Separate party, guild, system and public messages using trusted channel metadata."
+N107,Neuron,Communication,Reply context preview,Show the original message above a drafted reply so the player can verify whom they are answering.
+N108,Neuron,Communication,Coordinate sharing preview,Review the exact floor and coordinates that will be included in a location message before sending.
+N109,Neuron,Communication,Personal phrase wheel,Select a locally saved callout and review it in chat before sending it through normal chat controls.
+N110,Neuron,Communication,Chat mention cues,Highlight exact mentions of the player's selected name while ignoring matching fragments inside longer words.
+N111,Neuron,Communication,Conversation bookmarks,Bookmark a message during the current session and jump back to its surrounding conversation.
+N119,Neuron,Communication,Chat item preview,Inspect an item linked by a trusted message component in a read-only tooltip without activating a command.
+N120,Neuron,Communication,Unread conversation markers,Place a divider at the first unread line when returning to a chat tab after a fight.
+N121,Neuron,Controller support,Gyro fine aiming,Use the DualSense motion sensors for optional fine camera adjustments while aiming a bow.
+N122,Neuron,Controller support,Stick drift calibration,Measure resting stick noise and suggest separate dead zones for each stick.
+N123,Neuron,Controller support,Trigger travel test,Show both triggers' raw travel and response curves while the player tests a controller in settings.
+N124,Neuron,Controller support,Touchpad atlas gestures,Pan the field atlas with a swipe and zoom around a two-finger midpoint.
+N125,Neuron,Controller support,Controller binding layers,Assign alternate controls while holding a chosen modifier and preview the active layer on screen.
+N126,Neuron,Controller support,Independent vibration channels,"Set separate rumble strengths for movement, combat and interface confirmations."
+N127,Neuron,Controller support,Bluetooth battery display,Show a discreet controller charge indicator with a low-battery warning when the device exposes power data.
+N128,Neuron,Controller support,Gamepad family support,Offer native button glyphs and mappings for Xbox and Switch controllers alongside DualSense.
+N129,Neuron,Controller support,Controller selection screen,Let a player test and explicitly select one connected controller when several devices are available.
+N131,Neuron,Controller support,Menu cursor magnetism,Adjust how strongly a stick-controlled cursor slows near selectable buttons without affecting world aiming.
+N132,Neuron,Controller support,Gyro recenter binding,Bind a single action that recalibrates the current resting orientation without leaving the game.
+N133,Neuron,Controller support,Directional haptic cues,Use the left or right motor to communicate the side of an already visible damage indicator.
+N134,Neuron,Controller support,Touch keyboard,Enter cartridge names and search terms through a controller-operated on-screen keyboard.
+N135,Neuron,Controller support,Controller disconnect recovery,Display keyboard equivalents for recently used controller actions when the gamepad disconnects.
+N137,Neuron,Keyboard and mouse,Action name search,Filter the holographic keyboard by a localized action name and highlight every key bound to it.
+N141,Neuron,Keyboard and mouse,Mouse sensitivity by context,"Tune separate camera sensitivity for ordinary movement, aiming and looking around a preview model."
+N142,Neuron,Keyboard and mouse,Wheel input threshold,Adjust the minimum wheel movement needed for one hotbar step on high-resolution mice.
+N143,Neuron,Keyboard and mouse,Temporary precision key,Hold a configurable key to reduce pointer speed while placing a small interface element.
+N151,Neuron,Accessibility,Shape-coded cursors,"Pair each player, NPC and hostile cursor color with a distinct outline that remains readable in grayscale."
+N167,Neuron,Audio,Night listening mode,Compress sharp volume peaks and lift quiet cues for low-volume play.
+N168,Neuron,Audio,Mono compatibility check,Preview the downmixed signal of a positional test scene and toggle mono output independently of captions.
+N170,Neuron,Audio,Material footstep layers,"Blend a small secondary sound for wet, icy or dusty surfaces underneath the ordinary footstep."
+N171,Neuron,Audio,Occluded ambience,Muffle nearby waterfall or crowd ambience when a solid wall separates the listener from its known source.
+N173,Neuron,Audio,Sound cue library,Play individual interface and combat notification samples from a labeled settings catalog.
+N174,Neuron,Audio,Overlapping cue limiter,Suppress duplicate copies of the same nearby sound effect before they combine into an excessively loud burst.
+N181,Neuron,Visual effects,Sky gradient blending,Blend the previous sky palette into the next over a short interval when crossing a scene boundary.
+N182,Neuron,Visual effects,Ground contact shadows,Draw small soft shadows under local cosmetic models to keep accessories visually anchored to the ground.
+N183,Neuron,Visual effects,Weather shelter mask,Suppress rain streaks near the camera while standing beneath a clearly covered roof.
+N184,Neuron,Visual effects,Particle density by distance,Keep near-field skill particles detailed and reduce distant decorative effects according to their apparent screen size.
+N186,Neuron,Visual effects,Local lens wetness,Let rain leave brief subtle droplets at the edges of the screen with a separate intensity setting.
+N187,Neuron,Visual effects,Environmental wind response,Animate hanging cloth and grass in a shared wind direction based on the current visible weather.
+N188,Neuron,Visual effects,Waterline transition,Blend above-water reflections and underwater tint smoothly as the player's camera crosses the surface.
+N189,Neuron,Visual effects,Hologram depth cues,Fade the rear-facing surfaces of translucent projections to make their front and back easier to distinguish.
+N190,Neuron,Visual effects,Projectile trail cleanup,Shorten decorative trails near the camera to reduce overlapping streaks during busy ranged encounters.
+N191,Neuron,Visual effects,Cast origin alignment,Anchor local casting effects to the animated hand or weapon socket throughout a swing.
+N192,Neuron,Visual effects,Sunlight adaptation,Ease perceived brightness after walking out of a dark room with an adjustable maximum adaptation time.
+N193,Neuron,Visual effects,Reflection quality presets,Choose between static highlights and screen-space reflections on supported cosmetic materials.
+N194,Neuron,Visual effects,Shadow shimmer reduction,Stabilize decorative object shadows during small camera movements by snapping the shadow projection to texel increments.
+N195,Neuron,Visual effects,Fallback material preview,Show the closest supported appearance of a server model when an optional shader material cannot be rendered.
+N198,Neuron,Wardrobe,Pose gallery,"Select standing, crouching and weapon-ready poses to reveal clipping in a proposed outfit."
+N199,Neuron,Wardrobe,Cape clearance test,Animate a short walk and turn cycle while highlighting intersections between a cape and equipped back accessories.
+N200,Neuron,Wardrobe,Dye swatch preview,Try combinations of supported dye colors locally before using any in-game materials.
+N201,Neuron,Wardrobe,Outfit contact sheet,"Generate a front, side and rear reference sheet of the currently visible equipment for skin creators."
+N203,Neuron,Wardrobe,Wardrobe bookmarks,Save local reference images and item names for memorable outfits without changing equipped items.
+N206,Neuron,Wardrobe,Idle animation selector,Choose a local mannequin idle animation and adjust its preview speed without changing world animations.
+N214,Neuron,Settings,Per-cartridge preferences,Associate local display and audio preferences with individual cartridges while keeping security choices global.
+N225,Neuron,Settings,Setting impact hints,"Show a short comparison of expected GPU, CPU or memory cost beside demanding graphics options."
+N227,Neuron,Cartridge library,Library quick search,"Filter cartridges by display name, local tags or a previously visited floor."
+N228,Neuron,Cartridge library,Recent visit summary,Show the last played date and time spent in the previous session on a selected cartridge.
+N229,Neuron,Cartridge library,Favorite server pinning,Keep chosen cartridges at the start of the carousel regardless of the current sort order.
+N231,Neuron,Cartridge library,Paused pack downloads,Pause a large download and resume verified partial content if the source supports range requests.
+N233,Neuron,Cartridge library,Offline cartridge inspection,"Browse cached artwork, last known server details and installed asset versions while disconnected."
+N236,Neuron,Cartridge library,Cartridge maintenance alerts,Display published maintenance windows in the player's local timezone on the cartridge.
+N238,Neuron,Cartridge library,Duplicate address detection,Warn when a new entry matches an existing normalized address and offer to open that cartridge instead.
+N245,Neuron,Client performance,Model reuse cache,Reuse decoded instances of repeated cosmetic meshes while keeping each player's pose independent.
+N247,Neuron,Client performance,Animation update tiers,Update distant cosmetic animations less frequently while keeping nearby attack cues at full cadence.
+N248,Neuron,Client performance,Incremental pack indexing,Index only changed asset files during routine startup instead of rescanning every installed cartridge.
+N249,Neuron,Client performance,Low memory fallback,Release unused preview textures and reduce nonessential caches before a low-memory condition interrupts play.
+N252,Neuron,Client performance,Long session diagnostics,"Track growth in active particle emitters, sounds and model instances across repeated scene changes."
+X003,Beyond,Offline replay,Near-miss finder,Search a local archive for moments when a player survived two consecutive hits with less than five percent health.
+X019,Beyond,Virtual production,Lighting rehearsal,Preview several time-of-day and weather settings against the same recorded performance without touching a live server.
+X052,Beyond,Community archives,Public artifact catalog,Generate museum-style records for historical server objects using only information approved by their current custodians.
+X055,Beyond,Community archives,Opt-in anniversary digests,Send a player a privately generated yearly summary drawn from milestones they selected for inclusion.
+X092,Beyond,Content tools,Texture atlas inspector,Highlight overlapping sprite regions and unused transparent margins before shipping an icon sheet.
+X094,Beyond,Content tools,Model pivot inspector,Reveal attachment points that cause a held model to rotate around the wrong origin during a swing.
+X096,Beyond,Content tools,Lore layout workbench,Render item descriptions against the installed font metrics and identify lines that exceed the chosen width.
+X098,Beyond,Content tools,Spawn table explorer,Expand nested weighted selections into final encounter probabilities for a chosen floor and difficulty.
+X103,Beyond,Content tools,Terrain seam visualizer,Overlay neighboring generated height profiles so builders can spot discontinuities before pasting a landmark.
+X110,Beyond,Developer tools,Plugin lifecycle profiler,"Measure startup time, scheduled work and leftover registrations across repeated enable and disable cycles."
+X111,Beyond,Developer tools,Deterministic clock controls,Advance a test server’s virtual clock across daily resets and expiry boundaries without waiting in real time.
+X114,Beyond,Developer tools,Isolated save factories,Create disposable characters with specific progression states for tests without copying a live player record.
+X116,Beyond,Developer tools,Plugin contract explorer,"Browse registered services, event signatures and dependency versions directly from the developer’s selected local jars."
+X118,Beyond,Developer tools,Asset hot swap sandbox,Reload only an edited development asset in a local test scene while retaining the current camera and actor positions.
+X120,Beyond,Developer tools,Contributor starter tasks,Generate a small reproducible issue from a failing fixture with the necessary files and expected output attached.
+X126,Beyond,Plugin integrations,Placeholder catalog exporter,Publish a machine-readable list of display placeholders with sample values and explicit privacy classifications.
+X127,Beyond,Plugin integrations,Blockbench attachment exchange,Export named model anchors directly into the equipment definitions used by a server resource pipeline.

@@ -31,10 +31,14 @@ test('all floors project into separate grids',()=>{
 test('one original per new survey, immutable claims, no laundering or cross-scope bleed',t=>{
   const {call,position,ack}=setup(t);
   const p=call('a','publish');
+  assert.deepEqual(p.changes,[]);
+  assert.ok(p.width>0 && p.depth>0);
   ack('a',p.delivery);
   assert.equal(call('a','publish').delivery,undefined);
   call('a','visit',{}, {...position,x:9664,z:1312});
   const b=call('b','claim',{}, {...position,scope:'boss'},p.delivery.token);
+  assert.deepEqual(b.borrowed,b.cells);
+  assert.ok(call('a','open',{},position).changes.length>0);
   assert.equal(b.marks.length,1);
   assert.equal(b.marks[0].name,'Town of Beginnings');
   assert.equal(call('b','publish',{floor:1,scope:'floor'},null).delivery,undefined);

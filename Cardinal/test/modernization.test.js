@@ -18,7 +18,7 @@ const approvalSecret = key();
 const neuronKey = generateKeyPairSync('ed25519').privateKey;
 const user = () => ({uuid:randomUUID(), username:'RelayTest'});
 
-async function cluster(t) {
+async function cluster(t, options={}) {
   const dir = mkdtempSync(join(tmpdir(), 'cardinal-suite-'));
   const file = join(dir, 'test.sqlite');
   let db, server;
@@ -32,7 +32,7 @@ async function cluster(t) {
   state.open = async () => {
     await close();
     db = openDatabase(file);
-    const core = createCardinal({db, nodeSecrets, approvalSecret, neuronKey, clock:()=>(state.fixedTime ?? Date.now())+state.offset});
+    const core = createCardinal({db, nodeSecrets, approvalSecret, neuronKey, ...options, clock:()=>(state.fixedTime ?? Date.now())+state.offset});
     core.hydrate();
     server = core.app.listen(0, '127.0.0.1');
     await once(server, 'listening');
@@ -77,6 +77,58 @@ async function login(client,profile) {
   assert.ok((await client.neuronMods(uuid,challenge,report)).allowed);
   return {uuid,lease,challenge};
 }
+
+for (const options of [{environment:'production',studioEnabled:true},{environment:'development'}]) {
+  test('studio closed unless development and explicitly enabled '+options.environment,async t=>{
+    const c=await cluster(t,options);
+    assert.equal((await c.admin.get('/health')).studioAvailable,false);
+    const {uuid,challenge}=await login(c.main,user());
+    const operator=createClient({baseUrl:c.baseUrl,node:'admin',nodeKey:nodeSecrets.admin,approval:approvalSecret});
+    await operator.post('/internal/authority/grant',{uuid,authority:999});
+    await assert.rejects(c.main.post(route+'studio',{uuid,nonce:challenge.subarray(1).toString('hex'),request:{v:1,op:'open'}}),{status:404});
+  });
+}
+
+test('studio requires live System authority, supports all six types and rejects stale edits',async t=>{
+  const c=await cluster(t,{environment:'development',studioEnabled:true});
+  assert.equal((await c.admin.get('/health')).studioAvailable,true);
+  const profile=user();
+  const {uuid,challenge}=await login(c.main,profile);
+  const operator=createClient({baseUrl:c.baseUrl,node:'admin',nodeKey:nodeSecrets.admin,approval:approvalSecret});
+  const grant=authority=>operator.post('/internal/authority/grant',{uuid,authority});
+  const request=(op,extra={})=>{
+    c.offset+=300;
+    return c.main.post(route+'studio',{uuid,nonce:challenge.subarray(1).toString('hex'),request:{v:1,op,...extra}});
+  };
+  await assert.rejects(request('open',{authority:999}),{status:403});
+  await grant(10);
+  await assert.rejects(request('open'),{status:403});
+  await grant(999);
+  assert.deepEqual((await request('open')).entries,[]);
+  c.offset-=300;
+  await assert.rejects(request('list'),{status:429});
+  const save=(kind,fields)=>request('save',{entry:{kind,name:'Test '+kind,id:'test_'+kind,revision:0,...fields}});
+  const boss={floor:1,partySize:4,boss:'test_mob'};
+  assert.equal((await save('dungeon',boss)).ok,false);
+  assert.equal((await save('skill',{icon:'paper',power:1,cooldown:1,commands:[]})).ok,false);
+  assert.equal((await save('item',{material:'stone',damage:-1})).ok,false);
+  const sword={material:'iron_sword',damage:7};
+  const definitions={item:sword,accessory:{material:'feather',slot:'back',bonus:2},
+    armor:{material:'golden_boots',slot:'feet',defense:3},skill:{icon:'paper',power:15,cooldown:4},
+    mob:{species:'zombie',health:125,damage:10},dungeon:boss};
+  for (const [kind,fields] of Object.entries(definitions)) assert.equal((await save(kind,fields)).ok,true);
+  assert.equal((await save('item',sword)).ok,false);
+  assert.equal((await save('item',{...sword,revision:1,damage:8})).ok,true);
+  const sample={kind:'item',id:'test_item',revision:2};
+  assert.equal((await request('give',{...sample,uuid:randomUUID()})).ok,false);
+  assert.equal((await request('give',sample)).sample.damage,8);
+  assert.equal((await request('list')).entries.length,6);
+  await grant(0);
+  await assert.rejects(request('give',sample),{status:403});
+  await c.open();
+  assert.equal(c.db.studio.find('item','test_item').revision,2);
+  assert.equal(c.db.listAudit({playerUuid:uuid}).filter(e=>e.action==='studio.save').length,7);
+});
 
 test('a signed chart crosses players, survives restart and can only be claimed once',async t=>{
   const c=await cluster(t);

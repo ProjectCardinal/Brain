@@ -53,6 +53,9 @@ with tempfile.TemporaryDirectory() as directory:
         raw['recording']['synthetic'] = True
         assert raw == json.loads((demo.parent / 'review.json').read_bytes())
         report = json.loads(run('report', case))
+        native = root / 'native.json'
+        run('track',case,native)
+        assert run('json',native) == native.read_bytes()
         assert (report['peakSwings'], report['swingTick'], report['stepTick']) == (13, 252, 299)
         spool = root / 'reviews'
         spool.mkdir()

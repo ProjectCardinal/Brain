@@ -1,5 +1,11 @@
 # Cardinal Replay
 
+## Minecraft playback
+
+Build the Rust CLI with `cargo build --release --locked`. Create the local `cardinal-replays` directory under the Minecraft game directory. Run `cardinal-replay track flag-CASE.json path/to/cardinal-replays/case.json` for staff cases or `cardinal-replay json recording.json path/to/cardinal-replays/session.json` for voluntary recordings. Both write UTF-8, refuse existing targets and omit staff case metadata. Keep these exports private. Press F8 in a loaded world in Neuron to view the file using Minecraft's renderer.
+
+The older offline HTML inspector remains available for timeline statistics and machines without Minecraft. It is a schematic view. With v1 tracks, Neuron renders recorded relative motion on the currently loaded terrain. A full historic world, original player appearance and unrecorded effects cannot be recovered.
+
 ![Synthetic encounter at tick 33](preview.png)
 
 Export the [synthetic encounter](examples/encounter.json) with the command below. The downloadable bundle also includes the prebuilt encounter.html. Open it locally and press Play. Use arrow keys or the ±1 buttons to step. Click an event to jump to its tick. Rotate the camera, change speed or follow one player. All resources are embedded.

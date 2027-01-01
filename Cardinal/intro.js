@@ -7,7 +7,8 @@
  */
 
 const crypto = require('node:crypto');
-const { log } = require('./util');
+// These lines are fictional effects. Keep them out of operational error logs.
+const log = (text) => console.log('[Intro] ' + text);
 
 const runAfter = (callback, timeInMs) => setTimeout(callback, timeInMs).unref();
 const hex = () => crypto.randomBytes(32).toString('hex');

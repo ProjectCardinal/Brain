@@ -85,7 +85,7 @@ open class LinkSession(
     companion object {
         private const val ROOT = "/internal/neuron/"
         private val reserved = setOf("uuid","nonce","lease")
-        private val operations = setOf("scene","stage","cinematic-end","mastery","action","vitals","cartography")
+        private val operations = setOf("scene","stage","cinematic-end","mastery","action","vitals","cartography","studio")
         internal val destinations = setOf("main","dungeon")
 
         @JvmStatic fun identity(api: CardinalHttp): JsonObject {

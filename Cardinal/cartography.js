@@ -69,6 +69,7 @@ function store(db,tx,extras=require('./map-sites.json')) {
     WHERE issuer=? AND pending=1`);
   const insert=db.prepare('INSERT INTO map_items(token,edition,issuer) VALUES(?,?,?)');
   const load=db.prepare('SELECT data FROM surveys WHERE uuid=? AND floor=? AND scope=?');
+  const editionData=db.prepare('SELECT data FROM editions WHERE id=?');
   const save=db.prepare('INSERT OR REPLACE INTO surveys VALUES(?,?,?,?)');
   const levelOf=db.prepare('SELECT level FROM cartographers WHERE uuid=?');
   const library=db.prepare(`SELECT e.id,e.author,p.username FROM editions e LEFT JOIN players p ON p.uuid=e.author
@@ -179,7 +180,19 @@ function store(db,tx,extras=require('./map-sites.json')) {
     const view={v:1,floor,scope,at,level,elapsed,notice,fresh:state.fresh || !!state.annotated,
       cells:known.cells,marks:[...visible,...known.pins],page:index,
       older:!!library.get(floor,scope,uuid,uuid,index+1)};
-    if(edition) view.edition={id:edition.id,author:edition.username ?? 'Unknown',required:edition.author===uuid?30:50};
+    if(edition) {
+      view.edition={id:edition.id,author:edition.username ?? 'Unknown',required:edition.author===uuid?30:50};
+      const previous=JSON.parse(editionData.get(edition.id).data);
+      const oldCells=new Set(previous.cells);
+      const before=new Map(previous.pins.map(p=>[p.at,p.name]));
+      const current=new Map(known.pins.map(p=>[p.at,p.name]));
+      view.changes=known.cells.filter(at=>!oldCells.has(at) || before.get(at)!==current.get(at));
+    }
+    view.width=bounds.width;
+    view.depth=bounds.depth;
+    const local=new Set(own.cells);
+    view.borrowed=known.cells.filter(at=>!local.has(at));
+    if(Buffer.byteLength(JSON.stringify(view))>30000) { delete view.changes; delete view.borrowed; }
     const frame=Buffer.from(JSON.stringify(view));
     check(frame.length<=30000);
     return {frame:frame.toString('base64'),delivery:pending.get(uuid),consumed:!!item,notice};

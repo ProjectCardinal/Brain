@@ -1,5 +1,7 @@
 # Project Cardinal feature proposals
 
+The 200 retained selections are in [shortlist.csv](shortlist.csv). A fresh browser starts with these saved. Existing local choices stay intact. The selection is a design backlog. See the implementation report for verified changes.
+
 ![The searchable feature catalog](preview.png)
 
 Open index.html locally to search 1,020 ideas across 63 areas. Filter by domain and area, save favorites and export the saved selection as CSV. Favorites stay in browser storage where supported. Export to keep a portable copy. The source is features.tsv, a UTF-8 tab-separated table. Rebuild from Brain with `python ideas/build.py`.

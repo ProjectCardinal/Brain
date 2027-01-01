@@ -45,7 +45,7 @@ Brain	Logistics	Shared pack animals	Let a party rent carrying capacity together 
 Brain	Logistics	Delivery aliases	Allow a sender to ship to a recipient’s public collection code without learning their home location.
 Brain	Logistics	Supply forecasts	Estimate when a settlement will run out of essentials from consumption rates and confirmed inbound cargo.
 Brain	Craft economy	Material provenance	Carry the mine, gathering date and smelter through refining so a smith can document a blade’s origin.
-Brain	Craft economy	Apprentice batches	Allow novices to finish designated low-risk stages of a master’s commission and earn credit for their work.
+Brain	Craft economy	Split production orders	Allow independent crafters to bid on small portions of a bulk order and combine the finished goods.
 Brain	Craft economy	Tool calibration	Let artisans tune a workshop for precision or speed and measure the resulting quality across a production batch.
 Brain	Craft economy	Recipe discovery pools	Credit everyone who contributed verified experiments when a guild unlocks a new recipe.
 Brain	Craft economy	Salvage accounting	Calculate recoverable materials from original inputs and prior repairs to prevent profitable dismantling loops.
@@ -81,7 +81,7 @@ Brain	Guilds	Alliance treaties	Let two guilds negotiate access to shared facilit
 Brain	Guilds	Division autonomy	Give regional chapters separate budgets under a common guild charter.
 Brain	Guilds	Guild mergers	Preview conflicting ranks, assets and commitments before both guilds ratify a merger.
 Brain	Guilds	Orderly dissolution	Pay outstanding obligations before distributing a disbanded guild’s remaining treasury according to its charter.
-Brain	Guilds	Contribution histories	Recognize logistics, scouting, mentoring and crafting alongside combat when tracking service to a guild.
+Brain	Guilds	Contribution histories	Recognize logistics, scouting, navigation and crafting alongside combat when tracking service to a guild.
 Brain	Guilds	Mutual aid funds	Accept private requests for equipment assistance and cap grants per member each season.
 Brain	Guilds	Guild job rotations	Rotate recurring duties among available volunteers and allow members to arrange recorded swaps.
 Brain	Guilds	Recruitment quotas	Pause invitations for oversubscribed specialties while keeping applications open in shortage areas.
@@ -134,21 +134,21 @@ Brain	Party coordination	Group goal ballots	Rank several proposed activities and
 Brain	Party coordination	Language matching	Prioritize groups sharing a preferred language and expand the search only with the applicant’s consent.
 Brain	Party coordination	Practice rosters	Keep training groups separate from competitive results while preserving attendance and improvement records.
 Brain	Party coordination	Expedition debriefs	Collect optional private feedback on coordination after a run and return anonymous themes to the group.
-Brain	Mentorship	Mentor certification	Qualify experienced volunteers through practical demonstrations and periodic peer review.
-Brain	Mentorship	Student matching	Pair learners with mentors who teach the requested skill during compatible play hours.
-Brain	Mentorship	Teaching contracts	Let both participants agree on lesson goals and end an arrangement without losing previous progress.
-Brain	Mentorship	First-clear sponsorship	Recognize a guide only when a newcomer completes their own required encounter interactions.
-Brain	Mentorship	Practice allowances	Supply temporary teaching equipment that expires outside the supervised lesson.
-Brain	Mentorship	Open office hours	Let mentors reserve public teaching sessions with capped attendance and a standby queue.
-Brain	Mentorship	Peer demonstrations	Allow trainees to submit a verified technique attempt for review by another qualified teacher.
-Brain	Mentorship	Returning player courses	Generate a short refresher from the rules and mechanics changed since a player last participated.
-Brain	Mentorship	Tutoring circles	Form small study groups whose members take turns demonstrating a skill and giving feedback.
-Brain	Mentorship	Adaptive lesson pacing	Reschedule a lesson around the learner’s previous attempts rather than advancing everyone on a fixed timer.
-Brain	Mentorship	Teaching portfolios	Let mentors publish anonymized learner outcomes that meet a minimum sample size.
-Brain	Mentorship	Skill gap referrals	Recommend a specialist mentor when the current teacher lacks the credential for a requested technique.
-Brain	Mentorship	Instructor handover	Transfer agreed lesson goals to a replacement mentor with the learner’s permission.
-Brain	Mentorship	Anonymous help queue	Let players ask beginner questions without broadcasting their account or current location.
-Brain	Mentorship	Graduation challenges	Validate a learner’s independent performance in a fresh scenario before awarding a course certificate.
+Brain	Replay operations	Anchor alignment	Match three recorded landmarks against a staging world before projecting a replay.
+Brain	Replay operations	Timeline comparisons	Synchronize two recordings at the same encounter transition and compare action timings.
+Brain	Replay operations	Item registry drift	Warn reviewers when a clip references gear missing from the current content release.
+Brain	Replay operations	World slice budgets	Estimate the storage needed to archive the terrain around each flagged encounter.
+Brain	Replay operations	Input coverage chart	Show gaps between accepted actions and actual position samples on the same timeline.
+Brain	Replay operations	Case expiry queue	Show staff which cases will expire next and let them preserve a disputed incident.
+Brain	Replay operations	Occlusion reconstruction	Replay doors and moving cover from timestamped server changes.
+Brain	Replay operations	Resource hash manifest	Store a content version beside the replay to identify the build used during an incident.
+Brain	Replay operations	Case review assignment	Reserve a review for one moderator and release it after a period of inactivity.
+Brain	Replay operations	Lag comparison	Overlay a node latency history on every case captured during a performance incident.
+Brain	Replay operations	Timeline annotations	Keep reviewer notes tied to ticks without changing the original recording.
+Brain	Replay operations	Replay export redaction	Strip operator notes and exact timestamps from a clip prepared for an appeal.
+Brain	Replay operations	Terrain retention tiers	Keep shared unchanged terrain separately from frequently updated block changes.
+Brain	Replay operations	Cross-floor clip stitching	Use a server transfer receipt to connect the two sides of a recorded crossing.
+Brain	Replay operations	Action vocabulary checks	Identify event kinds that the selected replay viewer cannot represent faithfully.
 Brain	Player protection	Cross-node blocking	Carry a block preference across towns and instances so changing servers cannot reopen unwanted contact.
 Brain	Player protection	Invitation budgets	Limit repeated party, trade and guild invitations from the same sender to one recipient.
 Brain	Player protection	Quiet arrivals	Let a player reconnect without sending presence announcements to optional social channels.
@@ -253,7 +253,7 @@ Brain	Balance research	Accessibility parity studies	Compare completion outcomes 
 Brain	Balance research	Seasonal baseline comparisons	Correct for changing player populations before attributing a rise in encounter failures to a balance patch.
 Brain	Balance research	Equipment lifespan analysis	Measure the number of floors players retain upgraded gear before replacing it with fresh drops.
 Brain	Balance research	Tournament fairness audits	Compare starting position and turn order advantages across matched opponents before certifying a competitive ruleset.
-Brain	Balance research	Mentor dependency estimates	Measure whether trainees retain a technique when they repeat a challenge without their original instructor.
+Brain	Balance research	Solo retry consistency	Measure whether a solo player repeats a successful maneuver on their next encounter under matching conditions.
 Brain	Player knowledge	Field guide editions	Let authors publish numbered guide revisions while readers retain access to the version they originally purchased.
 Brain	Player knowledge	Discovery corroboration	Mark a reported landmark as independently confirmed only after unrelated explorers verify it in person.
 Brain	Player knowledge	Spoiler-aware citations	Resolve a guide’s cross-reference only when the reader has unlocked the referenced story chapter.
@@ -761,10 +761,10 @@ World	Party maneuvers	Forge chorus	Three smiths working a large billet alternate
 World	Party maneuvers	The borrowed heartbeat	A conscious partner can maintain a fallen ally's ward by matching the pulse of a shared crystal until rescue arrives.
 World	Townspeople	The forgetful ferryman	A retired ferryman remembers a different stretch of river when passengers bring him an object recovered from its bank.
 World	Townspeople	The inkless scribe	A scribe who lost her writing hand dictates a will whose contradictory clauses players must resolve with the heirs.
-World	Townspeople	The clockmaker's daughter	An apprentice repairs a tower clock one gear at a time and changes the town's routines as each bell starts working.
+World	Townspeople	The clockmaker's daughter	A mechanic repairs a tower clock one gear at a time and changes the town's routines as each bell starts working.
 World	Townspeople	Soup for strangers	A cook recognizes a missing traveler's favorite spice and asks diners to follow the supply trail to its source.
 World	Townspeople	The honest smuggler	A smuggler offers a shortcut into the city if the party agrees to escort medicine past a corrupt toll collector.
-World	Townspeople	Apprentice undertaker	A young gravedigger needs help matching anonymous graves to the personal effects left in a flooded boarding house.
+World	Townspeople	Town undertaker	A young gravedigger needs help matching anonymous graves to the personal effects left in a flooded boarding house.
 World	Townspeople	The one-eyed judge	A retired tournament judge teaches players to recognize a feint by challenging them to win a duel without attacking.
 World	Townspeople	The stone singer	A mason can identify the quarry of a mysterious ruin by listening to the ring of a sample struck with her chisel.
 World	Townspeople	The reluctant oracle	An oracle predicts the next local disaster only after players help her neighbors prepare for the previous warning.
@@ -849,7 +849,7 @@ Beyond	Offline replay	Scorecard reconciliation	Compare a tournament’s submitte
 Beyond	Offline replay	Input rhythm studies	Turn voluntary practice recordings into attack timing histograms that distinguish early presses from missed opportunities.
 Beyond	Offline replay	Replay translation layers	Publish translated annotations separately so a single recording can support commentary in several languages.
 Beyond	Offline replay	Patch archaeology	Bundle each recording with the rule definitions needed to study an encounter after its mechanics change.
-Beyond	Offline replay	Coaching problem sets	Pause a replay just before a key decision and reveal the recorded outcome after a student chooses a response.
+Beyond	Offline replay	Coaching problem sets	Pause a replay just before a key decision and reveal the recorded outcome after the viewer chooses a response.
 Beyond	Offline replay	Causal damage reports	Trace a recorded health loss back through absorbed damage, active modifiers and the source ability when evidence permits.
 Beyond	Offline replay	Archive integrity catalog	Scan a replay collection for missing companion files and corrupt segments before a tournament archive goes offline.
 Beyond	Offline replay	Round-trip comparison	Overlay recorded client inputs and confirmed server outcomes on one clock to distinguish delay from rejected actions.
@@ -1004,18 +1004,18 @@ Beyond	Live events	Community auction theater	Run a mock marketplace with event-o
 Beyond	Live events	Cosplay pattern exchange	Publish volunteer-created costume patterns with size ranges, material lists and explicit redistribution permissions.
 Beyond	Live events	Remote audience seats	Reserve moderated question slots for offsite attendees during a live developer demonstration.
 Beyond	Live events	Post-event cleanup audit	Verify that shared machines no longer retain temporary profiles, personal files or event access credentials.
-Beyond	Learning projects	Economics classroom simulator	Let students adjust item supply and transaction fees in an offline market and compare the resulting price histories.
+Beyond	Learning projects	Economics classroom simulator	Let players adjust item supply and transaction fees in an offline market and compare the resulting price histories.
 Beyond	Learning projects	Network latency workshop	Show a classroom how delayed messages change the order of apparently simultaneous player interactions.
 Beyond	Learning projects	Cartography field exercise	Ask learners to reconstruct a synthetic route from bearings and distances, then compare it with the original survey.
 Beyond	Learning projects	Probability teaching deck	Generate exercises about rare drops using configurable odds and reveal worked solutions after each prediction.
 Beyond	Learning projects	Translation jam	Give teams the same fictional quest and compare how their translations fit a fixed dialogue layout.
 Beyond	Learning projects	Game accessibility clinic	Pair creators with volunteer reviewers to redesign a sample interaction around a participant-selected constraint.
-Beyond	Learning projects	Digital preservation course	Teach students to inventory assets, document dependencies and rebuild a small archived world from approved source material.
+Beyond	Learning projects	Digital preservation course	Teach players to inventory assets, document dependencies and rebuild a small archived world from approved source material.
 Beyond	Learning projects	Cooperative design experiments	Let workshop groups change one teamwork rule in a disposable scenario and compare how responsibilities shift.
 Beyond	Learning projects	Sound design lab	Associate creator-recorded everyday sounds with fictional materials and audition them against a short animation.
 Beyond	Learning projects	Programming puzzle packs	Supply small broken plugin examples with local tests that explain the intended event behavior when solved.
 Beyond	Learning projects	Community research notebooks	Publish reproducible analysis exercises using synthetic player histories instead of identifiable live activity.
-Beyond	Learning projects	Architecture scale studies	Convert a student’s model dimensions into block counts and estimate the materials needed for a group build.
-Beyond	Learning projects	Moderation roleplay exercises	Present fictional disputes to volunteer trainees and compare their decisions with an agreed community policy.
-Beyond	Learning projects	Camera composition lessons	Challenge students to frame the same recorded action three ways and explain what each shot communicates.
+Beyond	Learning projects	Architecture scale studies	Convert a builder’s model dimensions into block counts and estimate the materials needed for a group build.
+Beyond	Learning projects	Moderation roleplay exercises	Present fictional disputes to volunteer reviewers and compare their decisions with an agreed community policy.
+Beyond	Learning projects	Camera composition lessons	Challenge players to frame the same recorded action three ways and explain what each shot communicates.
 Beyond	Learning projects	Open data challenge	Release a curated fictional economy dataset and let contributors submit forecasts scored against a hidden continuation.

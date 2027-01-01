@@ -36,7 +36,6 @@ internal class ReviewRecorder(private val plugin:JavaPlugin) : Listener {
         plugin.server.getScheduler().runTaskTimer(plugin,Runnable { advance() },1,1)
     }
     private fun join(p:Player) {
-        p.sendMessage(Component.text("Moderation review enabled. Recent movement, HP, equipment and actions are buffered. Staff can save a short clip."))
         if(participants.size>=ReviewWindow.SUBJECTS) { skipped++; return }
         // Balance after departures too. At most 32 scheduled history captures in each cohort.
         val phase=cohorts.indices.minBy { cohorts[it] }

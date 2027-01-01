@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<title>Cardinal · Asset inspector</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101415;color:#eef5ef;font:15px/1.55 system-ui,sans-serif}main{max-width:1190px;padding:0 32px;margin:auto}
+header{display:flex;align-items:center;border-bottom:1px solid #3b4746;gap:26px;height:74px}header b{letter-spacing:.16em;font-size:14px}header span{margin-left:auto;color:#abc1bb}
+h1{font-size:33px;letter-spacing:-1px;margin:30px 0 6px}h2{font-size:15px;color:#d0dfda}p{margin:6px 0 18px;color:#b8c9c5}
+nav{display:flex;gap:8px;margin:24px 0}button,input,textarea{font:inherit;color:inherit;border:1px solid #475752;background:#1a2424;padding:9px 13px;border-radius:5px}button{cursor:pointer}button:hover{border-color:#b7ed86}button[aria-pressed=true],#run{background:#b7ed86;color:#1a271b;border-color:#b7ed86;font-weight:600}
+section{display:grid;grid-template-columns:340px 1fr;gap:30px}input,textarea{display:block;width:100%;margin:6px 0 16px}textarea{font:14px/1.55 monospace;resize:vertical;min-height:110px}label{font-weight:600;font-size:14px}small{display:block;color:#a6b6b2;margin:4px 0 10px}#error{color:#ffb09d}
+article{min-width:0}canvas{width:100%;background:#1d2525;border:1px solid #354442;display:block;border-radius:6px}
+table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:9px 7px;border-bottom:1px solid #3b4746;word-break:break-word}th{font-size:12px;color:#acc0ba;text-transform:uppercase;letter-spacing:.09em}td{font-variant-numeric:tabular-nums}td:last-child{color:#b7ed86}.warn td:last-child{color:#ffb09d}
+@media(max-width:760px){section{grid-template-columns:1fr}main{padding:0 14px}header span{font-size:11px}}
+</style><main>
+<header><b>CARDINAL</b> Asset inspector <span>Local files only</span></header>
+<nav><button id="sheet" aria-pressed="true">Icon sheet</button><button id="pivot" aria-pressed="false">Model pivots</button></nav>
+<section><div>
+<h1 id="title">Check a sheet</h1><p id="intro">Find collisions and transparent margins before publishing a resource pack.</p>
+<label for="source" id="kind">PNG sheet</label><input type="file" id="source" accept="image/png">
+<div id="fields"><label for="coords">Sprite rectangles</label><small>One name, x, y, width and height per row. Use pixels from the top left.</small>
+<textarea id="coords" spellcheck="false" rows="5">blade 0 0 16 16
+guard 14 0 16 16
+ward 32 0 16 16</textarea></div>
+<div id="origin" hidden><label for="point">Expected grip in model units</label><input id="point" value="8 8 8"><small>Compare each rotation origin to the intended grip in the same local coordinate system. Elements with independent pivots may be intentional.</small></div>
+<button id="run">Inspect</button> <button id="demo">Load example</button><p role="alert" id="error"></p>
+</div><article><canvas width="840" height="425" aria-label="Visual asset inspection"></canvas>
+<h2 id="caption"></h2><table><thead></thead><tbody></tbody></table></article></section></main>
+<script>
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),g=canvas.getContext('2d');
+let sheet=true,src=null,model=null,example=true,sequence=0;
+function ensure(ok,error){if(!ok)throw Error(error)}
+function clear(){
+ g.fillStyle='#1d2525';g.fillRect(0,0,840,425);
+ document.querySelector('thead').replaceChildren(); document.querySelector('tbody').replaceChildren();
+ $('caption').textContent='';$('error').textContent='';
+}
+function row(cells,bad=false,head=false){
+ const tr=document.createElement('tr');
+ for(const text of cells){const td=document.createElement(head?'th':'td');td.textContent=text;tr.append(td)}
+ if(bad)tr.className='warn';document.querySelector(head?'thead':'tbody').append(tr)
+}
+function label(s,x,y,ink='#ecf2ef'){g.font='16px monospace';g.fillStyle=ink;g.fillText(s,x,y)}
+function sprites(){
+ ensure(src,'Select a PNG file.');
+ const w=src.width,h=src.height;
+ const rows=$('coords').value.trim().split(/\n/).filter(s=>s.trim());
+ ensure(rows.length>0&&rows.length<=256,'Use 1–256 rectangles.');
+ let total=0;
+ const boxes=rows.map((s,i)=>{
+  const [name,...nums]=s.trim().split(/\s+/),[x,y,b,d]=nums.map(Number);
+  ensure(nums.length===4&&[x,y,b,d].every(Number.isSafeInteger)&&x>=0&&y>=0&&b>0&&d>0&&x+b<=w&&y+d<=h,'Invalid bounds in row '+(i+1));
+  total+=b*d;ensure(total<=16777216,'Combined rectangle area exceeds 16 megapixels.');
+  return {name,x,y,b,d}
+ });
+ const t=document.createElement('canvas');t.width=w;t.height=h;
+ const c=t.getContext('2d',{willReadFrequently:true});c.drawImage(src,0,0);
+ const scale=Math.min(776/w,305/h),ox=(840-scale*w)/2,oy=(425-scale*h)/2;
+ g.save();g.beginPath();g.rect(ox,oy,w*scale,h*scale);g.clip();
+ for(let i=0;i<840;i+=15)for(let j=0;j<425;j+=15){g.fillStyle=((i+j)/15)%2?'#334240':'#293432';g.fillRect(i,j,15,15)}
+ g.imageSmoothingEnabled=false;g.drawImage(t,ox,oy,w*scale,h*scale);g.restore();
+ row(['Sprite','Empty edges · L T R B','Overlap'],false,true);
+ for(const box of boxes){
+  const {x,y,b,d,name}=box;
+  const hits=boxes.filter(a=>a!==box&&x<a.x+a.b&&a.x<x+b&&y<a.y+a.d&&a.y<y+d);
+  let l=b,u=d,r=-1,z=-1;const pixels=c.getImageData(x,y,b,d).data;
+  for(let j=0;j<d;j++)for(let i=0;i<b;i++)if(pixels[4*(j*b+i)+3]){l=Math.min(l,i);u=Math.min(u,j);r=Math.max(r,i);z=Math.max(z,j)}
+  row([name,r<0?'Empty':[l,u,b-r-1,d-z-1].join('  ·  '),hits.map(a=>a.name).join(', ')||'Clear'],hits.length||r<0);
+  g.lineWidth=2;g.strokeStyle=hits.length?'#ff9479':'#b7ed86';g.strokeRect(ox+x*scale,oy+y*scale,b*scale,d*scale);
+  if(b*scale>65) label(name.slice(0,16),ox+x*scale+3,oy+y*scale-11,g.strokeStyle)
+ }
+ $('caption').textContent=(example?'Example · ':'')+w+' × '+h+' px  /  '+rows.length+' sprites';
+}
+function pivots(){
+ const sane=p=>Array.isArray(p)&&p.length===3&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<100000);
+ const target=$('point').value.trim().split(/\s+/).map(Number);
+ ensure(sane(target),'Enter three numeric coordinates.');
+ ensure(Array.isArray(model?.elements)&&model.elements.length<=2048,'Choose a block model or Blockbench file with up to 2,048 elements.');
+ const parts=model.elements.map((e,i)=>({name:e.name||'Element '+(i+1),pos:e.rotation?.origin??e.origin})).filter(e=>e.pos!=null);
+ ensure(parts.length&&parts.every(e=>sane(e.pos)),'No valid element pivots found.');
+ const scale=130/Math.max(1,...parts.flatMap(e=>e.pos.map((n,i)=>Math.abs(n-target[i]))));
+ row(['Element','Origin · X Y Z','Grip offset'],false,true);
+ for(let j=0;j<2;j++){
+  const cx=212+416*j,cy=214;
+  label(j?'Side  /  Z Y':'Front  /  X Y',cx-65,36);
+  g.strokeStyle='#52625f';g.beginPath();g.moveTo(cx-165,cy);g.lineTo(cx+165,cy);g.moveTo(cx,cy-160);g.lineTo(cx,cy+160);g.stroke();
+  g.strokeStyle='#b7ed86';g.strokeRect(cx-9,cy-9,18,18);
+  for(const [i,{name,pos}] of parts.entries()){
+   const [x,y,z]=pos.map((n,k)=>n-target[k]),dist=Math.hypot(x,y,z),tx=cx+scale*(j?z:x),ty=cy-scale*y;
+   const color=dist>0?'#ffb09d':'#b7ed86';
+   g.fillStyle=color;g.beginPath();g.arc(tx,ty,5,0,Math.PI*2);g.fill();
+   if(parts.length<24)label(String(i+1),tx+9,ty-7,color);
+   if(!j)row([(i+1)+' · '+name,pos.join(' / '),dist.toFixed(3)],dist>0);
+  }
+ }
+ $('caption').textContent=(example?'Example · ':'')+parts.length+' element pivots  /  Square marks the grip';
+}
+function inspect(){clear();try{if(sheet)sprites();else pivots()}catch(e){$('error').textContent=e.message}}
+function demo(){
+ sequence++;example=true;$('source').value='';
+ src=document.createElement('canvas');src.width=48;src.height=16;
+ const c=src.getContext('2d');
+ for(const [i,color] of ['#8acbe2','#ffba79','#aeeba3'].entries()){
+  c.fillStyle=color;
+  for(let j=0;j<6;j++){const n=16*i;c.fillRect(n+7-j,2+j,2+j*2,1);c.fillRect(n+7-j,13-j,2+j*2,1)}
+  c.fillStyle='#192a29';c.fillRect(i*16+6,6,4,4)
+ }
+ model={elements:[{name:'Handle',origin:[8,8,8]},{name:'Guard',origin:[8,10,8]},{name:'Blade',rotation:{origin:[9,11,7]}}]};
+ $('coords').value=$('coords').defaultValue;$('point').value='8 8 8';inspect()
+}
+function mode(v){sheet=v;$('sheet').setAttribute('aria-pressed',v);$('pivot').setAttribute('aria-pressed',!v);
+ $('title').textContent=v?'Check a sheet':'Check the grip';$('intro').textContent=v?'Find collisions and transparent margins before publishing a resource pack.':'Locate pivots that slide away from the handle during a swing.';
+ $('source').accept=v?'image/png':'.json,.bbmodel';$('kind').textContent=v?'PNG sheet':'Block model or Blockbench file';$('origin').hidden=v;$('fields').hidden=!v;demo()}
+$('sheet').onclick=()=>mode(true);$('pivot').onclick=()=>mode(false);$('run').onclick=inspect;$('demo').onclick=demo;
+$('source').onchange=async()=>{
+ const file=$('source').files[0];if(!file)return;
+ const id=++sequence;src=null;model=null;example=false;clear();
+ try{
+  ensure(file.size<=8388608,'Select a file smaller than 8 MiB.');
+  if(sheet){
+   const h=new DataView(await file.slice(0,24).arrayBuffer());
+   ensure(h.byteLength===24&&h.getUint32(0)===0x89504e47&&h.getUint32(4)===0x0d0a1a0a&&h.getUint32(16)<=4096&&h.getUint32(20)<=4096,'Select a PNG up to 4096 pixels per side.');
+   const image=await createImageBitmap(file);if(id!==sequence){image.close();return}ensure(image.width<=4096&&image.height<=4096,'Image too large.');src=image
+  }else{const obj=JSON.parse(await file.text());if(id!==sequence)return;model=obj}
+  inspect()
+ }catch(e){if(id===sequence)$('error').textContent=e.message}
+};
+demo()
+</script></html>

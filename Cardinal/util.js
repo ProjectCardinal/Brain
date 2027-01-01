@@ -53,11 +53,6 @@ function parseBool(value, fallback = false) {
   return fallback;
 }
 
-const LOG_LEVELS = new Set(['INFO', 'ERROR', 'WARN', 'ALERT']);
-
-function log(msg, type = 'INFO') {
-  const level = LOG_LEVELS.has(String(type).toUpperCase()) ? String(type).toUpperCase() : 'INFO';
-  console.log(`[Cardinal] [${level}]: ${msg}`);
-}
+const { log } = require('./logger');
 
 module.exports = { segments, tile, randInt, clamp, parseBool, log };

@@ -30,6 +30,7 @@ import org.bukkit.plugin.messaging.PluginMessageListener;
 public final class CardinalBridge extends JavaPlugin implements Listener, PluginMessageListener {
     private static final String MAP="projectcardinal:map", MAP_REQUEST="projectcardinal:map_request";
     private MapItems atlas;
+    private Studio studio;
     private final ReplayRecorder replays=new ReplayRecorder(this);
     private static final String LINK="projectcardinal:link", MODS="projectcardinal:mods",
         VITALS="projectcardinal:vitals", MASTERY="projectcardinal:mastery", ACTION="projectcardinal:action", STAGE="projectcardinal:stage", SCENE=DungeonScenes.CHANNEL;
@@ -49,6 +50,8 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             if(finish!=null) {finish.cancel();finish=null;}
         }
         long lastAction, trainingSequence;
+        long lastStudio;
+        boolean studioAllowed, studioPending;
         Map<String,?> lastSurvey=Map.of();
         int lastTrainingTick = -10;
         CompletableFuture<Void> tail=CompletableFuture.completedFuture(null);
@@ -85,6 +88,11 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         atlas=new MapItems(this);
         replays.register();
         var messenger=getServer().getMessenger();
+        if(getConfig().getBoolean("studio-enabled",false)) {
+            studio=new Studio(this);
+            messenger.registerOutgoingPluginChannel(this,StudioWire.RESPONSE);
+            messenger.registerIncomingPluginChannel(this,StudioWire.REQUEST,this);
+        }
         messenger.registerOutgoingPluginChannel(this,MAP);
         messenger.registerIncomingPluginChannel(this,MAP_REQUEST,this);
         getServer().getScheduler().runTaskTimer(this,()-> {
@@ -167,6 +175,15 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     }
     @Override public void onPluginMessageReceived(String channel,Player p,byte[] bytes) {
         var s=sessions.get(p.getUniqueId());
+        if(StudioWire.REQUEST.equals(channel)) {
+            if(studio==null || s==null || s.player!=p || !s.ready || s.closed || s.guarded || !s.studioAllowed) return;
+            long now=System.nanoTime();
+            if(s.studioPending || now-s.lastStudio<250_000_000L) return;
+            s.lastStudio=now;
+            try { requestStudio(s,studio.request(bytes),false); }
+            catch(RuntimeException ex) { studio.failure(p,"Invalid request, material or mob species."); }
+            return;
+        }
         if ((!ACTION.equals(channel) && !MAP_REQUEST.equals(channel)) || bytes.length>256 || s==null || s.player!=p || !s.ready || s.guarded) return;
         if(MAP_REQUEST.equals(channel)) {
             try { mapRequest(s,atlas.decode(bytes),null); }
@@ -375,6 +392,25 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         s.ready=true;
         enqueue(s,()->mastery(s,Map.of()));
         refresh(s);
+        if(studio!=null) requestStudio(s,Map.of("v",1,"op","open"),true);
+    }
+    private void requestStudio(Session s,Object request,boolean opening) {
+        s.studioPending=true;
+        enqueue(s,()->{
+            try {
+                var result=s.play("studio",Map.of("request",request));
+                onMain(s,()->{
+                    s.studioPending=false;
+                    if(opening) s.studioAllowed=result.has("ok") && result.get("ok").getAsBoolean();
+                    if(s.studioAllowed) studio.respond(s.player,result);
+                });
+            } catch(Exception ex) {
+                onMain(s,()->{
+                    s.studioPending=false;
+                    if(!opening) studio.failure(s.player,"Studio unavailable. Check access and refresh.");
+                });
+            }
+        });
     }
     private void mastery(Session s,Map<String,?> body) throws Exception {
         var result=s.play("mastery",body);
