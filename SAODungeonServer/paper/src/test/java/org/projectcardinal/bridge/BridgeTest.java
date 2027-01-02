@@ -124,7 +124,15 @@ class BridgeTest {
             assertFalse(locked.getAtlas() || locked.getChat() || locked.getPublishing() || locked.getSocial());
             assertEquals("greyscale",locked.getShader());
             assertEquals("Brain HTTP 403",assertThrows(java.io.IOException.class,()->second.play("cartography",explorer)).getMessage());
-            var restored=org.projectcardinal.protocol.FloorRules.read(second.play("floor-policy",Map.of("world","world","floor",1)));
+            var response=second.play("floor-policy",Map.of("world","world","floor",1,"scope","floor","banners",1));
+            var guide=new ArrivalGuide(1,response.remove("guide").getAsJsonObject());
+            assertEquals("The First Meadows",guide.getEntrance().getTitle());
+            var town=guide.sample(0,64,0);
+            assertEquals("Town of Beginnings",town.getTitle());
+            assertEquals(1,town.getRecommended());
+            assertFalse(new String(town.bytes(),StandardCharsets.UTF_8).contains("min"));
+            assertFalse(second.heartbeatWithBanners().has("announcements"));
+            var restored=org.projectcardinal.protocol.FloorRules.read(response);
             assertTrue(restored.getAtlas() && restored.getChat() && restored.getSocial());
             assertThrows(IllegalArgumentException.class,()->second.play("mastery",Map.of("uuid",uuid)));
             assertTrue(second.play("mastery",Map.of()).has("frame"));

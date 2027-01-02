@@ -2,6 +2,14 @@
 
 This is the normative contract. The client-facing layers retain the deployed link and play encodings. The new server-only HTTP v2 is independently versioned. The game client never has operator or node credentials.
 
+## Arrival banners v1
+
+Paper opts in with `banners: 1` and its world scope in the signed floor-policy request. Brain includes a server-only `guide` with a name, optional recommended level and an array of inclusive min/max XYZ areas. Paper removes the guide before forwarding the floor policy. The heartbeat can separately request live announcements with `banners: 1`.
+
+The clientbound play channel `projectcardinal:banner` carries UTF-8 JSON up to 2048 bytes. Required fields are integer `v` equal to 1, string `kind` and plain `title`. Kinds are `area`, `floor`, `announcement` and `gate`. A floor requires `floor` from 1 to 100. Area and floor support optional `recommended` from 1 to 999999. Titles are limited to 80 characters for places and 300 for announcements. Gate has an empty title and triggers a short fade. No client request, location coordinates, transfer authority or executable formatting crosses this channel.
+
+Below the recommended level Neuron shows red, at level yellow, one through five above white, and six or more above no level line. It uses supplied RPG vitals or the HUD's Minecraft level fallback. See [operator setup](GATE_ARRIVALS.md).
+
 ## Floor rules v1
 
 The signed game node adds `floorPolicy: 1` to the v2 mod report to start restricted. After approval and on every world change it calls `POST /internal/neuron/floor-policy` with the player lease, UUID, link nonce, Bukkit world name in `world` and an optional numeric `floor` from trusted configuration. The response is the [floor policy](FLOOR_POLICY.md). Paper forwards that JSON verbatim as a UTF-8 clientbound play payload on `projectcardinal:floor_policy` (512 bytes maximum). There is no serverbound client equivalent. Invalid versions, fields or mappings must never grant access.

@@ -84,7 +84,11 @@ open class LinkSession(
         return transport.panel(uuid,challenge,lease,request)
     }
 
-    fun heartbeat() = transition("heartbeat")
+    fun heartbeat() { transition("heartbeat") }
+    fun heartbeatWithBanners():JsonObject {
+        check(approved())
+        return transport.call(ROOT+"heartbeat",mapOf("uuid" to uuid,"lease" to lease,"banners" to 1))
+    }
     fun cancel() = transition("cancel")
     fun prepare(target: String) {
         require(target != transport.node && target in destinations)

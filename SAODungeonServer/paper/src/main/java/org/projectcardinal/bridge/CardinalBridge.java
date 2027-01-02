@@ -2,6 +2,7 @@ package org.projectcardinal.bridge;
 
 import com.google.gson.*;
 import org.projectcardinal.protocol.FloorRules;
+import org.projectcardinal.protocol.Banner;
 import com.destroystokyo.paper.event.server.PaperServerListPingEvent;
 import io.papermc.paper.connection.*;
 import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent;
@@ -45,6 +46,9 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         volatile Player player;
         volatile boolean closed, ready;
         int policyEpoch;
+        ArrivalGuide guide;
+        int arrivalFloor;
+        int nextSample;
         int queued;
         int presentation;
         boolean guarded, studying;
@@ -111,6 +115,13 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         }
         messenger.registerOutgoingPluginChannel(this,MAP);
         messenger.registerOutgoingPluginChannel(this,POLICY);
+        messenger.registerOutgoingPluginChannel(this,Banner.CHANNEL);
+        getServer().getScheduler().runTaskTimer(this,()->{
+            for(var s:sessions.values()) {
+                if(s.guide!=null && !s.closed && !s.guarded && s.player!=null && !s.player.isDead()
+                    && getServer().getCurrentTick()>=s.nextSample) sampleArrival(s);
+            }
+        },5,5);
         messenger.registerIncomingPluginChannel(this,MAP_REQUEST,this);
         getServer().getScheduler().runTaskTimer(this,()-> {
             for (var s:sessions.values()) {
@@ -135,7 +146,11 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
                 if (!s.approved() || s.player==null || s.closed) continue;
                 workers.submit(()->{
                     try {
-                        s.heartbeat();
+                        var beat=s.heartbeatWithBanners();
+                        if(beat.has("announcements")) onMain(s,()->{
+                            for(var text:beat.getAsJsonArray("announcements"))
+                                banner(s,Banner.announcement(text.getAsString()));
+                        });
                     } catch(Exception ex) {
                         onMain(s,()->s.player.kick(Component.text("Cardinal session ended. Please reconnect.")));
                     }
@@ -364,10 +379,47 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         var s=sessions.get(event.getEntity().getUniqueId());
         if(s!=null && s.player==event.getEntity()) s.cancelMovie();
     }
+    private void banner(Session s,Banner label) {
+        s.player.sendPluginMessage(this,Banner.CHANNEL,label.bytes());
+    }
+    public void announce(Player player,String message) {
+        if(!getServer().isPrimaryThread()) throw new IllegalStateException("Call announce on the game thread");
+        banner(active(player),Banner.announcement(message));
+    }
+    public void showArea(Player player,String name,Integer recommended) {
+        if(!getServer().isPrimaryThread()) throw new IllegalStateException("Call showArea on the game thread");
+        banner(active(player),Banner.area(name,recommended));
+    }
+    private void sampleArrival(Session s) {
+        var pos=s.player.getLocation();
+        var label=s.guide.sample(pos.getBlockX(),pos.getBlockY(),pos.getBlockZ());
+        if(label!=null) banner(s,label);
+    }
+    // Multiverse owns the move. Only react to a completed, same-world plugin jump.
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void portalHop(PlayerTeleportEvent e) {
+        if(e.getCause()!=PlayerTeleportEvent.TeleportCause.PLUGIN || e.getTo()==null ||
+            e.getFrom().getWorld()!=e.getTo().getWorld() || e.getFrom().distanceSquared(e.getTo())<64) return;
+        var s=sessions.get(e.getPlayer().getUniqueId());
+        if(s==null || s.player!=e.getPlayer() || s.guide==null || s.closed) return;
+        var target=e.getTo().clone();
+        int epoch=s.policyEpoch;
+        s.nextSample=getServer().getCurrentTick()+3;
+        onMain(s,()->{
+            if(s.policyEpoch!=epoch || s.player.getWorld()!=target.getWorld() ||
+                s.player.getLocation().distanceSquared(target)>16) return;
+            banner(s,Banner.gate());
+            sampleArrival(s);
+        });
+    }
     @EventHandler public void worldChanged(PlayerChangedWorldEvent e) {
         var p=e.getPlayer();
         var s=sessions.get(p.getUniqueId());
-        if(s!=null && s.player==p && s.ready && !s.closed) {s.cancelMovie(); refresh(s);}
+        if(s!=null && s.player==p && s.ready && !s.closed) {
+            s.cancelMovie();
+            banner(s,Banner.gate());
+            refresh(s);
+        }
     }
 
     @EventHandler public void quit(PlayerQuitEvent e) {
@@ -583,23 +635,49 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
 
     private void syncPolicy(Session s) {
         int epoch=++s.policyEpoch;
+        s.guide=null;
         isolation.set(s.player,FloorRules.Companion.getWAIT());
         s.studying=false;
         s.lastSurvey=Map.of();
         String name=s.player.getWorld().getName();
         var fields=new HashMap<String,Object>();
         fields.put("world",name);
+        fields.put("banners",1);
+        fields.put("scope",Objects.requireNonNullElse(atlas.scope(name),"unmapped"));
         var floor=atlas.floor(name);
         if(floor!=null) fields.put("floor",floor);
         enqueue(s,()->{
             try {
                 var response=s.play("floor-policy",fields);
                 var rules=FloorRules.read(response);
+                var guideData=response.remove("guide");
+                ArrivalGuide parsed=null;
+                if(guideData!=null) {
+                    try { parsed=new ArrivalGuide(rules.getFloor(),guideData.getAsJsonObject()); }
+                    catch(RuntimeException invalid) { getLogger().warning("Skipped invalid arrival guide for floor "+rules.getFloor()); }
+                }
+                var guide=parsed;
                 var bytes=response.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
                 onMain(s,()->{
                     if(epoch!=s.policyEpoch) return;
                     isolation.set(s.player,rules);
                     s.player.sendPluginMessage(this,POLICY,bytes);
+                    if(guide!=null) {
+                        s.guide=guide;
+                        boolean first=s.arrivalFloor==0;
+                        boolean changed=s.arrivalFloor!=guide.getFloor();
+                        s.arrivalFloor=guide.getFloor();
+                        s.nextSample=getServer().getCurrentTick();
+                        if(changed && !first) {
+                            banner(s,guide.getEntrance());
+                            s.nextSample+=82;
+                        } else {
+                            var pos=s.player.getLocation();
+                            var label=guide.sample(pos.getBlockX(),pos.getBlockY(),pos.getBlockZ());
+                            if(label!=null) banner(s,label);
+                            else if(first) banner(s,guide.getEntrance());
+                        }
+                    }
                 });
             } catch(Exception failure) {
                 onMain(s,()->{

@@ -34,6 +34,9 @@ const { stageStream, vitalsPacket } = require('./stage');
 const { CHANNEL, validateScene, sceneStream } = require('./scenes');
 const { networkIdentity } = require('./neuron-identity');
 const { log } = require('./util');
+let arrivals;
+try { arrivals=require('./arrivals'); }
+catch { log('Arrival labels disabled. Check arrivals.json and anchor data.','WARN'); }
 
 const TRANSFER_TTL_MS = 15_000;
 // Check the fully revealed catalog before any client spends a point or earns XP.
@@ -618,6 +621,10 @@ function createCardinal({
             (['prepare','heartbeat'].includes(type) && scenes.get(uuid)?.node!==node))
           throw new HttpError(409,'Link required.');
         const result=sessions.transition(type,player,node,lease,target,clock(),db.savePlayer);
+        if(type==='heartbeat' && payload(req).banners===1) {
+          const session=scenes.get(uuid);
+          if(session?.announcements?.length) result.announcements=session.announcements.splice(0);
+        }
         if (type==='release') {
           player.ownerNode='offline';
           forget(uuid);
@@ -742,6 +749,8 @@ function createCardinal({
           if(session.access?.floor!==access.floor) session.stage.invalidateActions();
           session.access=access;
           delete session.study;
+          const {world,scope,banners}=payload(req);
+          if(banners===1 && arrivals) return res.json({...access,guide:arrivals.guide(access.floor,world,scope)});
           return res.json(access);
         }
         const access=session.access??policy.rules(requirePlayer(uuid).floor);

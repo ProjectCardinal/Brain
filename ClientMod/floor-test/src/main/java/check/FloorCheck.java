@@ -28,6 +28,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import org.projectcardinal.neuron.*;
+import org.projectcardinal.protocol.Banner;
 
 // Separate test mod for a fresh integrated world. Never installed on a player's profile.
 public final class FloorCheck implements ClientModInitializer {
@@ -349,6 +350,44 @@ public final class FloorCheck implements ClientModInitializer {
                     player.inventoryMenu.broadcastChanges();
                 }
             });
+        }
+        if(Boolean.getBoolean("check.arrival")) {
+            mc.player.setYRot(0);
+            mc.player.setXRot(6);
+            int elapsed=n-155;
+            if(elapsed<0) return;
+            int page=elapsed/94, frame=elapsed%94;
+            var labels=List.of("below","equal","above","hidden","floor","announcement");
+            if(page>=labels.size()) {
+                System.out.println("FLOORCHECK PASS six arrival packets, level rules and rendering");
+                mc.stop();
+                return;
+            }
+            int level=List.of(94,100,105,110,110,110).get(page);
+            if(frame==0) {
+                var server=Objects.requireNonNull(mc.getSingleplayerServer());
+                var banner=switch(page) {
+                    case 4 -> new Banner("floor","The Terraced Uplands",null,2);
+                    case 5 -> Banner.announcement("The western gate has opened");
+                    default -> Banner.area("Aether Keep",100);
+                };
+                var stats=new JsonObject();
+                stats.addProperty("level",level);
+                server.execute(()->{
+                    var player=server.getPlayerList().getPlayers().getFirst();
+                    var data=request("vitals",stats.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    ServerPlayNetworking.send(player,new Stage.Status(Base64.getDecoder().decode(data.getAsString())));
+                    if(page==4) ServerPlayNetworking.send(player,new ArrivalOverlay.Message(Banner.gate().bytes()));
+                    ServerPlayNetworking.send(player,new ArrivalOverlay.Message(banner.bytes()));
+                });
+            }
+            if(frame==34) {
+                if(!Objects.equals(StatusOverlay.INSTANCE.getServerLevel(),level)) throw new AssertionError("Missing RPG level");
+                capture(mc,"arrival-"+labels.get(page));
+                System.out.println("FLOORCHECK banner "+labels.get(page)+" level "+level);
+            }
+            if(page==4 && frame%4==0) capture(mc,"entry-"+(frame/4));
+            return;
         }
         if(Boolean.getBoolean("check.floor88")) {
             mc.player.setYRot(0);

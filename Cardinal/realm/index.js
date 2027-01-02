@@ -63,7 +63,11 @@ function service({db,registry,requirePlayer,clock,scenes}) {
       ensure(record,'Record unavailable',404);
       return record;
     }
-    function notify(id,type,body) {s.mail(id,now,{type,...body});}
+    const liveAnnouncements=[];
+    function notify(id,type,body) {
+      s.mail(id,now,{type,...body});
+      if(type==='announcement') liveAnnouncements.push([id,body.text]);
+    }
     function online(id) {
       if(group==='player'&&social.has(op)) checkContact(id);
       const live=db.ownership.current(id,now);
@@ -97,6 +101,15 @@ function service({db,registry,requirePlayer,clock,scenes}) {
       if(group==='admin') db.logAudit({source:'admin',action:'realm.'+op,detail:{}});
       return reply;
     });
+    // Only enqueue after the transaction commits. Durable inbox delivery remains independent.
+    for(const [id,text] of liveAnnouncements) {
+      const link=scenes.get(id);
+      const line=text.replace(/[\p{C}\u00a7]/gu,' ').trim();
+      if(!link||!line) continue;
+      const queue=link.announcements??=[];
+      if(queue.length>=4) queue.shift();
+      queue.push(line);
+    }
     for(const p of pending.values()) Object.assign(requirePlayer(p.uuid),p);
     return result;
   }

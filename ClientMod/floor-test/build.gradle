@@ -72,7 +72,8 @@ tasks.named('runClient') {
     systemProperty 'check.floor88', project.hasProperty('floor88Demo')
     systemProperty 'check.atlas', project.hasProperty('atlasDemo') || project.hasProperty('floor88Demo')
     systemProperty 'check.workbench', project.hasProperty('workbenchDemo')
-    systemProperty 'check.replay', project.hasProperty('replayDemo') || project.hasProperty('floor88Demo')
+    systemProperty 'check.arrival', project.hasProperty('arrivalDemo')
+    systemProperty 'check.replay', project.hasProperty('replayDemo') || project.hasProperty('floor88Demo') || project.hasProperty('arrivalDemo')
     systemProperty 'check.studio', project.hasProperty('studioDemo')
     systemProperty 'check.profile', project.hasProperty('performanceMods')
     if (project.hasProperty('performanceMods')) {
