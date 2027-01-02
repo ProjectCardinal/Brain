@@ -52,6 +52,15 @@ function ownership(sql, tx) {
         typeof lease!=='string' || lease.length!==36 || row.proof!==digest(lease)) conflict();
   }
   return {
+    extract(id,now) {
+      return tx(()=>{
+        const row=refresh(id,now);
+        if(row&&row.node!=='dungeon') conflict();
+        clear(id,now);
+        sql.prepare('DELETE FROM transfer_tokens WHERE player_uuid=?').run(id);
+        record(id,'extracted','admin',now,'main');
+      });
+    },
     current(id,now) { return tx(()=>refresh(id,now)); },
     check(id,node,lease,now) { check(get.get(id),node,lease,now); },
     sweep(now) {

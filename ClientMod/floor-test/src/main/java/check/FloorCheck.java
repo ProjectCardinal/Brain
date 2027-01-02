@@ -28,6 +28,7 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import org.projectcardinal.neuron.*;
+import org.projectcardinal.protocol.Banner;
 
 // Separate test mod for a fresh integrated world. Never installed on a player's profile.
 public final class FloorCheck implements ClientModInitializer {
@@ -45,7 +46,7 @@ public final class FloorCheck implements ClientModInitializer {
     private boolean started;
     private byte[] hello;
 
-    private synchronized JsonElement request(String op, byte[] payload) {
+    synchronized JsonElement request(String op, byte[] payload) {
         input.println(op + " " + Base64.getEncoder().encodeToString(payload));
         try {
             return JsonParser.parseString(Objects.requireNonNull(output.readLine()));
@@ -78,6 +79,7 @@ public final class FloorCheck implements ClientModInitializer {
     }
 
     private void register() {
+        if (Boolean.getBoolean("check.studio")) StudioCheck.register(this);
         var task = new ConfigurationTask.Type("floorcheck:link");
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { if (node != null) node.destroy(); if (host!=null) host.close(); if(pad!=null) pad.close(); });
         ClientConfigurationConnectionEvents.INIT.register((listener,client) -> {
@@ -124,6 +126,17 @@ public final class FloorCheck implements ClientModInitializer {
             System.out.println("FLOORCHECK action " + result.get("action"));
             actionAccepted="examine".equals(result.get("action").getAsString());
         });
+        if (Boolean.getBoolean("check.replay")) {
+            net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents.END_EXTRACTION.register(context -> {
+                if (!(Minecraft.getInstance().gui.screen() instanceof ReplayScreen)) return;
+                if (context.level().players().size() != 1) throw new AssertionError("Playback joined the level");
+                var states = context.levelState().entityRenderStates;
+                if (states.stream().filter(state -> state instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState).count() >= 3)
+                    seenActors = true;
+                if (states.stream().anyMatch(state -> state instanceof net.minecraft.client.renderer.entity.state.FallingBlockRenderState))
+                    seenPlacement = true;
+            });
+        }
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 
@@ -144,6 +157,10 @@ public final class FloorCheck implements ClientModInitializer {
             for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++) for(int y=7;y<=10;y++)
                 if(Math.abs(i)+Math.abs(j)+Math.abs(y-8)<5 && (i!=0 || j!=0 || y>=9))
                     level.setBlockAndUpdate(new BlockPos(x+i,y,z+j),Blocks.OAK_LEAVES.defaultBlockState());
+        }
+        if (Boolean.getBoolean("check.replay")) {
+            player.teleportTo(410,4,305);
+            return;
         }
         for(String role:List.of("player","criminal")) {
             boolean normal=role.equals("player");
@@ -294,6 +311,181 @@ public final class FloorCheck implements ClientModInitializer {
             ServerPlayNetworking.send(player,new Stage.Message(packet));
         });
     }
+    private boolean replayStarted, seenActors, seenPlacement, studioDone;
+    private int replayTicks;
+
+    private boolean pressReplayButton(ReplayScreen screen, String label) {
+        for (var control : screen.children()) {
+            if (control instanceof net.minecraft.client.gui.components.Button button && label.equals(button.getMessage().getString())) {
+                var click = new net.minecraft.client.input.MouseButtonEvent(button.getX()+8,button.getY()+8,
+                    new net.minecraft.client.input.MouseButtonInfo(org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LEFT,0));
+                screen.mouseClicked(click,false);
+                screen.mouseReleased(click);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void replayDemo(Minecraft mc) {
+        if (Boolean.getBoolean("check.studio") && !studioDone) {
+            if (StudioCheck.step(mc,this)) {
+                mc.gui.setScreen(null);
+                studioDone = true;
+            }
+            return;
+        }
+        int n = replayTicks++;
+        if (n == 0) {
+            var server = Objects.requireNonNull(mc.getSingleplayerServer());
+            server.execute(() -> {
+                var player=server.getPlayerList().getPlayers().getFirst();
+                courtyard(player);
+                if(Boolean.getBoolean("check.workbench")) {
+                    for (var item: List.of(Items.DIAMOND_SWORD,Items.BOW,Items.CROSSBOW,Items.IRON_AXE,
+                         Items.IRON_PICKAXE,Items.SHIELD,Items.COMPASS,Items.BOOK,Items.ENDER_PEARL,
+                         Items.LEATHER_CHESTPLATE,Items.DIAMOND_HELMET,Items.CHAINMAIL_LEGGINGS,Items.GOLDEN_BOOTS,
+                         Items.LAPIS_LAZULI,Items.EMERALD,Items.AMETHYST_SHARD,Items.RABBIT_FOOT,Items.MAP))
+                        player.getInventory().add(new ItemStack(item));
+                    player.inventoryMenu.broadcastChanges();
+                }
+            });
+        }
+        if(Boolean.getBoolean("check.arrival")) {
+            mc.player.setYRot(0);
+            mc.player.setXRot(6);
+            int elapsed=n-155;
+            if(elapsed<0) return;
+            int page=elapsed/94, frame=elapsed%94;
+            var labels=List.of("below","equal","above","hidden","floor","announcement");
+            if(page>=labels.size()) {
+                System.out.println("FLOORCHECK PASS six arrival packets, level rules and rendering");
+                mc.stop();
+                return;
+            }
+            int level=List.of(94,100,105,110,110,110).get(page);
+            if(frame==0) {
+                var server=Objects.requireNonNull(mc.getSingleplayerServer());
+                var banner=switch(page) {
+                    case 4 -> new Banner("floor","The Terraced Uplands",null,2);
+                    case 5 -> Banner.announcement("The western gate has opened");
+                    default -> Banner.area("Aether Keep",100);
+                };
+                var stats=new JsonObject();
+                stats.addProperty("level",level);
+                server.execute(()->{
+                    var player=server.getPlayerList().getPlayers().getFirst();
+                    var data=request("vitals",stats.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    ServerPlayNetworking.send(player,new Stage.Status(Base64.getDecoder().decode(data.getAsString())));
+                    if(page==4) ServerPlayNetworking.send(player,new ArrivalOverlay.Message(Banner.gate().bytes()));
+                    ServerPlayNetworking.send(player,new ArrivalOverlay.Message(banner.bytes()));
+                });
+            }
+            if(frame==34) {
+                if(!Objects.equals(StatusOverlay.INSTANCE.getServerLevel(),level)) throw new AssertionError("Missing RPG level");
+                capture(mc,"arrival-"+labels.get(page));
+                System.out.println("FLOORCHECK banner "+labels.get(page)+" level "+level);
+            }
+            if(page==4 && frame%4==0) capture(mc,"entry-"+(frame/4));
+            return;
+        }
+        if(Boolean.getBoolean("check.floor88")) {
+            mc.player.setYRot(0);
+            mc.player.setXRot(6);
+            // Allow chunk uploads to settle on slower renderers before the first comparison frame.
+            n-=140;
+            if(n==36) {
+                if(!Atlas.INSTANCE.available()) throw new AssertionError("Missing atlas channel");
+                capture(mc,"floor88-before");
+            }
+            if(n==42 || n==75 || n==108) {
+                var command=n==42?"backrooms":n==75?"binary":"leave";
+                var bytes=Base64.getDecoder().decode(request(command,new byte[0]).getAsString());
+                var server=Objects.requireNonNull(mc.getSingleplayerServer());
+                server.execute(()->ServerPlayNetworking.send(server.getPlayerList().getPlayers().getFirst(),new FloorPolicy.Message(bytes)));
+            }
+            if(n==68 || n==101 || n==134) {
+                var access=FloorPolicy.INSTANCE.getCurrent();
+                boolean open=n==134;
+                var effects=mc.gameRenderer.getAppliedPostEffects();
+                String expected=n==68?"greyscale":n==101?"black_white":"none";
+                if(Atlas.INSTANCE.available()!=open || access.getSocial()!=open || access.getChat()!=open ||
+                   access.getPublishing()!=open || !expected.equals(access.getShader()) ||
+                   (open ? effects.stream().anyMatch(id->id.toString().matches("neuron:(greyscale|black_white)")) :
+                    effects.isEmpty() || !effects.getLast().toString().equals("neuron:"+expected)))
+                    throw new AssertionError("Floor policy mismatch "+access+" "+effects);
+                System.out.println("FLOORCHECK "+access+" post effects "+effects);
+                capture(mc,"floor88-"+expected);
+            }
+            if(n==150) {
+                System.out.println("FLOORCHECK PASS floor restrictions, greyscale, binary and exit");
+                mc.stop();
+            }
+            return;
+        }
+        if (n < 75) {
+            mc.player.setYRot(0);
+            mc.player.setXRot(6);
+            return;
+        }
+        if (n == 75) {
+            KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD.getOrCreate(
+                com.mojang.blaze3d.platform.InputConstants.KEY_F8));
+            return;
+        }
+        if (Boolean.getBoolean("check.workbench") && n >= 218) {
+            var parent=new SettingsScreen(new LinkScreen());
+            switch(n) {
+                case 218 -> mc.gui.setScreen(new EffectsScreen(parent));
+                case 233 -> {
+                    var targets=Set.of(net.minecraft.client.renderer.PostChain.MAIN_TARGET_ID);
+                    for(int i=1;i<=8;i++) {
+                        var name=net.minecraft.resources.Identifier.fromNamespaceAndPath("neuron",i==8?"polished":"polished_"+i);
+                        if(mc.getShaderManager().getPostChain(name,targets)==null) throw new AssertionError("Missing "+name);
+                    }
+                    capture(mc,"neuron-mix");
+                }
+                case 235 -> mc.gui.setScreen(new LoreBench(parent));
+                case 250 -> capture(mc,"neuron-lore");
+                case 252 -> mc.gui.setScreen(new JournalScreen(parent));
+                case 270 -> {
+                    if(mc.player.getInventory().isEmpty()) throw new AssertionError("Test inventory empty");
+                    capture(mc,"neuron-gear");
+                }
+                case 272 -> mc.gui.setScreen(new FittingRoom(parent,null));
+                case 295 -> capture(mc,"neuron-fitting");
+                case 300 -> {
+                    System.out.println("FLOORCHECK PASS workbench: effects, lore, gear and fitting");
+                    mc.stop();
+                }
+            }
+            return;
+        }
+        if (n >= 218) {
+            mc.stop();
+            return;
+        }
+        if (!(mc.gui.screen() instanceof ReplayScreen screen)) throw new AssertionError("F8 did not open local replay");
+        if (n >= 85 && n < 105 && n%5 == 0) pressReplayButton(screen,"Open");
+        if (n == 105 && !pressReplayButton(screen,"Play")) throw new AssertionError("Could not load Rust track");
+        if (n == 111) {
+            screen.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_HOME,0,0,false));
+        }
+        if (n >= 112 && n <= 212) {
+            if (Boolean.getBoolean("check.workbench") && n%20 == 0)
+                screen.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_L,0,0,false));
+            if (n == 145) capture(mc,"replay-hit");
+            if (n == 212) capture(mc,"replay-place");
+            if (n >= 122 && n <= 172) capture(mc,"replay-frame-"+n);
+            screen.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT,0,0,false));
+        }
+        if (n == 217) {
+            if (!seenActors || !seenPlacement) throw new AssertionError("Missing replay actors or projected block");
+            screen.onClose();
+            System.out.println("FLOORCHECK PASS replay: native avatars and placement, only one level player");
+        }
+    }
+
     private boolean atlasStarted;
     private volatile boolean printed,revealed;
     private int atlasTicks;
@@ -465,7 +657,8 @@ public final class FloorCheck implements ClientModInitializer {
             try {
                 host = new PackHost();
                 if (Boolean.getBoolean("check.pad")) pad=new VirtualPad();
-                node = new ProcessBuilder("node","../fixture.cjs").redirectError(ProcessBuilder.Redirect.INHERIT).start();
+                node = new ProcessBuilder("node","../fixture.cjs",Boolean.getBoolean("check.studio") ? "--studio" : "--ordinary")
+                    .redirectError(ProcessBuilder.Redirect.INHERIT).start();
                 output = node.inputReader();
                 input = new PrintWriter(node.outputWriter(),true);
                 hello=Base64.getDecoder().decode(request("init "+mc.getUser().getProfileId(),new byte[0]).getAsString());
@@ -477,6 +670,7 @@ public final class FloorCheck implements ClientModInitializer {
             mc.createWorldOpenFlows().createFreshLevel("floor-"+System.currentTimeMillis(),settings,new WorldOptions(1234L,false,false),
                 lookup -> lookup.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),mc.gui.screen());
         }
+        if(replayStarted) { replayDemo(mc); return; }
         if(atlasStarted) { atlasDemo(mc); return; }
         if (playing>=422) { showcase(mc); return; }
         if (playing>=370) { fieldMenuCheck(mc); return; }
@@ -507,6 +701,7 @@ public final class FloorCheck implements ClientModInitializer {
         }
         if (failure!=null) throw new AssertionError(failure);
         if (!loaded || Stage.INSTANCE.getInstalling() || mc.gui.overlay()!=null) return;
+        if(Boolean.getBoolean("check.replay")) { replayStarted=true; return; }
         if(Boolean.getBoolean("check.atlas")) { atlasStarted=true; return; }
         // Count the cinematic and input checks from delivery, not from world generation.
         if (playing==1 && (!Stage.INSTANCE.getStatus().equals("Revision 1") || Stage.INSTANCE.getMastery()==null)) return;

@@ -4,6 +4,13 @@ version: '26.4'
 api-version: '26.4'
 description: Neuron configuration handshake and per-player presentations
 commands:
+  cardinallens:
+    description: Studio console plugin lifecycle and service diagnostics
+    permission: cardinal.lens
+    usage: /cardinallens [plugin]
+  cardinalreplay:
+    description: Manage voluntary replays or authorized staff reviews
+    usage: /cardinalreplay allow | stop | start <seconds> <player> [player...] | flag <player> <combat|movement|interaction|other> | status
   cardinalscene:
     description: Send the configured scene to one player
     permission: cardinal.scene
@@ -13,6 +20,13 @@ commands:
     permission: cardinal.transfer
     usage: /cardinaltransfer <player> <main|dungeon>
 permissions:
+  cardinal.lens:
+    default: op
+  cardinal.replay.review:
+    description: Flag a covered player for offline staff review
+    default: op
+  cardinal.replay.record:
+    default: op
   cardinal.transfer:
     default: op
   cardinal.scene:

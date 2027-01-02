@@ -54,7 +54,7 @@ function createClient({
   async function request(method, path, body) {
     const raw = body === undefined ? '' : JSON.stringify(envelope ? { data: body } : body);
     const headers = { 'x-cardinal-node': node };
-    if (approval && nodeKey && node==='admin' && /^\/internal\/(authority|capabilities)\//.test(path)) headers['x-cardinal-approval'] = approval;
+    if (approval && nodeKey && node==='admin' && /^\/internal\/(authority|capabilities|realm)\//.test(path)) headers['x-cardinal-approval'] = approval;
     if (nodeKey) {
       if (leases.has(body?.uuid)) headers['x-cardinal-lease'] = leases.get(body.uuid);
       const ts = String(Date.now());
@@ -174,6 +174,10 @@ function createClient({
     },
     get: (path) => request('GET', path),
     post: (path, body = {}) => request('POST', path, body),
+    realm: (uuid,nonce,op,args={},requestId=randomBytes(16).toString('hex')) =>
+      request('POST','/internal/realm/player',{uuid,nonce,op,args,requestId}),
+    operate: (op,args={},requestId=randomBytes(16).toString('hex')) =>
+      request('POST','/internal/realm/admin',{op,args,requestId}),
     patch: (path, body = {}) => request('PATCH', path, body),
     put: (path, body = {}) => request('PUT', path, body),
     del: (path, body) => request('DELETE', path, body),

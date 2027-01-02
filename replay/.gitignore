@@ -1,0 +1,4 @@
+/target/
+/captures/
+*.local.json
+*.local.html

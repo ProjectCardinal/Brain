@@ -19,6 +19,8 @@ class MapItems(private val plugin:JavaPlugin) {
         require(floor in 1..100 && scope in setOf("floor","labyrinth","boss"))
         (it["world"] as String) to (floor to scope)
     }
+    fun scope(world:String)=worlds[world]?.second
+    fun floor(world:String)=worlds[world]?.first
     fun position(player:Player):Map<String,Any> {
         val loc=player.location
         val area=worlds[player.world.name] ?: return emptyMap()

@@ -1,0 +1,16 @@
+{
+  "B241": {"starting":1000,"current":5,"proposed":8,"months":[[500,200,60],[450,200,60],[600,200,60]]},
+  "B242": {"attempts":10,"eligible":[[3,2],[12,12],[12,null],[4,null]]},
+  "B243": {"publicSkills":["parry","focus","leap"],"runs":[[1,["focus","parry","unlisted"]],[1,["parry","focus"]],[0,["leap"]]]},
+  "B244": [["first",1],["first",0],["guide",1],["returning",0]],
+  "B245": [["A",400,490],["B",440,450],["C",440,450]],
+  "B246": {"minutes":90,"observations":[["smith",60,200,40],["miner",30,65,5]]},
+  "B247": {"paths":{"start":[[]],"guild":[["start"]],"trial":[["start"]],"gate":[["guild"],["trial"]],"tax":[["guild"]],"loop":[["loop"]]},"guildOnly":["guild"],"required":["gate","tax","loop"]},
+  "B248": {"price":40,"dailyDemand":10,"stock":5,"elasticityPercent":100,"supply":[10,0,0,15]},
+  "B249": {"inactivityDays":7,"alertPercent":50,"steps":{"bridge":[[1,10],[0,7],[0,2]],"dock":[[1,1],[1,3]]}},
+  "B250": {"quarry":{"pool":["ring","ore"],"returning":[["ring","ore"],["ore"],["ring","ore"]]}},
+  "B251": {"minimum":5,"players":[["a",true,"pad",1],["b",true,"pad",1],["c",true,"pad",0],["d",true,"pad",1],["e",true,"pad",1],["f",false,"pad",0],["g",true,"rare",1],["h",true,"keys",1],["i",true,"keys",0],["j",true,"keys",1],["k",true,"keys",1],["l",true,"keys",0]]},
+  "B252": {"before":[["first",20,10],["returning",80,8]],"after":[["first",80,40],["returning",20,2]]},
+  "B253": [[1,5],[2,9],[3,8],[10,null]],
+  "B254": [["p1",0,0,0],["p1",0,1,1],["p1",1,0,0],["p1",1,1,1],["p2",1,0,1]]
+}

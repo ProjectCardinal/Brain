@@ -1,0 +1,201 @@
+ID,Domain,Title,This change,Files,Coverage
+B010,Brain,Sealed relic bids,Implemented,Brain Cardinal/realm/exchange.js,SQLite sealed lots hold the item and all bids. Timed settlement refunds losers and leaves a claim receipt for the winner.
+B012,Brain,Market circuit breaker,Implemented,Brain Cardinal/realm/exchange.js,Single-unit books freeze beyond a 30% move and reopen at one marginal clearing price.
+B014,Brain,Comparable sales,Implemented,Brain Cardinal/realm/exchange.js,Reports quartiles of completed 30-day sales for comparable level and enhancement and condition bands.
+B015,Brain,Market concentration alerts,Implemented,Brain Cardinal/realm/exchange.js,Alerts the operator inbox once per concentrated critical supply episode.
+B018,Brain,Repair mandates,Implemented,Brain Cardinal/realm/workshop.js,One-use mandate ties a specific smith to the owner's mold serial and repair count. Smith pays material.
+B026,Brain,Uptime guarantees,Implemented,Brain Cardinal/realm/workshop.js,Union of approved outage intervals extends applicable job deadlines without double counting overlaps.
+B032,Brain,Consolidated shipments,Implemented,Brain Cardinal/realm/exchange.js,Depot batches keep separate owners and issue individual claim and shipment receipts.
+B048,Brain,Tool calibration,Implemented,Brain Cardinal/realm/workshop.js,Precision or speed changes quality and cooldown. Running batch mean and total duration returned.
+B049,Brain,Recipe discovery pools,Implemented,Brain Cardinal/realm/workshop.js,Distinct operator-verified experiments credit every contributing guild member on discovery.
+B050,Brain,Salvage accounting,Implemented,Brain Cardinal/realm/workshop.js,Salvage consumes a tracked piece and returns a bounded fraction of original inputs discounted for wear and repair history.
+B051,Brain,Maker signatures,Implemented,Brain Cardinal/realm/workshop.js and exchange.js,Optional mark on a serialised piece follows realm custody transfers.
+B056,Brain,Finite production runs,Implemented,Brain Cardinal/realm/workshop.js,Atomic serial issuance and retirement at immutable advertised edition size.
+B064,Brain,Item recall notices,Implemented,Brain Cardinal/realm/workshop.js,Finds current inventory holders and offers a one-for-one replacement of matching category and uniqueness. Operator chooses equivalence.
+B065,Brain,Session-safe trades,Implemented,Brain Cardinal/realm/exchange.js and store.js,Confirms only on original leases and unchanged inventory revisions with expiry and transaction rollback.
+B071,Brain,Inheritance instructions,Implemented,Brain Cardinal/realm/community.js,Canon-only designation and beneficiary approval before death. Approved operator executes after DEAD.
+B078,Brain,Role succession,Implemented,Brain Cardinal/realm/community.js,Inactive offline leaders delegate limited invitation authority to the designated deputy. Leader retains title.
+B122,Brain,Flexible party roles,Implemented,Brain Cardinal/realm/community.js,Augmenting path matching resolves volunteer preferences including specialist constraints.
+B124,Brain,Group readiness,Implemented,Brain Cardinal/realm/community.js,"Leader reserves the team after full readiness and consumes once after a session, rule and roster recheck. Existing instance allocator remains external."
+B126,Brain,Round-robin drafting,Implemented,Brain Cardinal/realm/community.js and app.js,Successful nonduplicate strict dungeon boss clears return and mail cyclic draft order per eligible roster.
+B151,Brain,Cross-node blocking,Implemented,Brain Cardinal/realm/community.js and index.js,Durable cross-node preference enforced on Realm contact and trade confirmations. External chat plugins require their own hook.
+B152,Brain,Invitation budgets,Implemented,Brain Cardinal/realm/index.js,Shared sender-recipient sliding window across all Realm invitation types.
+B153,Brain,Quiet arrivals,Implemented,Brain Cardinal/app.js and Paper CardinalBridge.java,Quiet arrival preference suppresses default Paper join announcements on reconnect.
+B154,Brain,Safe extraction,Implemented,Brain Cardinal/ownership.js and realm/community.js and Paper LinkSession.kt and CardinalBridge.java,Approved extraction revokes dungeon lease and queues a guarded teleport to the named main world spawn on reconnect with signed acknowledgement. No live Minecraft run.
+B155,Brain,Consent-based duels,Implemented,Brain Cardinal/realm/community.js and Paper DuelArenas.kt,"Two-party terms, one-use session proof checks and opt-in Paper duel-world guard for radius, loadout and expiry. No automatic wager settlement."
+B157,Brain,Marketplace warnings,Implemented,Brain Cardinal/realm/exchange.js,Large price deviations return a non-mutating warning until the current reference is explicitly accepted.
+B159,Brain,Spoiler boundaries,Implemented,Brain Cardinal/realm/community.js,Filters Realm announcements using recipient floor and verified quest completion before delivery.
+B181,Brain,Portable character archive,Implemented,Brain Cardinal/realm/community.js and store.js,Self-only v1 character export excludes other participants from boss milestones.
+B182,Brain,Deletion grace period,Implemented,Brain Cardinal/app.js and realm/community.js,Cancellable seven-day pending deletion blocks early cleanup. Final deletion remains an explicit operator action.
+B199,Brain,Restore drills,Offline tool,Brain tools/recovery.js and paper-drill.cjs and DrillWorld.java,Scheduled isolated Brain sign-in and private world startup with operator-supplied server runtime. Verified with a fixture JVM only.
+B201,Brain,Cross-system checkpoints,Offline tool,Brain tools/recovery.js,Pairs database and world snapshots from an operator-controlled pause and verifies both digests.
+B202,Brain,Conflict previews,Implemented,Brain Cardinal/realm/publishing.js and store.js,Transitive conflict preview on Realm inventory and balance journal. Legacy operations outside this journal excluded.
+B209,Brain,World repair estimates,Implemented,Brain Cardinal/realm/publishing.js,Counts affected objects and unique owners and world-qualified chunks from a proposed restore manifest.
+B210,Brain,Recovery notice delivery,Implemented,Brain Cardinal/realm/index.js and publishing.js,Approved repairInventory commits exact private deltas with matching mutation receipts in one transaction.
+B218,Brain,Clock drift alarms,Implemented,Brain Cardinal/operations.js,"Warn near the authenticated time window, rate limited per node."
+B224,Brain,Self-hosting presets,Offline tool,Brain tools/host-plan.js,Suggest worker and memory budgets with resource headroom. No changes to live processes.
+B225,Brain,Incident timelines,Offline tool,Brain tools/incidents.js,Chronological multi-service JSONL join annotates incidents with deployment and active pressure across nodes.
+B227,Brain,Content dependency graphs,Implemented,Brain Cardinal/realm/publishing.js,Transitive retirement analysis covers quest and drop and merchant dependencies.
+B228,Brain,Release bundles,Implemented,Brain Cardinal/realm/publishing.js,Atomically publishes immutable validated definitions with translations and digest-checked inline assets under one version.
+B229,Brain,Story continuity checks,Implemented,Brain Cardinal/realm/publishing.js,Propagates character removals through prerequisite chains and flags conflicts conservatively across branches.
+B230,Brain,Reward reachability,Implemented,Brain Cardinal/realm/publishing.js,Least fixed point reachability rejects missing rewards and unseeded dependency cycles at publication.
+B241,Brain,Economy simulations,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B242,Brain,Drop variance reports,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B243,Brain,Skill diversity tracking,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B244,Brain,Difficulty cohort analysis,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B245,Brain,Shadow scoring,Offline analysis,Brain tools/balance.py,Weighted alternative standings from raw metrics including ties. Leaves live rankings untouched.
+B246,Brain,Opportunity cost reports,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B247,Brain,Solo progression audits,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B248,Brain,Market shock exercises,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B249,Brain,Content abandonment maps,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B250,Brain,Reward saturation checks,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B251,Brain,Accessibility parity studies,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B252,Brain,Seasonal baseline comparisons,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B253,Brain,Equipment lifespan analysis,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B254,Brain,Tournament fairness audits,Offline analysis,Brain tools/balance.py,Runs on supplied anonymized inputs. See the per-metric assumptions and limits in tools/README.md.
+B264,Brain,Bestiary uncertainty,Implemented,Brain Cardinal/realm/publishing.js,Approved unique observations count eligible attempts including empty drops and expose sample sizes.
+N001,Neuron,Directional lock selection,Implemented,Neuron TargetLock.kt DualSense.kt InputMath.kt,Right-stick flick ranks on-screen eligible hostiles by direction and distance. Release through center to rearm.
+N002,Neuron,Lock loss explanation,Implemented,Neuron TargetLock.kt Stage.kt Combat.kt and Brain Cardinal/stage.js,"Broken ring lasts 1.1 seconds and reports death, range, lost sight or disabled zone."
+N003,Neuron,Manual aim override,Implemented,Neuron TargetLock.kt Play.kt DualSense.kt,Hold Left Alt to suspend aiming. Eligibility checked before assistance resumes.
+N004,Neuron,Attack recovery dial,Implemented,Neuron Combat.kt Play.kt,Observed attack strength drives a 56-step recovery arc.
+N006,Neuron,Damage direction memory,Implemented,Neuron Combat.kt,A sourced health drop stores one screen bearing for 18 ticks. No ongoing attacker tracking.
+N010,Neuron,Cooldown groups,Implemented,Neuron Play.kt StageData.kt and Brain Cardinal/stage.js,Optional server cooldownGroup shares the maximum observed timer and displays a common group number.
+N011,Neuron,Bow draw stages,Implemented,Neuron Combat.kt,"Bow brackets distinguish drawing, full draw and release. No trajectory simulation."
+N014,Neuron,Battle input receipt,Implemented,Neuron SystemPanel.kt Combat.kt StageData.kt and Brain Cardinal/stage.js,A stage receipt maps an existing action ID and reason to its panel row or HUD shortcut. Requires the server to supply the optional receipt.
+N015,Neuron,Training rhythm readout,Implemented,Neuron Combat.kt,After a pair of attack presses compares the last input interval with item recovery in ticks. Input timing is local.
+N016,Neuron,Snap guides,Implemented,Neuron HudEditor.kt InputMath.kt,Drag to align edges and match 6-pixel gutters with guide lines.
+N018,Neuron,Named layout presets,Implemented,Neuron PlayOptions.kt HudEditor.kt FieldPalette.kt,"Travel, Raid and Gather save layouts, visibility and scaling. Field palette switches directly."
+N019,Neuron,Per-widget magnification,Implemented,Neuron PlayOptions.kt HudEditor.kt Play.kt StatusOverlay.kt,"Select and resize vitals, objective, target, skills and clock independently. Cartridge scale overrides vitals."
+N022,Neuron,Sample encounter preview,Implemented,Neuron HudEditor.kt,"Sample party of seven allies, long objective and countdown labels preview spacing."
+N025,Neuron,Floating number consolidation,Implemented,Neuron StatusOverlay.kt FieldPalette.kt,Consolidates XP gains within 900 ms. Burst count can be hidden.
+N026,Neuron,Clock comparison,Implemented,Neuron StatusOverlay.kt FieldPalette.kt,Opt-in split clock identifies local and Aincrad time.
+N027,Neuron,Temporary clean view,Implemented,Neuron Play.kt StatusOverlay.kt,Hold J to clear optional Neuron elements. Danger health and notices remain.
+N028,Neuron,Status icon glossary,Implemented,Neuron SystemPanel.kt FieldPalette.kt,"Effects and durations shows effect icons, Minecraft or Cardinal source and time remaining. Source identifies the effect system, not an undisclosed caster."
+N030,Neuron,Crosshair contrast outline,Implemented,Neuron Combat.kt,"Reticle side outline changes with block light, emission or stage lighting. Does not sample final shader pixels."
+N031,Neuron,Command palette,Implemented,Neuron FieldPalette.kt FieldMenu.kt,"Slash or click Search and pin. Filter settings, Atlas, journal, skill trees and available server panels."
+N032,Neuron,Pinned actions,Implemented,Neuron FieldPalette.kt FieldMenu.kt PlayOptions.kt,Four local pins appear at the top of the initial Settings tab. No server edits.
+N037,Neuron,Damage interruption,Implemented,Neuron Combat.kt Play.kt FieldPalette.kt,"Optional collapse on health loss for field, palette, skill and system screens. Next inventory press resumes for the same player."
+N040,Neuron,Read-only menu primer,Implemented,Neuron FieldMenu.kt PlayOptions.kt,Settings > More settings > Play > Field guide opens a read-only practice rail without network actions.
+N044,Neuron,Long text expansion,Implemented,Neuron SystemPanel.kt,Hovered or focused long panel rows wrap into a dedicated reading area over the portrait.
+N045,Neuron,Menu focus restoration,Implemented,Neuron FieldMenu.kt,"Retains action key across a child screen, reorders or a stage refresh when that action is still available."
+N046,Neuron,Prerequisite path tracing,Implemented,Neuron SkillNotebook.kt SkillMap.kt,"Trace the entire visible parent closure. Dim unrelated links and holders, skip undisclosed uniques."
+N047,Neuron,Point budget planner,Implemented,Neuron SkillNotebook.kt SkillMap.kt,Local path planning respects current points. Undo removes the last planned node. No purchase sent.
+N048,Neuron,Branch cost comparison,Implemented,Neuron SkillNotebook.kt SkillMap.kt,"Pin A then inspect B. Displays each cost, shared nodes and the union after learned and planned nodes."
+N052,Neuron,Skill glossary links,Implemented,Neuron SkillMap.kt,Select the node details to read matched general track names and their server-supplied bonus descriptions.
+N055,Neuron,Skill icon inspection,Implemented,Neuron SkillMap.kt,Enlarges the selected icon or GUI model. Drag for in-plane rotation independently of tree zoom.
+N057,Neuron,Controller branch traversal,Implemented,Neuron DualSense.kt SkillMap.kt,D-pad left/right follows parents/children. Forks open a paged list.
+N060,Neuron,Stat contribution breakdown,Implemented,Neuron SkillMap.kt General.kt,Notebook lists learned rank effects plus disclosed gear. Falls back to equipped item attribute modifiers for six standard tracks.
+N061,Neuron,Equipped item comparison,Implemented,FieldJournal.kt,Shift hover compares disclosed numeric modifiers with the same equipment slot.
+N062,Neuron,Inventory text finder,Implemented,JournalScreen.kt,Journal gear grid highlights name and lore and equipment matches.
+N063,Neuron,Local item labels,Implemented,FieldJournal.kt,Local labels scoped by player and cartridge. Stable item IDs supported with explicit item type fallback.
+N064,Neuron,Drop protection prompts,Implemented,DropGuardMixin.java CreativeDropGuardMixin.java,Protects world throws and normal and creative inventory drop actions with an explicit Alt repeat within four seconds.
+N066,Neuron,Crafting shortfall list,Implemented,RecipeView.kt JournalData.kt,Missing amounts use capacity matching over accessible crafting ingredients.
+N067,Neuron,Container memory,Implemented,FieldJournal.kt JournalScreen.kt,Session snapshots of last 32 named menus. Same titles replace earlier observations. Marks old data after 60 seconds.
+N068,Neuron,Pickup ledger,Implemented,FieldJournal.kt JournalScreen.kt,Resettable trip ledger of sampled net inventory changes by type with common building material filter.
+N069,Neuron,Armor silhouette comparison,Implemented,FittingRoom.kt,Toggle equipped and candidate armor on a single vanilla mannequin.
+N070,Neuron,Item history card,Implemented,FieldJournal.kt,Session history retains first observed floor and visible changes for stacks disclosing projectcardinal:item_id.
+N071,Neuron,Upgrade overflow preview,Implemented,FieldJournal.kt JournalData.kt,Projects one upgrade when integer projectcardinal:xp and projectcardinal:threshold metadata is present.
+N072,Neuron,Tooltip format inspector,Implemented,FieldJournal.kt,Shift tooltip and details expose numeric modifier precision and operation units for visible attributes.
+N073,Neuron,Favorite recipe shelf,Implemented,RecipeView.kt JournalScreen.kt,Local favorite shelf with crafting patterns and inventory or next crafting table ghost recipe.
+N074,Neuron,Inventory space forecast,Implemented,SystemPanel.kt StageData.kt Brain/Cardinal/stage.js,Forecast needed slots against free inventory and stack capacity for declared material rewards. Unknown items reported.
+N075,Neuron,Lore reading mode,Implemented,RecipeView.kt,Paginated scrolling component reader with colors and adjustable zoom.
+N077,Neuron,Atlas edition comparison,Implemented,Neuron AtlasScreen.kt and Brain Cardinal/cartography.js,Changes view compares visible tiles and flags with the selected edition.
+N078,Neuron,Marker category filters,Implemented,Neuron AtlasScreen.kt and Brain Cardinal/cartography.js,Click a legend category to hide or restore its markers.
+N079,Neuron,Distance ruler,Implemented,Neuron AtlasScreen.kt and Brain Cardinal/cartography.js,Ruler measures up to 64 successive tile centers in blocks using server scale.
+N081,Neuron,Atlas search,Implemented,SurveyScreen.kt,Name search over server charts opened during the current connection.
+N082,Neuron,Multi-marker chooser,Implemented,Neuron AtlasScreen.kt and Brain Cardinal/cartography.js,Click overlapping markers to cycle individual descriptions.
+N083,Neuron,Map orientation toggle,Implemented,AtlasScreen.kt,North-up or facing-up at cardinal quadrant resolution with transformed input coordinates.
+N084,Neuron,Atlas grid coordinates,Implemented,Neuron AtlasScreen.kt and Brain Cardinal/cartography.js,Hover a tile for a letter and row callout.
+N086,Neuron,Coverage by region,Implemented,Neuron AtlasScreen.kt and Brain Cardinal/cartography.js,Regions view shows surveyed percentages for four quadrants.
+N088,Neuron,Map legend magnifier,Implemented,SurveyScreen.kt AtlasScreen.kt,Wheel zoom and filtered list of labeled nearby marks with click to center.
+N089,Neuron,Survey source shading,Implemented,Neuron AtlasScreen.kt and Brain Cardinal/cartography.js,Sources view distinguishes cells learned only from charts.
+N090,Neuron,Exploration postcard,Implemented,SurveyScreen.kt,PNG exported from bounded survey data. Pins author and current location are hidden by default.
+N095,Neuron,Healing priority overlay,Implemented,StatusOverlay.kt JournalScreen.kt,Held H and on-demand journal ranking sort by missing HP excluding stale teammates.
+N096,Neuron,Party separation notices,Implemented,StatusOverlay.kt VitalState.kt Brain/Cardinal/stage.js,Optional server floor and instance metadata shown in roster and HUD.
+N097,Neuron,Stale teammate data warning,Implemented,StatusOverlay.kt JournalData.kt,Last seen health and age retained for offline teammates. HUD fades stale rows after 30s.
+N100,Neuron,Leader handoff cue,Implemented,FieldJournal.kt JournalData.kt,Stable party order and leader change overlay with crown from server metadata.
+N103,Neuron,Guest player labels,Implemented,StatusOverlay.kt VitalState.kt,Guest label follows validated optional party metadata.
+N106,Neuron,Tabbed message inbox,Implemented,FieldJournal.kt InboxScreen.kt,Party and guild use server-bound chat type identifiers. System and public are separate. No inference from message text.
+N107,Neuron,Reply context preview,Implemented,InboxScreen.kt,Reply opens normal chat with quoted context above the draft. Does not auto-send.
+N108,Neuron,Coordinate sharing preview,Implemented,InboxScreen.kt,Review local floor and exact block coordinates in a vanilla chat draft.
+N109,Neuron,Personal phrase wheel,Implemented,InboxScreen.kt,Six locally stored callouts with manual chat review.
+N110,Neuron,Chat mention cues,Implemented,InboxScreen.kt JournalData.kt,Exact name matcher with Unicode word boundaries and selectable alias highlights inbox rows.
+N111,Neuron,Conversation bookmarks,Implemented,InboxScreen.kt,Session bookmarks jump to surrounding tab context within bounded 256-message inbox.
+N119,Neuron,Chat item preview,Implemented,FieldJournal.kt InboxScreen.kt,Read-only hover preview from ShowItem component. No message click events executed.
+N120,Neuron,Unread conversation markers,Implemented,InboxScreen.kt,Per-tab unread boundary and first unread divider.
+N121,Neuron,Gyro fine aiming,Implemented,Neuron DualSense.kt PadPanel.kt,Optional SDL gyro trim while drawing a bow. Bounded angular deltas and capability checks.
+N122,Neuron,Stick drift calibration,Implemented,Neuron DualSense.kt PadPanel.kt InputMath.kt,Collects separate resting-axis peaks for 40 ticks. Suggestions require explicit application.
+N123,Neuron,Trigger travel test,Implemented,Neuron DualSense.kt PadPanel.kt,"Live raw trigger values, response percentages, transfer curves and raw position ticks."
+N124,Neuron,Touchpad atlas gestures,Implemented,Neuron DualSense.kt AtlasScreen.kt,SDL touchpad one-finger pan and two-finger midpoint pinch.
+N125,Neuron,Controller binding layers,Implemented,Neuron DualSense.kt PadPanel.kt PlayOptions.kt,Choose a bumper modifier and map alternate face buttons with an active-layer HUD preview.
+N126,Neuron,Independent vibration channels,Implemented,Neuron DualSense.kt PadPanel.kt PlayOptions.kt,"Separate movement, combat and interface motor levels. Rumble switch remains authoritative."
+N127,Neuron,Bluetooth battery display,Implemented,Neuron DualSense.kt,Displays reported battery percent and a low-battery indicator at 15 percent or less.
+N128,Neuron,Gamepad family support,Implemented,Neuron DualSense.kt PadPanel.kt,"SDL standard mappings for Xbox, Switch and PlayStation. Device-specific face button labels. PS5-specific effects gated by family."
+N129,Neuron,Controller selection screen,Implemented,Neuron DualSense.kt PadPanel.kt,"Cycle attached device IDs, then select and test a pad. Selection lasts for the session."
+N131,Neuron,Menu cursor magnetism,Implemented,Neuron DualSense.kt PadPanel.kt,"Left stick moves the menu cursor. Adjustable braking near active widgets, isolated from world aim."
+N132,Neuron,Gyro recenter binding,Implemented,Neuron DualSense.kt Play.kt,Remappable recenter action or alternate face button measures gyro bias for ten samples.
+N133,Neuron,Directional haptic cues,Implemented,Neuron DualSense.kt Combat.kt,Impact indicator bearing attenuates the opposite motor while the HUD is active.
+N134,Neuron,Touch keyboard,Implemented,Neuron DualSense.kt PadPanel.kt,"West while focused in Neuron text fields opens a local controller keyboard. Done applies, Escape discards."
+N135,Neuron,Controller disconnect recovery,Implemented,Neuron DualSense.kt,Releases held bindings on disconnect and briefly shows up to three recent keyboard equivalents.
+N137,Neuron,Action name search,Implemented,Neuron ControlsPanel.kt,Localized action filtering highlights matching keys rendered on the hologram. Other bindings remain listed.
+N141,Neuron,Mouse sensitivity by context,Implemented,Neuron InputPanel.kt PadPanel.kt SkinPanel.kt SystemPanel.kt PointerMixin.java,"Adjust base, aiming and model preview sensitivity independently."
+N142,Neuron,Wheel input threshold,Implemented,Neuron InputPanel.kt PadPanel.kt PointerMixin.java,Scales only gameplay scroll input before Minecraft accumulates hotbar steps.
+N143,Neuron,Temporary precision key,Implemented,Neuron Play.kt HudEditor.kt,Rebindable Right Shift reduces HUD drag speed to one quarter.
+N151,Neuron,Shape-coded cursors,Implemented,Neuron StatusOverlay.kt,"Distinct silhouettes for player, criminal, NPC, monster and boss markers."
+N167,Neuron,Night listening mode,Implemented,Neuron MixDesk.kt and SoundMixin.java,Optional compression ahead of category scaling. Preserves silence.
+N168,Neuron,Mono compatibility check,Implemented,"Neuron MonoAudio.kt, MixDesk.kt and Mono*Mixin.java",Alternating positional sample and mono toggle. Centers ambient and moving sources with PCM16 and PCM8 downmix. No physical device test.
+N170,Neuron,Material footstep layers,Implemented,Neuron MixDesk.kt,"Secondary positional sounds for wet, icy and dusty movement."
+N171,Neuron,Occluded ambience,Implemented,Neuron MixDesk.kt,Client ray checks reduce ambient gain through solid walls. No frequency filter.
+N173,Neuron,Sound cue library,Implemented,Neuron MixDesk.kt,Effects sample library plays five combat and interface events.
+N174,Neuron,Overlapping cue limiter,Implemented,Neuron MixDesk.kt and SoundMixin.java,Bounded per-sound and nearby cell gate for 46 ms bursts.
+N181,Neuron,Sky gradient blending,Implemented,Neuron Atmosphere.kt,Smooth sky color transitions over 750 ms. Respects reduced motion.
+N182,Neuron,Ground contact shadows,Implemented,"Neuron SceneStats.kt, ScenePlayer.kt and Projections.kt",Native soft contact shadows on cosmetic item displays.
+N183,Neuron,Weather shelter mask,Implemented,Neuron SceneStats.kt and Soundscape.kt,Suppress stage rain under roofs at the camera and spawn position.
+N184,Neuron,Particle density by distance,Implemented,Neuron SceneStats.kt and Soundscape.kt,Decorative particle probability falls with squared distance beyond 16 blocks.
+N186,Neuron,Local lens wetness,Implemented,Neuron SceneStats.kt and MixDesk.kt,Weather and roof-aware fading edge rain with adjustable intensity.
+N187,Neuron,Environmental wind response,Implemented,"Neuron SceneStats.kt, Wardrobe.kt and Projections.kt","Shared weather motion for custom capes, cloth and grass props. Vanilla grass blocks are unchanged."
+N188,Neuron,Waterline transition,Implemented,"Neuron Atmosphere.kt, polished.fsh and build.gradle",Camera water detection blends the authored fog tint over 400 ms and attenuates screen-space highlights in eight steps.
+N189,Neuron,Hologram depth cues,Implemented,Neuron Projections.kt and ProjectionMixin.java,Directional opacity for text and localized alpha for rear-facing translucent item quads within 48 blocks. Uses baked face normals and a 512-quad budget per layer.
+N190,Neuron,Projectile trail cleanup,Implemented,Neuron Soundscape.kt and Projections.kt,Shorter close first-person trails and fewer particles on nearby moving projections.
+N191,Neuron,Cast origin alignment,Implemented,"Neuron CastGripMixin.java, WorldGripMixin.java, Wardrobe.kt and Soundscape.kt","Sampled hand and weapon matrices drive a bounded interpolated trail. Samples expire with the swing, view or session."
+N192,Neuron,Sunlight adaptation,Implemented,Neuron SceneStats.kt and MixDesk.kt,Brightness transition overlay with 0–3 second maximum and reduced-motion handling.
+N193,Neuron,Reflection quality presets,Implemented,"Neuron Atmosphere.kt, Projections.kt and polished.fsh",Static fallback and opt-in screen-space highlights. Approximate mint color key may affect similar visible colors.
+N194,Neuron,Shadow shimmer reduction,Implemented,Neuron ShadowMixin.java,Snap local item display shadow projections to a 64-step texel grid independently of moving objects.
+N195,Neuron,Fallback material preview,Implemented,Neuron Projections.kt and StageData.kt,Authored fallback item shown when the model or preferred effect is unavailable.
+N198,Neuron,Pose gallery,Implemented,FittingRoom.kt,Standing crouch and weapon-ready poses on a disposable avatar render state.
+N199,Neuron,Cape clearance test,Implemented,FittingRoom.kt Wardrobe.kt Presentation.kt Brain/Cardinal/stage.js,Walk and turn cycle highlights possible intersections by testing moving cape strips against back accessory and waist and chest model bounds. Approximation rather than mesh collision.
+N200,Neuron,Dye swatch preview,Implemented,FittingRoom.kt,Independent dye swatches on copied leather and already dyed pieces only.
+N201,Neuron,Outfit contact sheet,Implemented,FittingRoom.kt,Three vanilla render states shown together and exported through Minecraft screenshot API.
+N203,Neuron,Wardrobe bookmarks,Implemented,FittingRoom.kt,Three-view PNG and local equipment and attachment list sidecar saved to screenshots.
+N206,Neuron,Idle animation selector,Implemented,FittingRoom.kt,Still breathe and walk settings with selectable preview speed isolated from gameplay.
+N214,Neuron,Per-cartridge preferences,Implemented,Neuron CartridgeProfile.kt,Per-address overrides for server volume and vitals magnification. Trust settings remain global.
+N225,Neuron,Setting impact hints,Implemented,Neuron VideoPanel.kt,"GPU, CPU and memory tooltip guidance for matched English Sodium option names."
+N227,Neuron,Library quick search,Implemented,Neuron CartridgeLibrary.kt and LibraryScreen.kt,"Search names, local tags and floor numbers recognized in stage titles."
+N228,Neuron,Recent visit summary,Implemented,Neuron CartridgeProfile.kt,Last session date and elapsed time saved at normal disconnect.
+N229,Neuron,Favorite server pinning,Implemented,Neuron CartridgeLibrary.kt and LibraryScreen.kt,Pin favorites to the beginning of the library.
+N231,Neuron,Paused pack downloads,Implemented,Neuron PackTransfer.kt and DownloadMixin.java,P pauses and resumes accepted offers. Range response and full hash checks with full restart fallback.
+N233,Neuron,Offline cartridge inspection,Implemented,Neuron ServersScreen.kt and CartridgeProfile.kt,"Cached artwork, MOTD, address, installed pack hashes and indexed file counts."
+N236,Neuron,Cartridge maintenance alerts,Implemented,Neuron CartridgeProfile.kt,Local times from a maintenance marker on the first MOTD line.
+N238,Neuron,Duplicate address detection,Implemented,Neuron CartridgeLibrary.kt and LibraryScreen.kt,Normalized duplicate addresses offer to open the existing entry.
+N245,Neuron,Model reuse cache,Implemented,Neuron SceneStats.kt and Wardrobe.kt,Bounded shared model templates backed by Minecraft baked resources. Separate pose state per draw.
+N247,Neuron,Animation update tiers,Implemented,Neuron Wardrobe.kt,Cosmetic pose samples stepped at distance. Attack and cinematic samples retain full rate.
+N248,Neuron,Incremental pack indexing,Implemented,Neuron PackIndex.kt,Persistent size and time stamped ZIP asset counts. Only changed packs reread their directories.
+N249,Neuron,Low memory fallback,Implemented,Neuron SceneStats.kt,Reduces template cache and releases the carousel artwork at low heap headroom.
+N252,Neuron,Long session diagnostics,Implemented,Neuron SceneStats.kt and accessors,"Rolling samples of tracking emitters, active sound channels and projection counts on scene changes and every 30 seconds."
+X003,Beyond,Near-miss finder,Offline tool,Brain tools/README.md,Search local expanded recordings for consecutive low-HP survivals.
+X019,Beyond,Lighting rehearsal,Implemented,"Neuron ReplayScreen.kt, ReplayProjection.kt, SceneStats.kt and Atmosphere.kt","Local L lighting rehearsal changes sky, actor lighting and weather."
+X052,Beyond,Public artifact catalog,Implemented,Brain Cardinal/realm/archive.js,Authenticated museum browse publishes only custodian-approved title and caption for tracked serials and hides them on custody change.
+X055,Beyond,Opt-in anniversary digests,Implemented,Brain Cardinal/realm/archive.js,Opt-in annual inbox digest includes only selected boss milestones and cancels on opt-out.
+X092,Beyond,Texture atlas inspector,Offline tool,Brain tools/README.md,Local asset-inspector.html checks sprite overlaps and transparent margins.
+X094,Beyond,Model pivot inspector,Offline tool,Brain tools/README.md,Compare element pivot origins with a specified grip in front and side views.
+X096,Beyond,Lore layout workbench,Implemented,Neuron LoreBench.kt,Active font width and overflow marks in Settings / Effects / Session.
+X098,Beyond,Spawn table explorer,Offline tool,Brain tools/README.md,"Exact weights with nested table, floor and difficulty filters."
+X103,Beyond,Terrain seam visualizer,Offline tool,Brain tools/README.md,Inspect neighboring elevation profiles in a generated SVG.
+X110,Beyond,Plugin lifecycle profiler,Implemented,Brain Paper PluginLens.kt,Startup timing for bridge and instrumented Studio plugins. Live scheduler counts and post-disable registration samples. No timing of opaque third-party startup code.
+X111,Beyond,Deterministic clock controls,Offline tool,Brain tools/test-clock.js,"Test worker clock for deterministic UTC midnight, timeout, expiry and interval callbacks."
+X114,Beyond,Isolated save factories,Offline tool,Brain tools/README.md,Generate isolated disposable progression fixtures.
+X116,Beyond,Plugin contract explorer,Implemented,Brain Paper PluginLens.kt and tools/PluginContracts.java,"Studio console inspection of registered providers, listeners and dependency versions alongside JAR inspection."
+X118,Beyond,Asset hot swap sandbox,Implemented,Neuron ReplayScreen.kt and ReplayProjection.kt,T replaces the selected replay actor’s local PNG badge and held model definition in place. Raw pack mesh edits require reload.
+X120,Beyond,Contributor starter tasks,Offline tool,Brain tools/studio-exchange.js,"Reproduction runner, expected, actual and input fixture attached to generated local stage issue."
+X126,Beyond,Placeholder catalog exporter,Implemented,Brain Cardinal/realm/archive.js,Versioned machine-readable placeholder list with synthetic examples and explicit public/self/operator classification.
+X127,Beyond,Blockbench attachment exchange,Offline tool,"Brain tools/studio-exchange.js, Cardinal/stage.js and Neuron Presentation.kt, Wardrobe.kt",Blockbench socket locators export to validated avatar equipment and in-game offsets.

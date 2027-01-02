@@ -37,6 +37,7 @@ class CardinalHttp(base: String, @JvmField val node: String, key: String?) : Aut
     @JvmOverloads
     fun call(route: String, data: Any?, lease: String = ""): JsonObject {
         require(route.matches(Regex("/internal/neuron/[a-z/-]+")) ||
+            (route == "/internal/realm/player" && data != null && lease.isNotEmpty()) ||
             (data == null && route.matches(Regex("/internal/worldgen/floor/[0-9]{1,3}/anchors"))))
         val method = if (data == null) "GET" else "POST"
         val body = if (data == null) "" else json.toJson(mapOf("data" to data))

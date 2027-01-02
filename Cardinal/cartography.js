@@ -5,6 +5,7 @@ const manifest=loadAnchorsManifest();
 const size=25, scopes=['floor','labyrinth','boss'];
 const safe=new Set(['town','quest','labyrinth']);
 const tactics=['Rally','Defend','Flank','Retreat','Shortcut'];
+const policy=require('./floor-policy');
 function check(ok) {
   if (!ok) throw Object.assign(new Error('Invalid map request.'),{status:400});
 }
@@ -69,6 +70,7 @@ function store(db,tx,extras=require('./map-sites.json')) {
     WHERE issuer=? AND pending=1`);
   const insert=db.prepare('INSERT INTO map_items(token,edition,issuer) VALUES(?,?,?)');
   const load=db.prepare('SELECT data FROM surveys WHERE uuid=? AND floor=? AND scope=?');
+  const editionData=db.prepare('SELECT data FROM editions WHERE id=?');
   const save=db.prepare('INSERT OR REPLACE INTO surveys VALUES(?,?,?,?)');
   const levelOf=db.prepare('SELECT level FROM cartographers WHERE uuid=?');
   const library=db.prepare(`SELECT e.id,e.author,p.username FROM editions e LEFT JOIN players p ON p.uuid=e.author
@@ -81,6 +83,8 @@ function store(db,tx,extras=require('./map-sites.json')) {
     }
     check(r?.v===1 && ['open','visit','publish','copy','claim','pin','study','stop'].includes(r.op));
     const op=r.op;
+    if(position?.floor!==undefined) policy.checkMap(policy.rules(position.floor),op);
+    if(r.floor!==undefined) policy.checkMap(policy.rules(r.floor),op);
     if(op!=='visit' && op!=='stop') {
       if(now<(session.nextMap ?? 0)) return {busy:true};
       session.nextMap=now+150;
@@ -94,6 +98,7 @@ function store(db,tx,extras=require('./map-sites.json')) {
     const target=item ?? (r.floor!==undefined ? r : position);
     check(target && valid(target));
     const {floor,scope}=target;
+    policy.checkMap(policy.rules(floor),op);
     const {marks,bounds}=chart(floor,scope);
     const at=position?.floor===floor && position.scope===scope ? cell(position.x,position.z,bounds) : -1;
     db.prepare('INSERT OR IGNORE INTO cartographers(uuid) VALUES(?)').run(uuid);
@@ -179,10 +184,23 @@ function store(db,tx,extras=require('./map-sites.json')) {
     const view={v:1,floor,scope,at,level,elapsed,notice,fresh:state.fresh || !!state.annotated,
       cells:known.cells,marks:[...visible,...known.pins],page:index,
       older:!!library.get(floor,scope,uuid,uuid,index+1)};
-    if(edition) view.edition={id:edition.id,author:edition.username ?? 'Unknown',required:edition.author===uuid?30:50};
+    if(edition) {
+      view.edition={id:edition.id,author:edition.username ?? 'Unknown',required:edition.author===uuid?30:50};
+      const previous=JSON.parse(editionData.get(edition.id).data);
+      const oldCells=new Set(previous.cells);
+      const before=new Map(previous.pins.map(p=>[p.at,p.name]));
+      const current=new Map(known.pins.map(p=>[p.at,p.name]));
+      view.changes=known.cells.filter(at=>!oldCells.has(at) || before.get(at)!==current.get(at));
+    }
+    view.width=bounds.width;
+    view.depth=bounds.depth;
+    const local=new Set(own.cells);
+    view.borrowed=known.cells.filter(at=>!local.has(at));
+    if(Buffer.byteLength(JSON.stringify(view))>30000) { delete view.changes; delete view.borrowed; }
     const frame=Buffer.from(JSON.stringify(view));
     check(frame.length<=30000);
-    return {frame:frame.toString('base64'),delivery:pending.get(uuid),consumed:!!item,notice};
+    const delivery=pending.get(uuid);
+    return {frame:frame.toString('base64'),delivery:delivery&&policy.rules(delivery.floor).atlas?delivery:undefined,consumed:!!item,notice};
   });
 }
 module.exports={store,catalog};

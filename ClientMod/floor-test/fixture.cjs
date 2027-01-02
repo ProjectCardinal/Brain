@@ -9,12 +9,15 @@ const db = openDatabase(':memory:',{mapSites:require('./atlas-sites.json')});
 const newKey = () => crypto.randomBytes(32).toString('hex');
 const nodeSecrets = {main:newKey(), admin:newKey()};
 console.log = console.error;
-const brain = createCardinal({ db, nodeSecrets, neuronKey: crypto.generateKeyPairSync('ed25519').privateKey });
+const studioDemo = process.argv.includes('--studio');
+const approvalSecret = studioDemo ? newKey() : undefined;
+const brain = createCardinal({ db, nodeSecrets, approvalSecret, neuronKey: crypto.generateKeyPairSync('ed25519').privateKey,
+  studioEnabled: studioDemo, environment: studioDemo ? 'development' : 'test' });
 brain.hydrate();
 const server = brain.app.listen(0, '127.0.0.1', async () => {
   const baseUrl='http://127.0.0.1:'+server.address().port;
   const client = createClient({baseUrl,nodeKey:nodeSecrets.main});
-  const admin = createClient({baseUrl,node:'admin',nodeKey:nodeSecrets.admin});
+  const admin = createClient({baseUrl,node:'admin',nodeKey:nodeSecrets.admin,approval:approvalSecret});
   const receive = modReceiver();
   const reply = value => process.stdout.write(JSON.stringify(value)+'\n');
   let uuid, challenge;
@@ -26,6 +29,12 @@ const server = brain.app.listen(0, '127.0.0.1', async () => {
         await client.post('/internal/neuron/admit',{uuid,username:'FloorTest'});
         await admin.registerScene(floor);
         reply((await client.neuronIdentity()).hello.toString('base64'));
+      } else if (['backrooms','binary','leave'].includes(command)) {
+        const world=command==='leave'?'world':'backrooms';
+        const rules=await client.post('/internal/neuron/floor-policy',{uuid,nonce:challenge.subarray(1).toString('hex'),world});
+        // Preview the operator's alternate rendering without changing the production JSON.
+        if(command==='binary') rules.shader='black_white';
+        reply(Buffer.from(JSON.stringify(rules)).toString('base64'));
       } else if (command === 'link') {
         challenge = Buffer.from(data,'base64');
         reply((await client.neuronLink(uuid,challenge)).toString('base64'));
@@ -37,6 +46,13 @@ const server = brain.app.listen(0, '127.0.0.1', async () => {
           if (!result.allowed) throw Error('Mod policy rejected');
           reply(true);
         }
+      } else if (command==='studio' && studioDemo) {
+        const request = JSON.parse(Buffer.from(data,'base64'));
+        // Only this isolated, in-memory test player has system authority.
+        if (request.op === 'open') await admin.post('/internal/authority/grant',{
+          uuid,authority:require('../../Cardinal/game').THRESHOLD
+        });
+        reply(await client.post('/internal/neuron/studio',{uuid,nonce:challenge.subarray(1).toString('hex'),request}));
       } else if(command==='atlas') {
         const intent=JSON.parse(Buffer.from(data,'base64'));
         const position={floor:1,scope:'floor',x:0,z:0};

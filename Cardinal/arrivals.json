@@ -1,0 +1,11 @@
+{
+  "floors": {
+    "88": { "name": "The Backrooms", "anchors": false }
+  },
+  "recommended": {
+    "f1-town-0": 1,
+    "f1-town-1": 5,
+    "f2-town-0": 10
+  },
+  "worlds": {}
+}

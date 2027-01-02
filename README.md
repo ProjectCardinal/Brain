@@ -7,7 +7,15 @@ This project is attributed as individual property of EnivzoyMC. **you can not ho
 ## What you can do:
 **Host this own your OWN machine** or host it on a server and **allow your friends to play**, you are free to **host a public ProjectCardinal**. **without** any sort of **in-game microtransactions(Against MINECRAFT EULA)**
 
+## Design catalog and interaction replay
+
+Use [Development Studio](STUDIO.md) for isolated content authoring, the [developer tools](tools/README.md) for local inspection and simulation, and [staff review](replay/REVIEW.md) for server-side flags. The [implementation report](STUDIO_REPORT.md) records scope and limitations. The 200 retained [shortlist entries](ideas/shortlist.csv) are proposals with separate implementation status.
+
+Browse [1,020 feature proposals](ideas/README.md) by opening [the standalone catalog](ideas/index.html) locally. The [Rust replay engine](replay/README.md) converts an opt-in Paper recording into an offline, interactive encounter. [Example data](replay/examples/encounter.json) uses synthetic participants.
+
 ## 4-Part Infrastructure
+
+See [Brain logging and failure handling](Cardinal/LOGGING.md) for the default file destination, rotation, incident IDs and diagnostics.
 
 1. **Cardinal (Node.js Brain)** — `127.0.0.1:4928` internal only. Holds authoritative Player state, inventory, Col currency, skill trees, Anti-Paralysis(example) math, and transfer tokens. **Never exposed to clients. any changes to Cardinal should account for this!**
 

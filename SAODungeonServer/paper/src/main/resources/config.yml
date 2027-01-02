@@ -1,9 +1,20 @@
 node: main
+# Enable only on isolated development worlds with a separate player save.
+studio-enabled: false
+
+# Only listed worlds gate PvP on Brain's two-party duel approvals.
+# Their spawn location is the arena center. Leave empty for ordinary survival worlds.
+duel-worlds: []
+# Bounded staff review. No automatic player messages.
+review:
+  enabled: false
 # Only mapped worlds record exploration. Replace the sample names for each server.
 maps:
   - { world: world, floor: 1, scope: floor }
   - { world: labyrinth_1, floor: 1, scope: labyrinth }
   - { world: boss_1, floor: 1, scope: boss }
+  # Brain disables exploration and chat for this mapped world.
+  - { world: backrooms, floor: 88, scope: floor }
 # Hide respawn and end a death-respawn session. Persistent elimination is a game policy.
 CANON: false
 # Private, authenticated Brain endpoint. Read CARDINAL_NODE_SECRET from the environment.

@@ -8,6 +8,8 @@ function initialize(path = '.env') {
   const registry = {main:key(), dungeon:key(), admin:key()};
   const settings = [
     'CARDINAL_HOST=127.0.0.1', 'CARDINAL_PORT=4928', 'CARDINAL_DB_PATH=./data/cardinal.sqlite',
+    'CARDINAL_STUDIO_ENABLED=false',
+    'CARDINAL_LOG_FILE=./data/logs/cardinal.log', 'CARDINAL_LOG_MAX_BYTES=5242880', 'CARDINAL_LOG_KEEP=3',
     'CARDINAL_MAX_INVENTORY_SLOTS=54', 'DUAL_BLADES_MIN_SAMPLES=5', 'CARDINAL_BACKUP_KEEP=14',
     "CARDINAL_NODE_SECRETS='" + JSON.stringify(registry) + "'",
     'CARDINAL_ADMIN_APPROVAL_SECRET=' + key(), 'CARDINAL_PROFILING_APPROVAL_SECRET=' + key(),

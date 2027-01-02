@@ -29,10 +29,14 @@ const { SKILL_TREE, trainWeapon, discover, masterySnapshot } = require('./skills
 const httpAuth = require('./node-auth');
 const { createVerifier } = require('./auth');
 const { validateMods } = require('./neuron');
+const policy = require('./floor-policy');
 const { stageStream, vitalsPacket } = require('./stage');
 const { CHANNEL, validateScene, sceneStream } = require('./scenes');
 const { networkIdentity } = require('./neuron-identity');
 const { log } = require('./util');
+let arrivals;
+try { arrivals=require('./arrivals'); }
+catch { log('Arrival labels disabled. Check arrivals.json and anchor data.','WARN'); }
 
 const TRANSFER_TTL_MS = 15_000;
 // Check the fully revealed catalog before any client spends a point or earns XP.
@@ -84,6 +88,8 @@ function createCardinal({
   clock = Date.now,
   neuronBlockedMods = (process.env.NEURON_BLOCKED_MODS || '').split(','),
   dev = false,
+  studioEnabled = false,
+  environment = process.env.NODE_ENV,
   debugAuth = false,
   dualBladesMinSamples = 5,
   backupKeep = 14,
@@ -91,6 +97,7 @@ function createCardinal({
 } = {}) {
   if (!db) throw new TypeError('createCardinal requires a database (see openDatabase()).');
   const keys = nodeSecrets == null ? null : httpAuth.nodeKeys(nodeSecrets);
+  const studioAvailable = Boolean(keys && neuronKey && !dev && environment === 'development' && studioEnabled === true);
   if (keys && (dev || secret)) throw new Error('Do not mix node keys with shared or development modes');
   if (approvalSecret && ((keys && [...keys.values()].includes(approvalSecret)) || approvalSecret === secret))
     throw new Error('Use an independent approval credential');
@@ -235,6 +242,7 @@ function createCardinal({
     }),
   );
 
+  const watchOffset = require('./operations').clockWatch(log);
   const verify = keys ? httpAuth.verifier(keys, db, clock) : createVerifier({
     secret,
     dev,
@@ -247,6 +255,7 @@ function createCardinal({
         (keys && !httpAuth.allowed(req.get('x-cardinal-node'), req.method, req.path))) {
       return res.status(403).json({ error: 'Forbidden: invalid server signature.' });
     }
+    if (keys) watchOffset(req.get('x-cardinal-node'),Number(req.get('x-cardinal-timestamp')),clock());
     expireSessions();
     return next();
   });
@@ -269,11 +278,14 @@ function createCardinal({
 
   // ------------------------------------------------------------------ health & ops
   require('./services').install(app, {db, registry, requirePlayer, payload, source, approvalSecret, keys, clock, scenes});
+  const realm=require('./realm').install(app,{db,registry,requirePlayer,payload,source,approvalSecret,keys,clock,scenes});
 
   app.get('/health', (_req, res) => {
     res.json({
       status: 'ok',
       framework: 'express',
+      logging: log.status(),
+      studioAvailable,
       storage: 'node:sqlite',
       schemaVersion: db.schemaVersion,
       dbPath: db.dbPath,
@@ -436,11 +448,12 @@ function createCardinal({
       const id = Number(req.params.id);
       const rec = Number.isInteger(id) ? findItem(id) : undefined;
       if (!rec) throw new HttpError(404, 'Item not found');
+      if (db.realm.deposited(id)) throw new HttpError(409,'Settle outstanding item deposits first.');
       const reason = String(payload(req).reason || req.query?.reason || 'Deleted via Cardinal API');
       const next_ = destroyItemById(id, reason);
       db.upsertItem(next_);
       db.logAudit({ action: 'item.destroy', detail: { internalId: id, reason }, source: source(req) });
-      log(`Delete for ${id} succeeded, with reason: ${reason}`);
+      log(`Item ${id} destroyed.`);
       res.json({ ok: true, internalId: id, destroyed: true, reason: next_.Reason });
     } catch (err) {
       next(err);
@@ -457,7 +470,7 @@ function createCardinal({
           db.eradicateItems(removed);
           db.logAudit({ action: 'item.cleanup', detail: { removed }, source: source(req) });
         });
-        log(`Destroyed items were purged. They can no longer be referenced. ids: ${removed}`, 'alert');
+        log(`Destroyed items purged: ${removed.length}`, 'alert');
       }
       res.json({ ok: true, removed });
     } catch (err) {
@@ -589,6 +602,10 @@ function createCardinal({
         throw err;
       }
       player.ownerNode=node;
+      if(keys) {
+        result.quietArrival=!!db.realm.get('quiet',uuid);
+        if(node==='main') result.sanctuary=db.realm.get('extraction',uuid);
+      }
       forget(uuid);
       res.json(result);
     } catch(err) { next(err); }
@@ -604,6 +621,10 @@ function createCardinal({
             (['prepare','heartbeat'].includes(type) && scenes.get(uuid)?.node!==node))
           throw new HttpError(409,'Link required.');
         const result=sessions.transition(type,player,node,lease,target,clock(),db.savePlayer);
+        if(type==='heartbeat' && payload(req).banners===1) {
+          const session=scenes.get(uuid);
+          if(session?.announcements?.length) result.announcements=session.announcements.splice(0);
+        }
         if (type==='release') {
           player.ownerNode='offline';
           forget(uuid);
@@ -646,7 +667,8 @@ function createCardinal({
     try {
       if (!identity) return res.status(503).json({ error: 'Neuron signing is disabled.' });
       const node = source(req);
-      const { uuid, nonce, mods } = payload(req);
+      const { uuid, nonce, mods, floorPolicy } = payload(req);
+      if(floorPolicy!==undefined && floorPolicy!==1) throw new HttpError(400,'Unsupported floor policy version.');
       if (keys) sessions.check(uuid,node,req.get('x-cardinal-lease'),clock());
       const pending = pendingReports.get(uuid);
       if (!pending || pending.node !== node || pending.nonce !== nonce || pending.until <= clock() ||
@@ -659,6 +681,7 @@ function createCardinal({
       db.logAudit({ playerUuid: uuid, source: node, action: 'neuron.mods_checked',
         detail: { count: mods.length, allowed, blocked } });
       if (allowed && pending.protocol === 2) scenes.set(uuid, { node, nonce, encode: sceneStream(),
+        access: floorPolicy===1 ? policy.waiting : undefined,
         stage: stageStream(id=>db.hasWatched(uuid,id),id=>db.markWatched(uuid,id)) });
       res.json({ allowed, blocked });
     } catch (err) {
@@ -697,10 +720,12 @@ function createCardinal({
   });
 
   // The node resolves the connected UUID and retains the nonce. Clients submit only revision and ID.
-  for (const operation of ['stage','cinematic-end','action','mastery','vitals','cartography']) {
+  for (const operation of ['stage','cinematic-end','action','mastery','vitals','cartography','studio','floor-policy']) {
     app.post('/internal/neuron/' + operation, (req,res,next) => {
       try {
         const {uuid,nonce,definition,request} = payload(req);
+        if (operation === 'studio' && !studioAvailable)
+          throw new HttpError(404,'Studio unavailable.');
         if (keys) sessions.check(uuid,source(req),req.get('x-cardinal-lease'),clock());
         const session = scenes.get(uuid);
         if (!session || session.node !== source(req) || session.nonce !== nonce ||
@@ -710,6 +735,26 @@ function createCardinal({
           if (now < (session.nextInput || 0)) throw new HttpError(429,'Input budget exhausted.');
           session.nextInput=now+150;
         }
+        if (operation === 'studio') {
+          if (requirePlayer(uuid).authority !== require('./game').THRESHOLD)
+            throw new HttpError(403,'System authority required.');
+          const now=clock();
+          if (now < (session.nextStudio || 0)) throw new HttpError(429,'Studio cooldown.');
+          session.nextStudio=now+250;
+          return res.json(require('./studio').execute(db,request,uuid,session.node));
+        }
+        if (operation === 'floor-policy') {
+          if (!keys) throw new HttpError(403,'Signed node required.');
+          const access=policy.resolve(payload(req),requirePlayer(uuid).floor);
+          if(session.access?.floor!==access.floor) session.stage.invalidateActions();
+          session.access=access;
+          delete session.study;
+          const {world,scope,banners}=payload(req);
+          if(banners===1 && arrivals) return res.json({...access,guide:arrivals.guide(access.floor,world,scope)});
+          return res.json(access);
+        }
+        const access=session.access??policy.rules(requirePlayer(uuid).floor);
+        if (operation === 'cartography' && !payload(req).delivered) policy.checkMap(access,request?.op);
         if (operation === 'cartography') return res.json(db.cartography(uuid,payload(req),session,clock()));
         if (operation === 'mastery') {
           const player = requirePlayer(uuid);
@@ -757,8 +802,12 @@ function createCardinal({
           const message = {v:2,sequence:session.masteryRevision,trees,general,panel:keys ? 1 : 0};
           return res.json({channel:'projectcardinal:mastery',frame:Buffer.from(JSON.stringify(message)).toString('base64')});
         }
-        if (operation === 'vitals') return res.json(vitalsPacket(definition));
-        if (operation === 'stage') return res.json(session.stage.sync(definition));
+        if (operation === 'vitals') return res.json(vitalsPacket(access.social?definition:{...definition,party:[]}));
+        if (operation === 'stage') {
+          const stage=access.social ? definition : {...definition,party:[]};
+          if(!access.social && Array.isArray(stage.panels)) stage.panels=stage.panels.filter(p=>p.template!=='party');
+          return res.json(session.stage.sync(stage));
+        }
         if (operation === 'cinematic-end') return res.json({recorded:session.stage.complete(payload(req).revision)});
         const result = session.stage.action(request);
         if (!result) throw new HttpError(409,'Unknown, stale or repeated action.');
@@ -789,8 +838,11 @@ function createCardinal({
     try {
       const uuid = req.params.uuid;
       if (hasLease(uuid)) throw new HttpError(409,'Active bridge session.');
-      const removed = registry.removeByUuid(uuid);
+      const deletion=db.realm.get('deletion',uuid);
+      if (deletion && clock()<deletion.after) throw new HttpError(409,'Deletion grace period active.');
+      if (db.realm.get('escrow',uuid)) throw new HttpError(409,'Resolve outstanding deposits before deletion.');
       const dbRemoved = db.deletePlayerByUuid(uuid);
+      const removed = registry.removeByUuid(uuid);
       if (!removed && !dbRemoved) throw new HttpError(404, 'Player not found');
       scenes.delete(uuid);
       pendingReports.delete(uuid);
@@ -1078,7 +1130,8 @@ function createCardinal({
           },
           source: source(req),
         });
-        return { duplicate: false, boss };
+        const draft=success&&clear&&keys?require('./realm/community').draft(db.realm,seen,dungeonId,clock()):null;
+        return { duplicate: false, boss, draft };
       });
 
       res.json({
@@ -1086,6 +1139,7 @@ function createCardinal({
         duplicate: outcome.duplicate,
         success,
         firstClear: outcome.boss?.firstClear ?? null,
+        ...(outcome.draft?{draft:outcome.draft}:{}),
         players: outcome.duplicate ? [] : plan.map((x) => x.player.toJSON()),
       });
     } catch (err) {
@@ -1102,16 +1156,21 @@ function createCardinal({
     res.status(404).json({ error: 'Route not found' });
   });
 
-  app.use((err, _req, res, _next) => {
-    const status = err.status || (err instanceof RangeError || err instanceof TypeError ? 400 : 500);
-    if (status >= 500) {
-      log('Unhandled Cardinal error', 'error');
+  app.use((err, req, res, _next) => {
+    const status = err.status ?? (err instanceof RangeError || err instanceof TypeError ? 400 : 500);
+    if (res.headersSent || !Number.isInteger(status) || status < 400 || status >= 500) {
+      const incident = crypto.randomUUID();
+      // Static route template only. Never log UUID parameters, credentials or a query string.
+      const route = typeof req.route?.path === 'string' ? req.route.path : 'middleware';
+      log.failure(`Request failed ${incident} ${req.method} ${route}`, err);
+      if (res.headersSent) return res.destroy();
+      res.set('X-Cardinal-Incident', incident);
       return res.status(500).json({ error: 'Internal Cardinal error' });
     }
     return res.status(status).json({ error: err.type === 'entity.parse.failed' ? 'Malformed JSON' : err.message || 'Bad request' });
   });
 
-  return { app, db, registry, hydrate, saveAll, saveActive, reconcileDualBladesHolder };
+  return { app, db, registry, hydrate, saveAll, saveActive, reconcileDualBladesHolder, realm };
 }
 
 module.exports = { createCardinal, HttpError, payload };

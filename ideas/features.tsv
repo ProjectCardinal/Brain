@@ -1,0 +1,1021 @@
+domain	area	title	behavior
+Brain	Marketplaces	Batch auctions	Clear buy and sell orders for raw materials together every hour at a single market price.
+Brain	Marketplaces	Reverse procurement	Let a raid leader specify supplies and award the order to the lowest qualifying seller.
+Brain	Marketplaces	Conditional baskets	Purchase an entire crafting list in one transaction only if its total stays below a chosen budget.
+Brain	Marketplaces	Local price bulletins	Publish yesterday’s median sale price and volume in Col for each town with sufficient trading activity.
+Brain	Marketplaces	Traveling stalls	Allocate temporary market pitches by lottery so newcomers can sell in crowded plazas.
+Brain	Marketplaces	Consignment shelves	Let shopkeepers display another player’s wares and automatically split each sale at an agreed commission.
+Brain	Marketplaces	Wholesale tiers	Apply seller-defined discounts when a buyer purchases multiple stacks from a single listing.
+Brain	Marketplaces	Barter cycles	Match three compatible item swaps and settle them together even when no pair wants a direct trade.
+Brain	Marketplaces	Standing orders	Let buyers reserve a fixed Col budget to restock ingredients weekly until a specified date.
+Brain	Marketplaces	Sealed relic bids	Hold bids in escrow until a rare item auction closes and refund losing bidders automatically.
+Brain	Marketplaces	Stale listing cleanup	Send unsold goods back to their owners after a configurable number of days without a price change.
+Brain	Marketplaces	Market circuit breaker	Pause a commodity’s order matching during extreme price swings and reopen with a clearing auction.
+Brain	Marketplaces	Buyback guarantees	Allow merchants to guarantee a minimum resale value for a limited number of tools by reserving Col.
+Brain	Marketplaces	Comparable sales	Suggest price ranges using completed transactions for weapons of similar level, enhancement history and condition.
+Brain	Marketplaces	Market concentration alerts	Notify operators when a small group controls most available supply of a critical progression material.
+Brain	Contracts	Milestone payments	Release parts of a construction budget as independently verified project stages reach completion.
+Brain	Contracts	Collateralized rentals	Hold a deposit while a borrower uses a loaner weapon and return it when the weapon comes back.
+Brain	Contracts	Repair mandates	Give a smith permission to repair one specified item without transferring ownership or permission to dismantle it.
+Brain	Contracts	Escorted travel	Pay an escort only after both participants cross the agreed route checkpoints within the same travel window.
+Brain	Contracts	Expedition sponsorship	Let sponsors provide provisions in exchange for a capped share of eligible sale proceeds after a run.
+Brain	Contracts	Group purchase pledges	Collect refundable commitments toward a shared workshop and settle only when the whole budget is funded.
+Brain	Contracts	Subcontracting	Allow a commissioned builder to delegate a specific material order while remaining responsible for the final delivery.
+Brain	Contracts	Contract amendments	Require every affected signer to approve a revised deadline or payout before replacing the current agreement.
+Brain	Contracts	Mutual cancellation	Return unused materials and reserved payments when both sides agree to end a job early.
+Brain	Contracts	Verified substitutes	Permit predefined equivalent materials to fulfill an order when the requested variety becomes unavailable.
+Brain	Contracts	Uptime guarantees	Extend job deadlines by verified server downtime so an outage cannot trigger a late penalty.
+Brain	Contracts	Workload limits	Let contractors set a maximum number of active commissions and queue later requests in order.
+Brain	Contracts	Service references	Issue a completion record that a contractor may share with future clients without exposing the buyer’s identity.
+Brain	Contracts	Exclusive commissions	Allow a creator to sell one pattern with a contractual cap on the number of authorized reproductions.
+Brain	Contracts	Failed delivery arbitration	Freeze only the disputed escrow and let an independent reviewer divide it using recorded fulfillment evidence.
+Brain	Logistics	Freight depots	Store goods at named destinations and require a carrier to move them between towns.
+Brain	Logistics	Consolidated shipments	Combine parcels headed to the same depot while preserving individual ownership and delivery receipts.
+Brain	Logistics	Return freight discounts	Offer carriers extra Col for taking cargo home along an otherwise empty return route.
+Brain	Logistics	Chain of custody	Record each accepted courier handoff so a missing package can be traced to the last confirmed depot.
+Brain	Logistics	Temperature-sensitive cargo	Track time outside suitable storage and downgrade ingredients according to their actual exposure.
+Brain	Logistics	Delivery windows	Let recipients reserve a pickup time and redirect missed deliveries to a staffed collection point.
+Brain	Logistics	Emergency stockpiles	Release a town’s reserve supplies when nearby rescue teams report a verified shortage.
+Brain	Logistics	Depot capacity booking	Reserve space at the destination before dispatching a caravan so cargo always has somewhere to unload.
+Brain	Logistics	Lost parcel insurance	Pool voluntary premiums and compensate verified cargo loss once per shipment within a coverage limit.
+Brain	Logistics	Cargo manifests	Let caravan captains inspect weight, handling restrictions and destination without revealing private parcel contents.
+Brain	Logistics	Priority dispatch	Give medicine and approved rescue supplies first claim on limited transport slots during declared emergencies.
+Brain	Logistics	Route closures	Suspend new deliveries through a closed gate and offer affected shippers a detour or full refund.
+Brain	Logistics	Shared pack animals	Let a party rent carrying capacity together and allocate a separate inventory allowance to each member.
+Brain	Logistics	Delivery aliases	Allow a sender to ship to a recipient’s public collection code without learning their home location.
+Brain	Logistics	Supply forecasts	Estimate when a settlement will run out of essentials from consumption rates and confirmed inbound cargo.
+Brain	Craft economy	Material provenance	Carry the mine, gathering date and smelter through refining so a smith can document a blade’s origin.
+Brain	Craft economy	Split production orders	Allow independent crafters to bid on small portions of a bulk order and combine the finished goods.
+Brain	Craft economy	Tool calibration	Let artisans tune a workshop for precision or speed and measure the resulting quality across a production batch.
+Brain	Craft economy	Recipe discovery pools	Credit everyone who contributed verified experiments when a guild unlocks a new recipe.
+Brain	Craft economy	Salvage accounting	Calculate recoverable materials from original inputs and prior repairs to prevent profitable dismantling loops.
+Brain	Craft economy	Maker signatures	Attach an optional permanent maker’s mark to a finished item even after it changes hands.
+Brain	Craft economy	Workshop reservations	Book furnace time in advance and release unused slots after a short grace period.
+Brain	Craft economy	Pattern royalties	Pay a fixed Col fee to a pattern author whenever a licensed workshop completes an eligible craft.
+Brain	Craft economy	Quality guarantees	Reject a commissioned item below the agreed quality grade before transferring payment or ownership.
+Brain	Craft economy	Byproduct exchanges	Route excess slag, scrap and trimmings to nearby workshops with matching demand.
+Brain	Craft economy	Finite production runs	Assign each piece a serial number and retire the mold once the advertised edition size is reached.
+Brain	Craft economy	Crafting cooperatives	Let several artisans contribute specialized stations to a shared production line and split its output.
+Brain	Craft economy	Restoration records	Preserve an heirloom’s original maker and list later restorers separately when it is rebuilt.
+Brain	Craft economy	Test blanks	Let smiths compare two enhancement paths on temporary practice pieces that cannot leave the workshop.
+Brain	Craft economy	Order costing	Estimate a commission’s minimum sustainable price from material consumption, station fees and expected waste.
+Brain	Vaults and ownership	Withdrawal budgets	Give a guild quartermaster a daily material allowance that cannot be exceeded by splitting transactions.
+Brain	Vaults and ownership	Dual custody	Require two distinct officers to authorize removal of a named relic from communal storage.
+Brain	Vaults and ownership	Display loans	Let museums exhibit borrowed artifacts while owners retain the right to recall them.
+Brain	Vaults and ownership	Item recall notices	Identify every current holder of a defective item definition and offer an equivalent replacement through Brain.
+Brain	Vaults and ownership	Session-safe trades	Void unanswered trade confirmations when either player changes server or modifies the offered items.
+Brain	Vaults and ownership	Reserved kits	Protect equipment assigned to an upcoming raid from accidental sale, salvage or withdrawal.
+Brain	Vaults and ownership	Confirmed destruction	Delay permanent deletion of a marked keepsake and permit cancellation during a short recovery period.
+Brain	Vaults and ownership	Bound collection sets	Recognize complete artifact collections without counting one loaned piece toward multiple simultaneous owner rewards.
+Brain	Vaults and ownership	Split ownership	Represent a jointly purchased guild ship as shares and require a recorded vote before selling it.
+Brain	Vaults and ownership	Unclaimed property desk	Return abandoned items to a town office where their previous owner can reclaim them within a deadline.
+Brain	Vaults and ownership	Inheritance instructions	Let players on permanent-death servers preassign eligible possessions to approved beneficiaries.
+Brain	Vaults and ownership	Vault reconciliation	Compare a vault’s recorded balance with its contents and isolate inconsistent stacks for review.
+Brain	Vaults and ownership	Deposit-only chests	Let guests donate to an organization without granting access to its existing inventory.
+Brain	Vaults and ownership	Recovery envelopes	Reserve overflow rewards outside the backpack and let the recipient collect individual stacks when space becomes available.
+Brain	Vaults and ownership	Container nesting rules	Enforce total weight and nesting depth across bags so smaller containers cannot multiply carrying capacity.
+Brain	Guilds	Guild charters	Let founders define membership requirements and dues in a charter that applicants review before joining.
+Brain	Guilds	Probationary membership	Automatically graduate recruits after a defined service period unless an officer records a review request.
+Brain	Guilds	Role succession	Transfer limited leadership duties to a designated deputy when a guild leader becomes inactive.
+Brain	Guilds	Alliance treaties	Let two guilds negotiate access to shared facilities without merging their rosters or treasuries.
+Brain	Guilds	Division autonomy	Give regional chapters separate budgets under a common guild charter.
+Brain	Guilds	Guild mergers	Preview conflicting ranks, assets and commitments before both guilds ratify a merger.
+Brain	Guilds	Orderly dissolution	Pay outstanding obligations before distributing a disbanded guild’s remaining treasury according to its charter.
+Brain	Guilds	Contribution histories	Recognize logistics, scouting, navigation and crafting alongside combat when tracking service to a guild.
+Brain	Guilds	Mutual aid funds	Accept private requests for equipment assistance and cap grants per member each season.
+Brain	Guilds	Guild job rotations	Rotate recurring duties among available volunteers and allow members to arrange recorded swaps.
+Brain	Guilds	Recruitment quotas	Pause invitations for oversubscribed specialties while keeping applications open in shortage areas.
+Brain	Guilds	Public guild dossiers	Publish a guild’s stated purpose, recruitment policy and completed public projects with member identities hidden.
+Brain	Guilds	Coalition campaigns	Let allied guilds pool contributions toward a campaign while tracking each organization’s commitments separately.
+Brain	Guilds	Emblem registry	Reserve unique heraldic designs and release abandoned claims after a documented notice period.
+Brain	Guilds	Guild leave of absence	Protect a member’s rank during an approved absence while suspending dues and voting eligibility.
+Brain	Town governance	Resident rolls	Let a player designate one civic home and wait a full term before voting in another town.
+Brain	Town governance	Participatory budgeting	Give residents a fixed voting budget to divide among proposed public works.
+Brain	Town governance	Term limits	Rotate elected town officers after a configured number of consecutive terms.
+Brain	Town governance	Citizen petitions	Place a proposal on the next council agenda when enough verified residents endorse it.
+Brain	Town governance	Public expenditures	Publish a weekly treasury statement listing approved projects, committed funds and completed payments.
+Brain	Town governance	Conflict declarations	Exclude council members from decisions on contracts awarded to their own guilds.
+Brain	Town governance	Recall elections	Allow residents to challenge an elected steward before the end of a term through a quorum-bound vote.
+Brain	Town governance	Town ordinances	Let councils choose from operator-approved local rules with automatic expiry and published effective dates.
+Brain	Town governance	Minority protections	Require a larger majority to revoke public access rights than to approve routine spending.
+Brain	Town governance	Intertown compacts	Coordinate shared road maintenance and distribute costs according to measured traffic between participating settlements.
+Brain	Town governance	Emergency powers	Grant temporary access to designated civic resources during an emergency and revoke it automatically afterward.
+Brain	Town governance	Civic service credits	Reward verified maintenance work with nontransferable credits redeemable for municipal services.
+Brain	Town governance	Vacancy appointments	Fill an unexpected council vacancy through a short special election without restarting unrelated terms.
+Brain	Town governance	Budget carryovers	Reserve unspent capital for unfinished public works across changes of government.
+Brain	Town governance	Independent audits	Draw rotating volunteer auditors from eligible residents who hold no current treasury permissions.
+Brain	Property	Plot leases	Let players lease a town plot for a fixed term with advance renewal notices.
+Brain	Property	Public easements	Preserve walkable routes through privately managed land when ownership changes.
+Brain	Property	Room sublets	Allow a tenant to rent out a single room without granting building rights elsewhere.
+Brain	Property	Guest credentials	Issue access to a guest for a limited number of visits instead of sharing permanent permissions.
+Brain	Property	Construction inspections	Require a completed public building to meet configured exit and access rules before occupancy.
+Brain	Property	Neighborhood zoning	Reserve selected districts for workshops and cap noisy machinery in residential areas.
+Brain	Property	Cooperative housing	Let residents jointly cover upkeep and retain individual storage rights in shared housing.
+Brain	Property	Eviction safeguards	Move a departing tenant’s possessions into protected storage before a landlord regains access.
+Brain	Property	Property tax relief	Give first-time homeowners a temporary upkeep discount that cannot be reclaimed by repeatedly moving.
+Brain	Property	Vacancy registry	List unused shops open to temporary occupancy while long-term tenants are away.
+Brain	Property	Building setbacks	Check proposed construction against roads, sight lines and protected landmarks before placement.
+Brain	Property	Historic preservation	Protect selected structures from demolition while allowing owners to maintain approved features.
+Brain	Property	Renovation permits	Grant builders time-limited editing rights within an approved footprint and material budget.
+Brain	Property	Utility metering	Charge workshops for actual use of shared water or furnace capacity instead of a flat fee.
+Brain	Property	Plot subdivision	Split a large parcel into smaller leases while preserving existing entrances and utility access.
+Brain	Party coordination	Availability matching	Find compatible play sessions from overlapping availability windows without publishing members’ full schedules.
+Brain	Party coordination	Flexible party roles	Let one character volunteer for several roles and resolve a valid party composition before departure.
+Brain	Party coordination	Reserve benches	Invite a willing substitute in queue order when a confirmed raid member withdraws.
+Brain	Party coordination	Group readiness	Check entry costs, prerequisites and inventory space for every participant before reserving a dungeon.
+Brain	Party coordination	Loot constitutions	Require agreement on distribution rules before a run and keep them fixed until the instance closes.
+Brain	Party coordination	Round-robin drafting	Rotate first pick across eligible party members over a sequence of boss victories.
+Brain	Party coordination	Private need requests	Let players express interest in a drop privately before the server resolves competing claims.
+Brain	Party coordination	Cross-party truces	Allow cooperating groups to suspend friendly damage for one expedition with mutual approval.
+Brain	Party coordination	Leader handoff	Designate a replacement leader automatically when the current leader disconnects during a group decision.
+Brain	Party coordination	Shared travel funds	Let a sponsor cover other members’ transport costs without learning their individual balances.
+Brain	Party coordination	Late arrival policies	Reserve a place for a returning participant while preventing late joins from claiming earlier rewards.
+Brain	Party coordination	Group goal ballots	Rank several proposed activities and choose a destination that satisfies everyone’s hard restrictions.
+Brain	Party coordination	Language matching	Prioritize groups sharing a preferred language and expand the search only with the applicant’s consent.
+Brain	Party coordination	Practice rosters	Keep training groups separate from competitive results while preserving attendance and improvement records.
+Brain	Party coordination	Expedition debriefs	Collect optional private feedback on coordination after a run and return anonymous themes to the group.
+Brain	Replay operations	Anchor alignment	Match three recorded landmarks against a staging world before projecting a replay.
+Brain	Replay operations	Timeline comparisons	Synchronize two recordings at the same encounter transition and compare action timings.
+Brain	Replay operations	Item registry drift	Warn reviewers when a clip references gear missing from the current content release.
+Brain	Replay operations	World slice budgets	Estimate the storage needed to archive the terrain around each flagged encounter.
+Brain	Replay operations	Input coverage chart	Show gaps between accepted actions and actual position samples on the same timeline.
+Brain	Replay operations	Case expiry queue	Show staff which cases will expire next and let them preserve a disputed incident.
+Brain	Replay operations	Occlusion reconstruction	Replay doors and moving cover from timestamped server changes.
+Brain	Replay operations	Resource hash manifest	Store a content version beside the replay to identify the build used during an incident.
+Brain	Replay operations	Case review assignment	Reserve a review for one moderator and release it after a period of inactivity.
+Brain	Replay operations	Lag comparison	Overlay a node latency history on every case captured during a performance incident.
+Brain	Replay operations	Timeline annotations	Keep reviewer notes tied to ticks without changing the original recording.
+Brain	Replay operations	Replay export redaction	Strip operator notes and exact timestamps from a clip prepared for an appeal.
+Brain	Replay operations	Terrain retention tiers	Keep shared unchanged terrain separately from frequently updated block changes.
+Brain	Replay operations	Cross-floor clip stitching	Use a server transfer receipt to connect the two sides of a recorded crossing.
+Brain	Replay operations	Action vocabulary checks	Identify event kinds that the selected replay viewer cannot represent faithfully.
+Brain	Player protection	Cross-node blocking	Carry a block preference across towns and instances so changing servers cannot reopen unwanted contact.
+Brain	Player protection	Invitation budgets	Limit repeated party, trade and guild invitations from the same sender to one recipient.
+Brain	Player protection	Quiet arrivals	Let a player reconnect without sending presence announcements to optional social channels.
+Brain	Player protection	Safe extraction	Provide a supervised return to a sanctuary when a player is trapped by a broken instance.
+Brain	Player protection	Consent-based duels	Require both players to approve permitted equipment, boundaries and stakes before combat begins.
+Brain	Player protection	Spectator controls	Let participants restrict who can watch a private practice match and delay spectator updates for ranked events.
+Brain	Player protection	Marketplace warnings	Flag a large deviation from recent market prices before a player confirms an irreversible exchange.
+Brain	Player protection	Trusted contacts	Allow designated friends to receive a help request without granting them continuous location access.
+Brain	Player protection	Spoiler boundaries	Exclude unreached floor names and quest outcomes from automated public announcements for newer players.
+Brain	Player protection	Harassment cooldowns	Pause unsolicited contact after a burst of messages from unrelated accounts reaches a single recipient.
+Brain	Player protection	Raid exit rights	Let a participant leave a group safely while retaining rewards already earned under the agreed loot policy.
+Brain	Player protection	Recruitment privacy	Allow applicants to hide their current guild affiliation until they accept an interview.
+Brain	Player protection	Rescue dispatch	Assign a distress call to one available volunteer and withdraw it from the queue after acceptance.
+Brain	Player protection	Impersonation labels	Reserve staff titles and official announcement formats so ordinary players cannot present themselves as operators.
+Brain	Player protection	Trade confirmation summaries	Record both sides’ final item counts, enhancements and Col before either party accepts a deal.
+Brain	Moderation	Structured incident reports	Let a reporter select an encounter and attach relevant server records without copying private conversations.
+Brain	Moderation	Case assignment	Distribute incoming reports among available moderators according to workload and specialization.
+Brain	Moderation	Reviewer recusal	Exclude moderators connected to either party through guild membership or a pending dispute.
+Brain	Moderation	Appeal windows	Allow sanctioned players to request review by a different moderator within a published deadline.
+Brain	Moderation	Proportionate restrictions	Suspend a specific abused capability, such as public listings, while keeping unrelated gameplay available.
+Brain	Moderation	Evidence retention	Delete case attachments automatically after the review period unless an active appeal requires them.
+Brain	Moderation	Decision templates	Require a policy reference, factual finding and expiry date before issuing a temporary sanction.
+Brain	Moderation	Duplicate report grouping	Combine reports about the same event while preserving each reporter’s independent account.
+Brain	Moderation	Restorative agreements	Let consenting players resolve minor disputes through recorded restitution with moderator oversight.
+Brain	Moderation	Staff access log	Record which staff member opened a sensitive case and the stated purpose of the access.
+Brain	Moderation	Anonymous precedent library	Publish redacted examples of resolved disputes so players can understand how rules are applied.
+Brain	Moderation	Rule version tracking	Evaluate an incident against the rule set in force when it occurred.
+Brain	Moderation	Mass sanction review	Require a second staff member to approve actions affecting more than a configured number of accounts.
+Brain	Moderation	Appeal outcome analysis	Track reversal rates by policy category to identify rules that produce inconsistent decisions.
+Brain	Moderation	Volunteer mediation	Route eligible disagreements to trained mediators without giving volunteers disciplinary powers.
+Brain	Privacy and identity	Portable character archive	Export a player’s own inventory, skills and milestones in a documented format with other participants redacted.
+Brain	Privacy and identity	Deletion grace period	Let players cancel a pending account deletion before irreversible cleanup begins.
+Brain	Privacy and identity	Public profile controls	Choose independently whether to publish achievements, guild membership and crafting credentials.
+Brain	Privacy and identity	Analytics consent	Exclude optional behavioral measurements when a player declines research participation.
+Brain	Privacy and identity	Public alias rotation	Let players change a public pen name without breaking ownership of their published guides.
+Brain	Privacy and identity	Contact request inbox	Require approval before two unfamiliar players can exchange private mail.
+Brain	Privacy and identity	Pseudonymous tournaments	Assign temporary contestant identifiers and reveal standings under real names only with permission.
+Brain	Privacy and identity	Research sample thresholds	Suppress aggregate reports containing too few players to conceal an individual’s activity.
+Brain	Privacy and identity	Consent receipts	Give players a dated record of what optional data sharing they approved and how to withdraw it.
+Brain	Privacy and identity	Correction requests	Allow a player to challenge a factual error in their published record without editing game history directly.
+Brain	Privacy and identity	Privacy-preserving referrals	Verify that an invited friend completed onboarding without exposing their later activity to the inviter.
+Brain	Privacy and identity	Selective qualifications	Prove that a player meets a raid’s skill threshold without publishing their complete build.
+Brain	Privacy and identity	Account recovery review	Let operators resolve a documented identity migration while preserving the one-character ownership rule.
+Brain	Privacy and identity	Expired integration grants	Revoke a companion service’s access to a player’s public collections after a user-selected date.
+Brain	Privacy and identity	Private journal storage	Save personal route notes separately from tradeable charts so publishing a map cannot expose private annotations.
+Brain	Data recovery	Point-in-time restoration	Rebuild a test copy of the world ledger as it stood immediately before a recorded incident.
+Brain	Data recovery	Selective compensation	Calculate missing rewards for affected players without rolling back unrelated progress earned afterward.
+Brain	Data recovery	Migration rehearsal	Run a proposed schema upgrade against a disposable database copy and compare ownership totals before release.
+Brain	Data recovery	Restore drills	Periodically boot a private recovery instance from backup and measure how long it takes to become playable.
+Brain	Data recovery	Orphan recovery	Identify items with missing owners and quarantine them until the last valid ownership record is established.
+Brain	Data recovery	Cross-system checkpoints	Associate world saves with database checkpoints so operators can restore both sides to a consistent boundary.
+Brain	Data recovery	Conflict previews	Show which later trades would be affected before an operator reverses an earlier inventory mutation.
+Brain	Data recovery	Reward delivery retries	Retry a committed reward after an inventory adapter outage without issuing a second copy.
+Brain	Data recovery	Dead letter review	Hold repeatedly failing background jobs for inspection and let an operator resume them individually.
+Brain	Data recovery	Archival partitions	Move inactive seasonal records into read-only storage while preserving character lifetime totals.
+Brain	Data recovery	Ledger conservation checks	Compare all Col created, destroyed and held each day and identify unexplained discrepancies.
+Brain	Data recovery	Disaster recovery keys	Require independent custodians to approve access to emergency restore material.
+Brain	Data recovery	Backup retention classes	Keep long-lived progression snapshots separate from short-lived diagnostic data with distinct deletion schedules.
+Brain	Data recovery	World repair estimates	Measure affected chunks, objects and owners before starting a large restoration job.
+Brain	Data recovery	Recovery notice delivery	Notify each affected player exactly which possessions or balances changed after an administrative repair.
+Brain	Server operations	Capacity forecasts	Estimate when an additional dungeon worker will be needed from recent queue lengths and encounter durations.
+Brain	Server operations	Fair admission queues	Prevent large preassembled parties from indefinitely delaying solo entrants during peak hours.
+Brain	Server operations	Progressive maintenance	Move idle sessions away from one node while allowing active boss encounters to finish before shutdown.
+Brain	Server operations	Canary deployments	Route a small consenting party to a new server build and compare error rates before expanding access.
+Brain	Server operations	Load shedding priorities	Pause optional analytics and market summaries before delaying active combat or ownership transactions.
+Brain	Server operations	Hotspot routing	Redirect new visitors to a less crowded copy of a public event without splitting existing parties.
+Brain	Server operations	Instance recycling	Retire an empty dungeon worker after a configured number of runs and verify its replacement before admitting players.
+Brain	Server operations	Clock drift alarms	Warn operators when clock differences between nodes approach the allowed authentication window.
+Brain	Server operations	Asset readiness probes	Check that every required pack can be retrieved and verified before advertising a new floor.
+Brain	Server operations	Rolling protocol registry	Track the client and bridge versions active on each node before retiring support for an older message.
+Brain	Server operations	Queue cost ceilings	Give expensive creator jobs a separate resource budget so they cannot exhaust capacity reserved for gameplay.
+Brain	Server operations	Maintenance calendars	Schedule maintenance in low-traffic windows and warn players whose planned expeditions would overlap.
+Brain	Server operations	Regional latency sampling	Use aggregate round-trip measurements to place a newly formed party near its best common region.
+Brain	Server operations	Self-hosting presets	Generate conservative worker counts and memory budgets from the operator’s available hardware and expected population.
+Brain	Server operations	Incident timelines	Correlate deployment changes, resource saturation and service errors in a shared operations record.
+Brain	Creator publishing	Draft worlds	Grant creators temporary isolated copies of a settlement where edits cannot change live inventories.
+Brain	Creator publishing	Content dependency graphs	Identify every quest, drop table and merchant affected by retiring an item definition.
+Brain	Creator publishing	Release bundles	Publish compatible server definitions, translations and client assets together under a single version.
+Brain	Creator publishing	Story continuity checks	Flag quests whose required characters are permanently unavailable in an earlier branch.
+Brain	Creator publishing	Reward reachability	Prove that every required progression item has at least one acquisition path before a floor opens.
+Brain	Creator publishing	Asset rights register	Track creator attribution, allowed uses and distribution permissions for each contributed resource.
+Brain	Creator publishing	Localization review	Route changed dialogue to the relevant translators and flag stale translations before publication.
+Brain	Creator publishing	Content review queues	Separate narrative, gameplay and performance sign-off so each reviewer sees the changes requiring their expertise.
+Brain	Creator publishing	Creator quotas	Limit particle, entity and background task costs per published encounter based on staging measurements.
+Brain	Creator publishing	Safe deprecation	Warn creators when their content uses a mechanic scheduled for removal and identify supported replacements.
+Brain	Creator publishing	Community submissions	Accept player-authored quests in a restricted format with no permission to execute arbitrary server commands.
+Brain	Creator publishing	Branch previews	Let reviewers compare alternate versions of a quest from the same starting character state.
+Brain	Creator publishing	Timed releases	Unlock a completed event only after the scheduled time and required story milestones are both satisfied.
+Brain	Creator publishing	Regional overrides	Let a self-hosted network customize town dialogue while inheriting later fixes to the underlying quest.
+Brain	Creator publishing	Creator attribution chains	Preserve links to original authors and contributors when an approved community project is remixed.
+Brain	Balance research	Economy simulations	Estimate how a proposed repair fee would affect Col circulation across several months of simulated play.
+Brain	Balance research	Drop variance reports	Measure how many eligible players remain without an item after a chosen number of attempts.
+Brain	Balance research	Skill diversity tracking	Compare viable combinations used in successful encounters while keeping undiscovered unique skills private.
+Brain	Balance research	Difficulty cohort analysis	Separate first-time participants from experienced guides when measuring a boss’s completion rate.
+Brain	Balance research	Shadow scoring	Compute proposed ranking results alongside current standings without affecting rewards or published ranks.
+Brain	Balance research	Opportunity cost reports	Estimate the earnings a player gives up by choosing one profession over another for the same playtime.
+Brain	Balance research	Solo progression audits	Detect required milestones that have become unreachable without access to an organized guild.
+Brain	Balance research	Market shock exercises	Model the effect of a supply interruption on medicine prices before scheduling a long road closure.
+Brain	Balance research	Content abandonment maps	Identify the exact quest step at which a high proportion of eligible players stop returning.
+Brain	Balance research	Reward saturation checks	Find activities whose payouts have lost practical value because most returning players already own every reward.
+Brain	Balance research	Accessibility parity studies	Compare completion outcomes for optional control schemes using consenting cohorts and minimum sample thresholds.
+Brain	Balance research	Seasonal baseline comparisons	Correct for changing player populations before attributing a rise in encounter failures to a balance patch.
+Brain	Balance research	Equipment lifespan analysis	Measure the number of floors players retain upgraded gear before replacing it with fresh drops.
+Brain	Balance research	Tournament fairness audits	Compare starting position and turn order advantages across matched opponents before certifying a competitive ruleset.
+Brain	Balance research	Solo retry consistency	Measure whether a solo player repeats a successful maneuver on their next encounter under matching conditions.
+Brain	Player knowledge	Field guide editions	Let authors publish numbered guide revisions while readers retain access to the version they originally purchased.
+Brain	Player knowledge	Discovery corroboration	Mark a reported landmark as independently confirmed only after unrelated explorers verify it in person.
+Brain	Player knowledge	Spoiler-aware citations	Resolve a guide’s cross-reference only when the reader has unlocked the referenced story chapter.
+Brain	Player knowledge	Cartographer partnerships	Credit several surveyors for a jointly edited atlas while retaining provenance for each contributed observation.
+Brain	Player knowledge	Outdated route notices	Flag guide sections affected by a changed gate, road or quest prerequisite after a world update.
+Brain	Player knowledge	Library lending	Let public libraries lend a limited number of guide licenses and return them automatically at the due date.
+Brain	Player knowledge	Research bounties	Offer a public reward for the first verified answer to an unresolved gameplay question.
+Brain	Player knowledge	Errata submissions	Allow readers to propose a correction tied to a precise paragraph and supporting field evidence.
+Brain	Player knowledge	Bestiary uncertainty	Publish observed drop counts and sample sizes so rare sightings are distinguishable from established patterns.
+Brain	Player knowledge	Oral history collections	Preserve voluntary firsthand accounts of major floor clears alongside the official result.
+Brain	Player knowledge	Shared glossary	Maintain community translations of towns, items and local slang with moderator-approved preferred terms.
+Brain	Player knowledge	Expedition datasets	Let consenting groups donate anonymized route and resource observations to a public research collection.
+Brain	Player knowledge	Library acquisition votes	Allow residents to select which community guides their town should purchase for public access.
+Brain	Player knowledge	Reading trails	Let authors group several independent guides into a recommended sequence for a particular profession.
+Brain	Player knowledge	Posthumous publications	Allow a player to schedule a sealed field journal for release after a specified floor milestone.
+Neuron	Combat feedback	Directional lock selection	Flick toward a visible hostile to move the existing lock in that direction instead of cycling through distant candidates.
+Neuron	Combat feedback	Lock loss explanation	A brief broken ring distinguishes lost sight, excess distance, a defeated enemy and a zone that disables locking.
+Neuron	Combat feedback	Manual aim override	Holding the free-look key temporarily suspends camera assistance and restores it only if the target remains eligible.
+Neuron	Combat feedback	Attack recovery dial	A thin arc around the crosshair fills from the observed attack cooldown and disappears at full strength.
+Neuron	Combat feedback	Confirmed hit symbols	Separate symbols distinguish a server-confirmed hit, a blocked strike and a swing that received no hit confirmation.
+Neuron	Combat feedback	Damage direction memory	The edge of the screen briefly retains the direction of the last confirmed hit without tracking an unseen attacker.
+Neuron	Combat feedback	Last stand recap	After combat, a compact timeline shows the order of damage, recovery and protective effects around the lowest health point.
+Neuron	Combat feedback	Stamina spending preview	Highlight the portion of the current stamina bar that a selected ability would spend when its cost is known.
+Neuron	Combat feedback	Shield coverage indicator	An indicator beside the reticle shows whether the shield is raised, recovering or unavailable.
+Neuron	Combat feedback	Cooldown groups	Link ability icons that share a cooldown so players can see why an apparently unused ability is unavailable.
+Neuron	Combat feedback	Bow draw stages	Three distinct reticle positions communicate partial, full and released draw without displaying a predicted projectile path.
+Neuron	Combat feedback	Target name disambiguation	Add temporary local numbers to identically named visible enemies so players can recognize the same target after looking away.
+Neuron	Combat feedback	Effect expiry queue	Order timed effects by remaining duration and mark the first one about to run out.
+Neuron	Combat feedback	Battle input receipt	When an action is rejected, show the returned reason beside the relevant button instead of covering the middle of the screen.
+Neuron	Combat feedback	Training rhythm readout	After a practice sequence, compare the intervals between the player's own attacks against their weapon's recovery time.
+Neuron	HUD layout	Snap guides	Show alignment lines and matching gaps while dragging HUD elements near one another.
+Neuron	HUD layout	Overlap warnings	Highlight widgets that would obscure chat, subtitles, boss bars or the hotbar before saving a layout.
+Neuron	HUD layout	Named layout presets	Save separate HUD layouts for raiding, travel and gathering and switch between them with one command from the field menu.
+Neuron	HUD layout	Per-widget magnification	Resize the target card independently from the clock and personal vitals.
+Neuron	HUD layout	HUD undo history	Undo and redo individual edits without losing the rest of a layout session.
+Neuron	HUD layout	Safe area calibration	Let players set visible screen edges on televisions and ultrawide monitors before positioning interface elements.
+Neuron	HUD layout	Sample encounter preview	Populate the layout editor with a full party, long objective and timed effects to reveal crowding before play.
+Neuron	HUD layout	Dynamic panel contrast	Adjust the backing behind small text against the local scene brightness while keeping the chosen theme.
+Neuron	HUD layout	Notification history	A drawer keeps recent transient notices in order so a missed message can be read after a fight.
+Neuron	HUD layout	Floating number consolidation	Combine bursts of small gains into one labeled total with an optional hit count.
+Neuron	HUD layout	Clock comparison	Let players display local real time beside Aincrad time and label each clearly.
+Neuron	HUD layout	Temporary clean view	Hold a key to hide decorative overlays until release while preserving critical health and mandatory warnings.
+Neuron	HUD layout	Status icon glossary	Focusing a status icon in the field menu explains its source and visible remaining duration.
+Neuron	HUD layout	Low health layout preview	Preview the emergency HUD with simulated health values to check which indicators remain visible.
+Neuron	HUD layout	Crosshair contrast outline	Change the reticle outline when it passes over bright snow, dark walls or luminous effects.
+Neuron	Field menu	Command palette	Type a few letters to jump directly to a local setting, map page or available server panel.
+Neuron	Field menu	Pinned actions	Place frequently used field menu actions on the first page without changing the underlying server menu.
+Neuron	Field menu	Recent destinations	Reopen the last few visited pages with their prior scroll positions when they still exist.
+Neuron	Field menu	Handed menu placement	Mirror the floating menu around the screen center to keep the player's preferred viewing side clear.
+Neuron	Field menu	Press or hold opening	Choose whether the field menu stays open after a tap or closes when the inventory key is released.
+Neuron	Field menu	Hover intent delay	Require a short deliberate hover before a neighboring category replaces the currently open shortcuts.
+Neuron	Field menu	Damage interruption	Offer a preference to collapse nonessential menus on taking damage and preserve the interrupted page for later.
+Neuron	Field menu	Panel breadcrumbs	Show the route through nested panels and allow a direct return to any still-valid parent.
+Neuron	Field menu	Slow action guard	Disable a pending choice and show its elapsed wait until a response or explicit timeout arrives.
+Neuron	Field menu	Read-only menu primer	Walk through a sample field menu before joining a server without submitting inventory or gameplay requests.
+Neuron	Field menu	Contextual shortcut hints	Display the actual bound shortcut beside a focused command and update it after rebinding.
+Neuron	Field menu	Side-by-side panels	Pin a read-only quest description beside an inventory panel to compare requirements without repeated navigation.
+Neuron	Field menu	Unavailable action reasons	Explain whether a shortcut is missing a supported channel, an available item or a confirmed server state.
+Neuron	Field menu	Long text expansion	Expand truncated panel labels in a fixed reading area without moving neighboring buttons.
+Neuron	Field menu	Menu focus restoration	After a popup closes, return keyboard or controller focus to the action that opened it even when rows were reordered.
+Neuron	Skill planning	Prerequisite path tracing	Highlight every visible prerequisite leading to a selected node while dimming unrelated paths.
+Neuron	Skill planning	Point budget planner	Try a sequence of purchases against a local copy of the current point balance before spending anything.
+Neuron	Skill planning	Branch cost comparison	Compare two visible goals by the number of additional nodes required after shared prerequisites are counted once.
+Neuron	Skill planning	Skill effect search	Find visible nodes by effect text such as movement speed or draw time even when their names differ.
+Neuron	Skill planning	Pinned training goal	Track one desired skill and its next unmet public requirement from the field menu.
+Neuron	Skill planning	Unlockable node filter	Show only nodes the player could purchase right now while retaining faint lines to their learned parents.
+Neuron	Skill planning	Skill glossary links	Open a short explanation of unfamiliar stat names directly from the selected node's tooltip.
+Neuron	Skill planning	Mastery history graph	Plot verified mastery gains by weapon over the current session to illustrate how training time was distributed.
+Neuron	Skill planning	Tree change summary	After a server updates its published tree, list visible nodes whose costs, connections or descriptions changed.
+Neuron	Skill planning	Skill icon inspection	Enlarge a selected ability's pixel art or rotate its supplied model without changing the map zoom.
+Neuron	Skill planning	Discovery journal	Record the date and floor of newly revealed unique abilities without exposing hidden prerequisites.
+Neuron	Skill planning	Controller branch traversal	Move focus along visible prerequisite edges with the D-pad and choose a fork using a short list.
+Neuron	Skill planning	Conflicting plan warnings	Detect when an updated server snapshot invalidates a local plan and mark the first step that needs revisiting.
+Neuron	Skill planning	Skill tree print view	Export a clean image of publicly visible branches and learned nodes with private character details removed.
+Neuron	Skill planning	Stat contribution breakdown	Explain each displayed general stat total using the bonuses already disclosed for learned nodes and equipped gear.
+Neuron	Gear inspection	Equipped item comparison	Hold a modifier over an item to compare its disclosed attributes against the piece currently occupying that slot.
+Neuron	Gear inspection	Inventory text finder	Highlight matching slots by item name, lore phrase or visible equipment category.
+Neuron	Gear inspection	Local item labels	Attach private labels such as spare shield or gift to identifiable items without renaming the actual stacks.
+Neuron	Gear inspection	Drop protection prompts	Require confirmation before dropping an item the player has personally marked as important.
+Neuron	Gear inspection	Repair queue	Group worn pieces by remaining durability and show the first likely replacement need.
+Neuron	Gear inspection	Crafting shortfall list	Compare a selected recipe against accessible inventory counts and list only the missing quantities.
+Neuron	Gear inspection	Container memory	Record the last observed contents of named containers locally and mark older observations as possibly outdated.
+Neuron	Gear inspection	Pickup ledger	Summarize items added and removed during one trip and let players exclude ordinary building materials.
+Neuron	Gear inspection	Armor silhouette comparison	Toggle between two equipment previews on the same character pose to inspect their appearance from identical angles.
+Neuron	Gear inspection	Item history card	When an item has a stable identifier, show its first observed floor and subsequent visible name or attribute changes.
+Neuron	Gear inspection	Upgrade overflow preview	When a weapon exposes its threshold and surplus XP, show the projected remainder after a single smith upgrade.
+Neuron	Gear inspection	Tooltip format inspector	Reveal raw numeric precision and units on demand when rounded tooltip values make two items look identical.
+Neuron	Gear inspection	Favorite recipe shelf	Keep a small personal list of crafting recipes within the field menu and open the original recipe view from each.
+Neuron	Gear inspection	Inventory space forecast	Estimate how many available stacks would be needed for a displayed reward bundle using current free slots.
+Neuron	Gear inspection	Lore reading mode	Open long item descriptions as scrollable pages with preserved color cues and scalable text.
+Neuron	Atlas tools	Survey breadcrumb trail	Draw a removable line through personally visited tiles from the current trip.
+Neuron	Atlas tools	Atlas edition comparison	Compare the selected edition with the current atlas and highlight newly recorded cells and changed flags.
+Neuron	Atlas tools	Marker category filters	Independently hide discovered sites by category without losing the underlying survey.
+Neuron	Atlas tools	Distance ruler	Measure a straight line or a sequence of surveyed tiles in blocks using the map's declared scale.
+Neuron	Atlas tools	Personal route planner	Join known tiles into an ordered route with editable stops and a remaining distance estimate.
+Neuron	Atlas tools	Atlas search	Find previously discovered towns and quest locations across known floors by name.
+Neuron	Atlas tools	Multi-marker chooser	When several sites share a tile, expose a selectable stack of markers with separate descriptions.
+Neuron	Atlas tools	Map orientation toggle	Choose a fixed north-up view or let the map rotate with the player's facing direction.
+Neuron	Atlas tools	Atlas grid coordinates	Label grid rows and columns with short callouts that players can quote in party chat.
+Neuron	Atlas tools	Chart provenance view	Show the visible original author, edition number and scope beside a received chart before the player decides to use it.
+Neuron	Atlas tools	Coverage by region	Divide the current atlas into quadrants and show the percentage of known terrain in each.
+Neuron	Atlas tools	Route deviation cue	While following a drawn route, indicate the nearest known waypoint after the player walks off course.
+Neuron	Atlas tools	Map legend magnifier	Open a larger local view of a dense surveyed area with readable nonoverlapping site labels.
+Neuron	Atlas tools	Survey source shading	Distinguish tiles the player surveyed from those learned through a traded map when source flags are available.
+Neuron	Atlas tools	Exploration postcard	Export a stylized image of a selected survey with controls for redacting coordinates, author names and tactical pins.
+Neuron	Party view	Manual party ordering	Drag teammates into a fixed order that survives roster refreshes for as long as they remain in the party.
+Neuron	Party view	Focused teammate card	Pin one teammate's available health and effects in an enlarged card next to the player's own vitals.
+Neuron	Party view	Roster health history	Draw a short health trend behind each party bar to distinguish sustained damage from a single hit.
+Neuron	Party view	Team role badges	Show server-published party roles as distinct small shapes beside the roster names.
+Neuron	Party view	Healing priority overlay	On demand, rank visible party members by missing health with no automatic targeting or spell casting.
+Neuron	Party view	Party separation notices	Mark a teammate as being on another floor or in another instance when the roster reports a location change.
+Neuron	Party view	Stale teammate data warning	Fade a disconnected member's last known vitals and show how long ago the roster updated.
+Neuron	Party view	Combined party effects	Group matching disclosed team effects and list which members still lack each effect.
+Neuron	Party view	Ready check summary	Keep a compact count of confirmed, waiting and unavailable participants while a party prompt is active.
+Neuron	Party view	Leader handoff cue	When leadership changes, briefly indicate the new leader and move the crown marker without reshuffling the roster.
+Neuron	Party view	Teammate name pronunciation	Save personal phonetic aliases for teammate names for use by the local narrator.
+Neuron	Party view	Local formation board	Arrange party portraits on a schematic arena to sketch positioning without moving any character.
+Neuron	Party view	Guest player labels	Distinguish temporary allies from regular party members in crowded group displays.
+Neuron	Party view	Party callout timeline	Review accepted team pings in order with their original sender and time of arrival.
+Neuron	Party view	Roster privacy mode	Replace teammates' real display names with consistent local aliases across the HUD and captured images.
+Neuron	Communication	Tabbed message inbox	Separate party, guild, system and public messages using trusted channel metadata.
+Neuron	Communication	Reply context preview	Show the original message above a drafted reply so the player can verify whom they are answering.
+Neuron	Communication	Coordinate sharing preview	Review the exact floor and coordinates that will be included in a location message before sending.
+Neuron	Communication	Personal phrase wheel	Select a locally saved callout and review it in chat before sending it through normal chat controls.
+Neuron	Communication	Chat mention cues	Highlight exact mentions of the player's selected name while ignoring matching fragments inside longer words.
+Neuron	Communication	Conversation bookmarks	Bookmark a message during the current session and jump back to its surrounding conversation.
+Neuron	Communication	Muted thread drawer	Collect hidden low-priority conversations in a separate drawer instead of repeatedly interrupting exploration.
+Neuron	Communication	Draft recovery	Restore an unsent message after the chat window is closed accidentally and discard it on account change.
+Neuron	Communication	Language side notes	Display a local translation beside the original text for messages in a chosen language without uploading chat.
+Neuron	Communication	Repeated notice folding	Collapse identical system messages into one row with a counter and the most recent timestamp.
+Neuron	Communication	Guild notice reader	Lay out long structured announcements with headings, a contents list and a remembered reading position.
+Neuron	Communication	Social quiet hours	Schedule nonessential social alert sounds to pause during chosen local hours while retaining the messages.
+Neuron	Communication	Chat recipient lock	Keep the intended recipient visible while composing a private message and require confirmation if that recipient changes.
+Neuron	Communication	Chat item preview	Inspect an item linked by a trusted message component in a read-only tooltip without activating a command.
+Neuron	Communication	Unread conversation markers	Place a divider at the first unread line when returning to a chat tab after a fight.
+Neuron	Controller support	Gyro fine aiming	Use the DualSense motion sensors for optional fine camera adjustments while aiming a bow.
+Neuron	Controller support	Stick drift calibration	Measure resting stick noise and suggest separate dead zones for each stick.
+Neuron	Controller support	Trigger travel test	Show both triggers' raw travel and response curves while the player tests a controller in settings.
+Neuron	Controller support	Touchpad atlas gestures	Pan the field atlas with a swipe and zoom around a two-finger midpoint.
+Neuron	Controller support	Controller binding layers	Assign alternate controls while holding a chosen modifier and preview the active layer on screen.
+Neuron	Controller support	Independent vibration channels	Set separate rumble strengths for movement, combat and interface confirmations.
+Neuron	Controller support	Bluetooth battery display	Show a discreet controller charge indicator with a low-battery warning when the device exposes power data.
+Neuron	Controller support	Gamepad family support	Offer native button glyphs and mappings for Xbox and Switch controllers alongside DualSense.
+Neuron	Controller support	Controller selection screen	Let a player test and explicitly select one connected controller when several devices are available.
+Neuron	Controller support	Accessible trigger ceiling	Limit maximum adaptive trigger force independently for the left and right index fingers.
+Neuron	Controller support	Menu cursor magnetism	Adjust how strongly a stick-controlled cursor slows near selectable buttons without affecting world aiming.
+Neuron	Controller support	Gyro recenter binding	Bind a single action that recalibrates the current resting orientation without leaving the game.
+Neuron	Controller support	Directional haptic cues	Use the left or right motor to communicate the side of an already visible damage indicator.
+Neuron	Controller support	Touch keyboard	Enter cartridge names and search terms through a controller-operated on-screen keyboard.
+Neuron	Controller support	Controller disconnect recovery	Display keyboard equivalents for recently used controller actions when the gamepad disconnects.
+Neuron	Keyboard and mouse	Binding conflict resolver	List all overlapping bindings together and let players swap two assignments atomically.
+Neuron	Keyboard and mouse	Action name search	Filter the holographic keyboard by a localized action name and highlight every key bound to it.
+Neuron	Keyboard and mouse	Physical layout selection	Render matching key shapes and labels for ISO, ANSI and JIS keyboards.
+Neuron	Keyboard and mouse	Secondary key bindings	Allow a second physical key for selected Neuron actions while keeping the original mapping intact.
+Neuron	Keyboard and mouse	Modifier chord editor	Bind a local interface action to a modifier and key combination and detect collisions before saving.
+Neuron	Keyboard and mouse	Mouse sensitivity by context	Tune separate camera sensitivity for ordinary movement, aiming and looking around a preview model.
+Neuron	Keyboard and mouse	Wheel input threshold	Adjust the minimum wheel movement needed for one hotbar step on high-resolution mice.
+Neuron	Keyboard and mouse	Temporary precision key	Hold a configurable key to reduce pointer speed while placing a small interface element.
+Neuron	Keyboard and mouse	Binding change history	Review recent key reassignments and revert the most recent change without resetting the whole layout.
+Neuron	Keyboard and mouse	Mouse button monitor	Show live side-button and wheel events in a diagnostics panel to verify mouse driver mappings.
+Neuron	Keyboard and mouse	One-handed keyboard layout	Offer a tested compact key arrangement that keeps common Neuron operations within reach of one hand.
+Neuron	Keyboard and mouse	Input method hysteresis	Prevent a drifting controller from constantly replacing keyboard prompts while a player is using the mouse.
+Neuron	Keyboard and mouse	Per-window capture policy	Choose whether moving focus back to the game requires a confirming click before camera control resumes.
+Neuron	Keyboard and mouse	Accidental click filter	Optionally ignore a second menu click within a calibrated interval to prevent unintended double activation.
+Neuron	Keyboard and mouse	Key travel rehearsal	Enter a practice screen that displays requested local actions and verifies the player's bindings without affecting gameplay.
+Neuron	Accessibility	Shape-coded cursors	Pair each player, NPC and hostile cursor color with a distinct outline that remains readable in grayscale.
+Neuron	Accessibility	Contrast audit	Preview the current theme against light and dark scenes and flag text combinations below a chosen contrast ratio.
+Neuron	Accessibility	Reading focus mask	Dim surrounding paragraphs while keeping the current line of lore or dialogue fully visible.
+Neuron	Accessibility	Text spacing controls	Adjust character spacing and line height across Neuron panels independently from their text size.
+Neuron	Accessibility	Dyslexia font option	Offer an alternate font with clearly distinguishable letter shapes and a preview of the player's actual quest text.
+Neuron	Accessibility	Single-switch navigation	Move focus automatically through selectable interface controls at an adjustable pace and activate the focused item with one switch.
+Neuron	Accessibility	Dwell selection	Enable hands-free activation of non-destructive interface controls after the pointer remains steady for a chosen time.
+Neuron	Accessibility	Persistent focus ring	Display a high-contrast outline around the active menu control even after switching input devices.
+Neuron	Accessibility	Screen reader landmarks	Expose headings, panel regions and list positions to the narrator so users can jump between sections.
+Neuron	Accessibility	Short animation mode	Replace menu slides and rotating previews with instant state changes while preserving gameplay cues.
+Neuron	Accessibility	Photosensitivity controls	Limit rapid luminance changes from local flashes and screen effects with a testable comfort setting.
+Neuron	Accessibility	Cinematic comfort frame	Offer stable screen-edge borders during moving camera shots without changing their duration or skipping story content.
+Neuron	Accessibility	Enlarged interaction targets	Increase the clickable area around small map icons and skill nodes while resolving overlapping targets with a chooser.
+Neuron	Accessibility	Live caption direction	Display an upward or downward arrow when a captioned sound comes from a clearly different elevation.
+Neuron	Accessibility	Accessibility setup wizard	Run a short optional first-use calibration that asks players to read, hear and operate sample controls before saving preferences.
+Neuron	Audio	Dialogue priority mixer	Lower ambient and interface sounds briefly while a voiced line is playing and restore the mix smoothly afterward.
+Neuron	Audio	Night listening mode	Compress sharp volume peaks and lift quiet cues for low-volume play.
+Neuron	Audio	Mono compatibility check	Preview the downmixed signal of a positional test scene and toggle mono output independently of captions.
+Neuron	Audio	Acoustic room transitions	Crossfade between different reverb profiles when moving from an open plaza into an enclosed stone hall.
+Neuron	Audio	Material footstep layers	Blend a small secondary sound for wet, icy or dusty surfaces underneath the ordinary footstep.
+Neuron	Audio	Occluded ambience	Muffle nearby waterfall or crowd ambience when a solid wall separates the listener from its known source.
+Neuron	Audio	Output device recovery	Offer another available sound device when the selected headset disconnects without requiring a game restart.
+Neuron	Audio	Sound cue library	Play individual interface and combat notification samples from a labeled settings catalog.
+Neuron	Audio	Overlapping cue limiter	Suppress duplicate copies of the same nearby sound effect before they combine into an excessively loud burst.
+Neuron	Audio	Ear balance adjustment	Tune the relative volume of left and right channels using a centered reference cue.
+Neuron	Audio	Independent menu mix	Separate local menu clicks and navigation sounds from the volume of server-supplied scene audio.
+Neuron	Audio	Subtitle speaker styling	Use consistent visible labels to distinguish dialogue speakers when voice lines carry speaker metadata.
+Neuron	Audio	Ambient loop smoothing	Crossfade the start and end of a repeating environmental sample to hide audible loop boundaries.
+Neuron	Audio	Audio latency calibration	Compare a visual pulse with a click and save a local offset for synchronized presentation cues.
+Neuron	Audio	Quiet idle soundscape	Gradually reduce nonessential ambience after a period of inactivity while keeping direct alerts audible.
+Neuron	Visual effects	Sky gradient blending	Blend the previous sky palette into the next over a short interval when crossing a scene boundary.
+Neuron	Visual effects	Ground contact shadows	Draw small soft shadows under local cosmetic models to keep accessories visually anchored to the ground.
+Neuron	Visual effects	Weather shelter mask	Suppress rain streaks near the camera while standing beneath a clearly covered roof.
+Neuron	Visual effects	Particle density by distance	Keep near-field skill particles detailed and reduce distant decorative effects according to their apparent screen size.
+Neuron	Visual effects	Telegraph edge treatment	Add an optional high-contrast border to server-declared attack zones while retaining their exact supplied boundaries.
+Neuron	Visual effects	Local lens wetness	Let rain leave brief subtle droplets at the edges of the screen with a separate intensity setting.
+Neuron	Visual effects	Environmental wind response	Animate hanging cloth and grass in a shared wind direction based on the current visible weather.
+Neuron	Visual effects	Waterline transition	Blend above-water reflections and underwater tint smoothly as the player's camera crosses the surface.
+Neuron	Visual effects	Hologram depth cues	Fade the rear-facing surfaces of translucent projections to make their front and back easier to distinguish.
+Neuron	Visual effects	Projectile trail cleanup	Shorten decorative trails near the camera to reduce overlapping streaks during busy ranged encounters.
+Neuron	Visual effects	Cast origin alignment	Anchor local casting effects to the animated hand or weapon socket throughout a swing.
+Neuron	Visual effects	Sunlight adaptation	Ease perceived brightness after walking out of a dark room with an adjustable maximum adaptation time.
+Neuron	Visual effects	Reflection quality presets	Choose between static highlights and screen-space reflections on supported cosmetic materials.
+Neuron	Visual effects	Shadow shimmer reduction	Stabilize decorative object shadows during small camera movements by snapping the shadow projection to texel increments.
+Neuron	Visual effects	Fallback material preview	Show the closest supported appearance of a server model when an optional shader material cannot be rendered.
+Neuron	Wardrobe	Skin seam inspector	Mark matching edges across the skin texture and the dressed model so creators can trace a misaligned sleeve.
+Neuron	Wardrobe	Lighting booths	Preview the same outfit under daylight, torchlight and moonlight without leaving the wardrobe.
+Neuron	Wardrobe	Pose gallery	Select standing, crouching and weapon-ready poses to reveal clipping in a proposed outfit.
+Neuron	Wardrobe	Cape clearance test	Animate a short walk and turn cycle while highlighting intersections between a cape and equipped back accessories.
+Neuron	Wardrobe	Dye swatch preview	Try combinations of supported dye colors locally before using any in-game materials.
+Neuron	Wardrobe	Outfit contact sheet	Generate a front, side and rear reference sheet of the currently visible equipment for skin creators.
+Neuron	Wardrobe	Accessory anchor inspector	Overlay attachment points on the local mannequin so creators can check a hat or sheath placement.
+Neuron	Wardrobe	Wardrobe bookmarks	Save local reference images and item names for memorable outfits without changing equipped items.
+Neuron	Wardrobe	First-person sleeve preview	Inspect how the active sleeve, glove and held model overlap from the player's own camera.
+Neuron	Wardrobe	Skin layer isolation	Temporarily display only an outer skin layer to inspect transparent sections against a checkerboard.
+Neuron	Wardrobe	Idle animation selector	Choose a local mannequin idle animation and adjust its preview speed without changing world animations.
+Neuron	Wardrobe	Model scale reference	Place the wardrobe model beside a block-height ruler to estimate the visible size of oversized cosmetics.
+Neuron	Wardrobe	Accessory visibility preferences	Let players hide selected purely decorative attachments on their own first-person view without affecting combat indicators.
+Neuron	Wardrobe	Material detail magnifier	Inspect embroidery, small decals and pixel edges through a movable zoom lens over the mannequin.
+Neuron	Wardrobe	Matching set finder	Highlight owned pieces carrying the same visible collection identifier as the selected garment.
+Neuron	Settings	Settings search aliases	Find a setting by common alternate names such as shake, sway or camera motion.
+Neuron	Settings	Pending changes review	List the previous and proposed values of modified settings before applying a group of edits.
+Neuron	Settings	Temporary video trial	Automatically restore the last usable display configuration if the player does not confirm a resolution change in time.
+Neuron	Settings	Per-cartridge preferences	Associate local display and audio preferences with individual cartridges while keeping security choices global.
+Neuron	Settings	Settings export review	Choose which groups to include in a portable preferences file and exclude server addresses and personal details by default.
+Neuron	Settings	Import compatibility report	Show unsupported keys and out-of-range values before importing a settings file from another Neuron version.
+Neuron	Settings	Reset by category	Restore a single settings group to defaults and show the exact options that will change.
+Neuron	Settings	Favorite settings shelf	Collect frequently adjusted controls from different pages into a personal settings tab.
+Neuron	Settings	Restart requirement badges	Mark settings that take effect immediately, after a resource reload or only after restarting the client.
+Neuron	Settings	Theme accent editor	Build a custom accent palette with a live preview of menus, text and selected controls.
+Neuron	Settings	Scheduled theme change	Switch between two chosen local themes at specific times of day.
+Neuron	Settings	Display-specific preferences	Remember UI scaling and safe margins separately for each connected monitor.
+Neuron	Settings	Dependency explanations	Explain which installed renderer or optional mod owns an unavailable setting and where to change it.
+Neuron	Settings	Corrupt preferences recovery	Offer to restore the last valid preferences file after detecting a malformed configuration at startup.
+Neuron	Settings	Setting impact hints	Show a short comparison of expected GPU, CPU or memory cost beside demanding graphics options.
+Neuron	Cartridge library	Cartridge collections	Organize saved servers into named shelves such as friends, public networks and testing.
+Neuron	Cartridge library	Library quick search	Filter cartridges by display name, local tags or a previously visited floor.
+Neuron	Cartridge library	Recent visit summary	Show the last played date and time spent in the previous session on a selected cartridge.
+Neuron	Cartridge library	Favorite server pinning	Keep chosen cartridges at the start of the carousel regardless of the current sort order.
+Neuron	Cartridge library	Download size breakdown	List the expected bytes for textures, models, audio and shaders before an asset installation begins.
+Neuron	Cartridge library	Paused pack downloads	Pause a large download and resume verified partial content if the source supports range requests.
+Neuron	Cartridge library	Download bandwidth limit	Set a maximum transfer rate for background asset work to leave room for voice calls and other applications.
+Neuron	Cartridge library	Offline cartridge inspection	Browse cached artwork, last known server details and installed asset versions while disconnected.
+Neuron	Cartridge library	Server latency history	Plot recent connection latency samples with the measurement time and distinguish old data from a live check.
+Neuron	Cartridge library	Connection phase timeline	Show which of discovery, link, inventory review, pack installation or world join is currently taking time.
+Neuron	Cartridge library	Cartridge maintenance alerts	Display published maintenance windows in the player's local timezone on the cartridge.
+Neuron	Cartridge library	Address privacy toggle	Conceal server addresses in cartridge editors and connection screens while streaming.
+Neuron	Cartridge library	Duplicate address detection	Warn when a new entry matches an existing normalized address and offer to open that cartridge instead.
+Neuron	Cartridge library	Cache eviction preview	Show exactly which unused assets would be removed to reach a selected disk-space target before deleting anything.
+Neuron	Cartridge library	Pack update comparison	List added, changed and removed asset groups between the installed and offered pack versions.
+Neuron	Client performance	Frame time inspector	Plot recent frame durations with labeled spikes for chunk uploads, shader compilation and resource reloads.
+Neuron	Client performance	Adaptive particle budget	Lower cosmetic particle counts when sustained frame times exceed a chosen target and restore detail gradually after recovery.
+Neuron	Client performance	Background frame cap	Limit Neuron's animated menus to a lower refresh rate while the window is unfocused.
+Neuron	Client performance	Shader compilation queue	Compile permitted shader variants during appropriate loading screens and display how many remain.
+Neuron	Client performance	Model reuse cache	Reuse decoded instances of repeated cosmetic meshes while keeping each player's pose independent.
+Neuron	Client performance	Texture memory dashboard	Estimate the memory occupied by each installed asset group and highlight unusually large textures.
+Neuron	Client performance	Animation update tiers	Update distant cosmetic animations less frequently while keeping nearby attack cues at full cadence.
+Neuron	Client performance	Incremental pack indexing	Index only changed asset files during routine startup instead of rescanning every installed cartridge.
+Neuron	Client performance	Low memory fallback	Release unused preview textures and reduce nonessential caches before a low-memory condition interrupts play.
+Neuron	Client performance	Render distance benchmark	Run a repeatable local camera path at several view distances and report median and worst frame times.
+Neuron	Client performance	Frame pacing comparison	Compare recent frame-time variance with the configured refresh rate to help diagnose uneven camera motion.
+Neuron	Client performance	Long session diagnostics	Track growth in active particle emitters, sounds and model instances across repeated scene changes.
+Neuron	Client performance	Preview rendering suspension	Suspend animated skin and hologram previews when another panel fully covers their viewport.
+Neuron	Client performance	Reduced power profile	Offer a laptop preset that lowers menu refresh and distant animation detail when running on battery.
+Neuron	Client performance	GPU upload scheduling	Spread large cosmetic texture uploads over multiple frames to avoid a visible stall when a crowded party enters view.
+Neuron	Creator tools	Scene composition guides	Add optional thirds, center and cinematic crop guides to a local photo view.
+Neuron	Creator tools	Photo focal controls	Adjust focal distance and aperture in supported photo shaders from the player's permitted viewpoint.
+Neuron	Creator tools	Screenshot metadata cards	Save a companion note with the chosen floor, local time and active visual preset for each screenshot.
+Neuron	Creator tools	Screenshot review strip	Browse recent captures in an in-game overlay and flag favorites without leaving the session.
+Neuron	Creator tools	Capture privacy checklist	Preview which chat messages, player labels and server details would appear in a proposed capture.
+Neuron	Creator tools	Transparent model export	Render a local wardrobe preview against transparency for use in player-made guides.
+Neuron	Creator tools	Animation contact sheet	Export evenly spaced frames from an authorized local model animation for inspecting key poses.
+Neuron	Creator tools	Scene origin gizmo	Show labeled axes on creator-supplied holograms in a local preview world to verify rotation and placement.
+Neuron	Creator tools	Pack asset browser	Browse namespaced models, icons and sounds from a selected authoring pack with small local previews.
+Neuron	Creator tools	Missing texture report	Collect unresolved texture references from a preview session and group them by source model.
+Neuron	Creator tools	Shader comparison wipe	Drag a divider across a fixed local test scene to compare two personal shader presets.
+Neuron	Creator tools	Dialogue layout simulator	Preview a draft dialogue at several UI scales and identify lines that overflow available space.
+Neuron	Creator tools	Caption timing editor	Adjust subtitle cue boundaries against a local audio preview and export the revised timing data.
+Neuron	Creator tools	Camera path storyboard	Render thumbnails of approved cinematic keyframes in order and mark abrupt changes in position or field of view.
+Neuron	Creator tools	Localization coverage report	List untranslated Neuron strings encountered during a menu walkthrough with their translation keys and current fallback text.
+World	Floor geography	The walking capital	An entire town rides a giant tortoise whose daily path brings different valleys within jumping distance of its walls.
+World	Floor geography	Well of falling stars	A vertical mine lets climbers catch falling fragments on staggered ledges before the fragments melt into the lake below.
+World	Floor geography	Two winters	One mountain face ages a season whenever the other thaws, forcing explorers to choose which icebound ruins to expose first.
+World	Floor geography	Hanging estuary	Rivers spill between suspended islands and a boat that misses the right current drops into a lower fishing settlement.
+World	Floor geography	Buried noon	At midday a shaft of sunlight sweeps an underground desert and hardens one winding strip of quicksand into a road.
+World	Floor geography	Bellfoundry basin	Explorers can rotate enormous casting molds to divert rivers of molten bronze around abandoned workshops.
+World	Floor geography	Whale road	Climb the exposed ribs of a fossilized leviathan to pass over a forest of carnivorous flowers.
+World	Floor geography	The upside-down orchard	Fruit falls toward the ceiling of a cavern where players can walk on thick hanging roots to harvest it.
+World	Floor geography	City of shutters	Opening successive rooftop awnings turns a crowded hillside market into a continuous downhill slide.
+World	Floor geography	Chalk coast	Wave erosion cuts fresh caves into the shoreline while leaving distinctive arches that show where the old cliff stood.
+World	Floor geography	The glass prairie	Herds flatten razor grass into temporary paths that scouts can follow without shredding their boots.
+World	Floor geography	Sternward city	A fleet of wrecked ships forms a town where the lower decks become connected only at high tide.
+World	Floor geography	Sleeper's staircase	A stone giant's breathing raises and lowers the final steps to a monastery built into its collar.
+World	Floor geography	Sunken crossroads	A reservoir empties once a week and exposes a drowned village whose road signs point toward forgotten passes.
+World	Floor geography	The kiln fields	A volcanic plain cools in hexagonal plates that can be tilted to create sheltered trenches through a dust storm.
+World	Floor geography	Palace of salt	Rain dissolves the outer chambers of a salt palace and deposits fresh walls inside its drains.
+World	Floor geography	Garden of scales	Players stepping on giant lily pads displace enough water to lift nearby floating islands into reach.
+World	Floor geography	The missing mile	An otherwise straight road folds through three distant landscapes until walkers carry the right milestone back to its socket.
+World	Floor geography	Hive of windows	A cliff city of stacked courtyard homes lets players enter a neighboring district through adjoining rooftop gardens.
+World	Floor geography	Lantern shelf	A submerged shelf becomes a walkable air pocket when divers restore the line of pressure bells along its rim.
+World	Traversal	Anchor swing	Throw a hooked rope around a beam and release at the bottom of the arc to clear a broken aqueduct.
+World	Traversal	Iron sandals	Heavy footwear lets divers walk against a current but must be shed before they can swim back to the surface.
+World	Traversal	Wind sledding	Angle a sail on a frozen lake to steer toward caves while avoiding cracks that cannot bear a stationary sled.
+World	Traversal	Living zipline	Feed a climbing vine at one end of a gorge so its tendrils reach the opposite wall and support a downhill crossing.
+World	Traversal	Piton routes	A climber can leave removable footholds that let less experienced companions follow a difficult approach.
+World	Traversal	Raft portage	Players can carry a canoe over a watershed and launch it into an underground stream beyond the ridge.
+World	Traversal	Tide elevators	Control the drain valves in shoreline towers to raise a raft from the harbor into the city's canals.
+World	Traversal	Ram launch	A padded shield turns a charging ram's headbutt into enough vertical lift to reach a mountain nest.
+World	Traversal	Counterweight rope	Tie cargo to the downhill side of a pulley to pull a traveler up a steep mine shaft.
+World	Traversal	Ash surfing	Lean into turns on a discarded furnace door to ride a collapsing scree slope without being buried.
+World	Traversal	Shadow ferries	Travel between cast shadows on a wall by moving the torches that determine where the shadows meet.
+World	Traversal	Chimney climbing	Brace between two narrow walls and alternate pressure to ascend a shaft without a ladder.
+World	Traversal	Glider thermals	A cloth wing gains altitude over hot springs and loses lift above cool ravines, rewarding careful route planning.
+World	Traversal	Spore stepping	Strike an enormous mushroom cap to loft a slowly sinking cloud that supports one short leap.
+World	Traversal	Reef skipping	Time a sprint across breaching coral animals as they surface in the wake of a passing vessel.
+World	Traversal	Tunneling beetle	A trained burrower digs through soft soil toward a scented lure but stops at underground water.
+World	Traversal	Ice screws	Plant a rotating screw in an ice wall to lower yourself safely and retrieve it by pulling a second cord.
+World	Traversal	Monorail balance	Riders can shift their weight on a one-wheeled trolley to choose a branch at an unpowered junction.
+World	Traversal	Lantern diving	Descend inside an extinguished lighthouse lens that traps a bubble of air until the glass starts to crack.
+World	Traversal	Gate vaulting	Catch a portcullis as it rises and swing off the spikes onto a guard platform above the doorway.
+World	Ecology	Orchard pollinators	Relocating a wild bee colony near neglected apple trees restores fruit and draws hungry boars to the harvest.
+World	Ecology	River engineers	Beavers dam smaller streams when given enough fallen timber, creating wetlands and changing downstream fishing pools.
+World	Ecology	Predator vacancy	Clearing every wolf from a valley lets deer consume the saplings needed to repair its bridges.
+World	Ecology	Fungal succession	Decaying logs first grow edible shelf mushrooms and later produce rare luminous spores if left unharvested.
+World	Ecology	Nesting sanctuaries	Shielding a cliff nest from scavengers brings adult seabirds back to reveal schools of fish from the air.
+World	Ecology	Coral nursery	Divers can transplant broken coral fragments into a sheltered bay and watch young reef species move in.
+World	Ecology	Seed carriers	Burrs caught on traveling cloaks can germinate at distant camps when players brush them off onto suitable soil.
+World	Ecology	Salt lick watches	Different herds visit a mineral spring in a predictable order that hunters can learn by comparing tracks.
+World	Ecology	Carrion trails	Circling vultures lead players to recent hunts, where the predator may still be guarding its kill.
+World	Ecology	Floodplain farming	A retreating seasonal flood leaves bands of fertile silt where crops thrive without irrigation until the next dry spell.
+World	Ecology	Night choir	A sudden gap in the sequence of frog calls reveals which part of a marsh a large animal is crossing.
+World	Ecology	Cleaning stations	Small fish gather at specific reefs and remove parasites from swimmers who stay still long enough.
+World	Ecology	Grazing firebreaks	Guiding a flock through dry grass creates a natural barrier that stops the next grassland fire.
+World	Ecology	Shell exchange	Hermit crabs queue to swap shells in size order when a diver supplies one large enough for the biggest crab.
+World	Ecology	Mountain treeline	Planting hardy shrubs in exposed soil creates shelter for slower trees and gradually stabilizes a rockslide zone.
+World	Ecology	Oyster beds	Restoring an oyster reef clears muddy water until players can see submerged paths from the shore.
+World	Ecology	Molt season	Armored insects leave intact shell plates near warm stones during their short annual molt.
+World	Ecology	Moonflower chains	Each blooming flower attracts a moth that opens the next bud, tracing a route through the woods over several nights.
+World	Ecology	Bat roosts	Heavy mining near a bat colony drives it out and allows biting insects to multiply around nearby camps.
+World	Ecology	Sweetwater springs	A grove of thirsty reeds changes color as groundwater falls, giving settlers time to redirect their irrigation channels.
+World	Monster behavior	Bell thief	A small goblin steals a pack animal's bell and uses it to lure travelers away from their caravan.
+World	Monster behavior	Mirror eel	An eel follows the reflection of a weapon in shallow water and lunges where the reflected tip stops.
+World	Monster behavior	Stitch spiders	Several spiders repair gaps in each other's webs until players sever the strands leading back to the nest.
+World	Monster behavior	Lantern mimic	A cave predator pretends to be a dropped lamp but betrays itself by turning to follow a passing moth.
+World	Monster behavior	Boulder hermit	An armored crab retreats into a loose stone and rolls downhill toward the last attacker who struck it.
+World	Monster behavior	Wolf feint	One pack member limps into a clearing while the others circle toward the party's exposed rear.
+World	Monster behavior	Debt collectors	Bandits who lose a skirmish retreat with whatever they grabbed, leading pursuers to a hidden cache.
+World	Monster behavior	Shield barnacles	Clinging creatures gradually weigh down raised shields until players scrape them against a rough wall.
+World	Monster behavior	Storm heron	A giant bird plants its metal beak in the ground before a lightning strike and electrifies nearby puddles.
+World	Monster behavior	Page eater	A library pest consumes pages from scattered books and briefly gains the ability described on the last page.
+World	Monster behavior	Potter wasps	Flying insects seal the exits of occupied huts with mud, forcing the occupants to break out before the colony arrives.
+World	Monster behavior	Pebble choir	Tiny golems sing in groups to form a larger body whose shape depends on which singers survive.
+World	Monster behavior	Fence runner	A lizard escapes along the tops of walls and doubles back whenever a pursuer loses sight of its tail.
+World	Monster behavior	Sleepless sentry	A clockwork guard resumes the exact patrol step interrupted by a power cut, even when the hallway has changed.
+World	Monster behavior	Borrowed plumage	A scavenger decorates itself with feathers from stronger predators to scare competitors away from food.
+World	Monster behavior	Ink hound	A blind hound follows footprints left by spilled ink and can be diverted with a trail across an empty courtyard.
+World	Monster behavior	Thornback sow	A mother boar herds her young toward cover before charging anyone still standing between her and the den.
+World	Monster behavior	Hollow knight	An empty suit of armor reaches for dropped weapons and changes its fighting style to match its new equipment.
+World	Monster behavior	Prism slug	A transparent slug bends incoming beams toward nearby crystals, allowing patient hunters to use it as a mobile lens.
+World	Monster behavior	Riddle crow	A crow learns which hand usually holds food and can be fooled by switching hands before the next approach.
+World	Field expeditions	Last train out	A mountain supply train departs at dusk and stranded prospectors must find a sheltered route down before the night freeze.
+World	Field expeditions	Specimen under glass	Carry a fragile crystal bloom home in a shock-absorbing case that must be repacked after hard landings.
+World	Field expeditions	The long sounding	A survey crew drops weighted lines through lake ice to reconstruct the outline of an underwater tower.
+World	Field expeditions	Inland lighthouse	Restore a chain of mirrors to guide a stranded airship across a fogbound plateau.
+World	Field expeditions	Ferry rescue	An overloaded river ferry is drifting toward rapids and rescuers can offload passengers onto floating timber before towing the hull.
+World	Field expeditions	Storm chase	Travel alongside a thunderhead to gather charged stones where lightning has just struck exposed ore.
+World	Field expeditions	Mountain census	Track individual goats by their horn shapes and count them without scattering the herd into neighboring valleys.
+World	Field expeditions	The thawing vault	An expedition must move old records out of a glacier before spring meltwater reaches the paper archives.
+World	Field expeditions	Pollen quarantine	Keep an expedition's sample jars sealed while passing through a fragile grove whose flowers react to foreign pollen.
+World	Field expeditions	Smoke signals	Explorers can light distinct arrangements of fires on distant ridges to direct a rescue party through winding valleys.
+World	Field expeditions	Walking the watershed	Trace a polluted river upstream and compare water samples from tributaries to isolate the damaged mine drain.
+World	Field expeditions	Roaming library	A traveling archive lends rare field guides only to escorts who help recover its scattered books after an ambush.
+World	Field expeditions	Cold chain	Ice merchants ask explorers to choose between shaded detours and short sunny roads while delivering a melting cargo.
+World	Field expeditions	Monster photography	A field naturalist rewards clear observations of a creature feeding, resting and defending its nest during a single trip.
+World	Field expeditions	Lost rope team	Follow a broken climbing rope through a snow squall and use its knots to determine how many climbers are still missing.
+World	Field expeditions	The deep bore	Lower a listening cylinder into a geothermal vent and retrieve it between eruptions to locate the next safe drilling site.
+World	Field expeditions	Reverse pilgrimage	Reconstruct a vanished caravan's final journey by walking backward from its abandoned destination and locating its unused provisions.
+World	Field expeditions	Twilight harvest	A caravan of gatherers must move west with the sunset to collect flowers that bloom for only a few minutes.
+World	Field expeditions	Reclaimed observatory	Transport the separate pieces of a large telescope up different mountain paths and assemble them at an abandoned summit station.
+World	Field expeditions	The amber convoy	Move a colony of sleeping insects across the desert while keeping their amber container cool enough to prevent an early hatch.
+World	Boss encounters	The tide judge	A colossal judge weighs water in two hanging bowls and floods the side of the arena holding the greater load.
+World	Boss encounters	Mason of the deep	A stone mason uses the blocks broken during combat to build a second body unless players haul the rubble away.
+World	Boss encounters	The unhorsed king	A rider and his mount pursue different targets after a successful dismount and regain their combined attack if reunited.
+World	Boss encounters	Widow of bells	A spider queen hangs bells from the rafters and drops onto the last one disturbed by a passing player.
+World	Boss encounters	The orchard giant	A giant plucks fruit to heal and hurls bare branches instead when raiders have stripped its favorite trees.
+World	Boss encounters	The last cartographer	A surveyor draws a shrinking border around the party and players can move his measuring stakes to reshape the arena.
+World	Boss encounters	Blades of the mill	A duelist ties her sword speed to the rotation of a waterwheel whose sluices lie behind her attack line.
+World	Boss encounters	The glass stag	Each shattered antler becomes a smaller charging stag, so raiders must decide how much armor to break at once.
+World	Boss encounters	Prince of shadows	A prince can strike only through connected shadows and the party can break his reach by moving braziers.
+World	Boss encounters	The sleeping volcano	A lava giant rises one limb at a time as vents erupt and players can pin a limb by cooling the rock around it.
+World	Boss encounters	Tyrant of the loom	A weaver stretches colored threads across the arena and pulls matching strands tight in the order shown on its tapestry.
+World	Boss encounters	The captain below	An undead captain fights on a sinking deck where the last intact mast becomes a narrow refuge from his drowned crew.
+World	Boss encounters	Keeper of promises	A knight offers a combat oath that binds both sides, letting challengers forgo healing to prevent his regeneration.
+World	Boss encounters	The winter tailor	A tailor sews frost patches onto moving cloaks and raiders can shed them to lay ice traps beneath the boss.
+World	Boss encounters	Hungry cathedral	The walls of a living cathedral bite inward along the nave while players attack exposed organs from the side chapels.
+World	Boss encounters	The silent conductor	An automaton conducts an orchestra of attacking statues and players can rotate the music stands to redirect each section.
+World	Boss encounters	Rook and bishop	A pair of armored champions move along straight and diagonal lanes and can be forced to collide at intersections.
+World	Boss encounters	Leech sovereign	A parasite moves between giant hosts and exposes itself only while crossing the stream of blood between them.
+World	Boss encounters	The horizon serpent	A serpent encircling a floating island attacks from whichever section of its body the party has left unwatched longest.
+World	Boss encounters	The bronze astronomer	A mechanical astronomer aligns orbiting rings to focus sunlight and raiders can climb the rings to jam their gears.
+World	Labyrinth puzzles	A borrowed shadow	A lock opens when the shadows of two unrelated statues overlap to form the missing profile on a door.
+World	Labyrinth puzzles	The arithmetic well	Pour water between stone vessels of unequal volume until the counterweight raises a submerged stairway.
+World	Labyrinth puzzles	Wax archives	Lift impressions from broken seals and press their matching halves together to identify which decree opens the courthouse vault.
+World	Labyrinth puzzles	A corridor in reverse	A hallway erases a tile after each step, forcing players to plan a route that visits every seal exactly once.
+World	Labyrinth puzzles	The blind mosaic	A mosaic can be seen only from a distant balcony while its pieces must be rotated in the chamber below.
+World	Labyrinth puzzles	Gravity library	Rotate individual bookshelves to change which wall loose books fall toward and file them under the right symbols.
+World	Labyrinth puzzles	Lantern cipher	Colored panes placed over a lamp reveal different layers of writing on the same stone tablet.
+World	Labyrinth puzzles	The winter lock	Freeze a stream inside a cracked lock and let expanding ice dislodge the pins in a chosen order.
+World	Labyrinth puzzles	Wind tunnel organ	Players tune a row of pipes by plugging holes until the airflow balances a feather above the gate.
+World	Labyrinth puzzles	Stone dinner	Seat carved guests around a banquet table according to the alliances and rivalries depicted in their family crests.
+World	Labyrinth puzzles	The false bottom	Drop objects of known weights down adjacent shafts and compare falling times to locate a suspended floor.
+World	Labyrinth puzzles	Revolving mural	Turn the concentric rings of a mural until the river in the painting runs continuously from source to sea.
+World	Labyrinth puzzles	The empty pedestal	A shrine tests whether players can remove every offering without ever letting the central scale tilt too far.
+World	Labyrinth puzzles	Sleeping compass	Move lodestones around a chamber to guide a floating iron needle through a maze carved into the ceiling.
+World	Labyrinth puzzles	Crab shepherd	Guide skittish cave crabs into matching burrows by approaching from the correct side of each animal.
+World	Labyrinth puzzles	The patient key	A key grows teeth inside a mold as molten wax cools and players must turn it before the wax becomes brittle.
+World	Labyrinth puzzles	Cracked hourglass	Carry sand between rooms that run at different speeds to make four hourglasses empty together.
+World	Labyrinth puzzles	The folding bridge	Walking on a hinged bridge segment rotates its neighbor and changes the rest of the crossing.
+World	Labyrinth puzzles	Mirror writing	Write a sequence of runes in reverse by tracing their reflected outlines across a floor of pressure plates.
+World	Labyrinth puzzles	Steam ledger	A hidden set of numbers appears only when players send warm steam through the pipes behind a cold metal wall.
+World	Dungeon structures	The freight shaft	A movable lift doubles as the dungeon's central room and its current cargo changes which side tunnels it can reach.
+World	Dungeon structures	Echo chambers	Breaking a wall in one version of a room seals the corresponding gap in its older counterpart.
+World	Dungeon structures	Open tomb policy	A burial hall lets players choose which sarcophagi to open, with each awakened guardian carrying a different shortcut key.
+World	Dungeon structures	The sinking mine	Water slowly rises from the lowest shaft while the party decides how much optional ore it can recover before retreating.
+World	Dungeon structures	Rotating infirmary	A circular corridor carries injured NPCs past treatment rooms and the party can redirect each patient to the right station.
+World	Dungeon structures	The guest dungeon	A defeated faction takes shelter inside another faction's fortress and creates unexpected alliances or clashes on the next expedition.
+World	Dungeon structures	Split inheritance	Three heirs control separate wings of a manor and supporting one changes which passages the others barricade.
+World	Dungeon structures	Laboratory blackout	Disconnecting power disables automated turrets but releases creatures held inside magnetic cages.
+World	Dungeon structures	The wandering exit	An exit door moves one room closer to the entrance whenever a guardian falls, changing the best route through the dungeon.
+World	Dungeon structures	The siege rehearsal	Players explore a fortress under construction before defending the very gaps they discovered during the tour.
+World	Dungeon structures	Under the battlefield	Two armies fight overhead and their heavy impacts periodically punch new skylights and hazards into the tunnels below.
+World	Dungeon structures	A dungeon in transit	Raiders board a moving prison train and must cross each car before the guards uncouple the rear section.
+World	Dungeon structures	Abandoned excavation	Players inherit the half-finished dig of a previous expedition and can shore up its unstable passages or excavate a fresh route.
+World	Dungeon structures	The refuge tax	A sanctuary consumes one portable light source each time its doors are reopened, making every retreat a resource decision.
+World	Dungeon structures	Rival delvers	An NPC expedition searches the same ruins and can open side routes or trigger traps ahead of the players.
+World	Dungeon structures	Chain of command	Defeating officers before entering the barracks changes coordinated enemy formations into scattered pockets of resistance.
+World	Dungeon structures	The hollow mountain	A dungeon spirals around an open central void that lets archers influence battles on distant balconies.
+World	Dungeon structures	Clockwork kitchen	A feast moves from preparation to service during a heist and each course clears a different route through the servants' quarters.
+World	Dungeon structures	The borrowed quarry	Players can move a limited set of stone blocks between rooms to construct ramps, cover or a barricade.
+World	Dungeon structures	Vault of unfinished battles	Each optional fight left unresolved contributes a surviving champion to the final defense of the treasure room.
+World	Combat tactics	Weapon bind	Meeting an enemy cut with the flat of a blade lets a fighter steer both weapons aside before breaking contact.
+World	Combat tactics	Brace against charge	Planting a spear while stationary converts a monster's forward momentum into stagger if its charge meets the tip.
+World	Combat tactics	Broken rhythm	A duelist can cancel the windup of a heavy strike at a stamina cost to bait an early enemy parry.
+World	Combat tactics	Shield rim hook	Catch the edge of an opponent's shield with a curved weapon and pull the guard away from an ally's attack line.
+World	Combat tactics	Half-sword grip	Gripping the middle of a blade shortens reach but improves precision against gaps in plate armor.
+World	Combat tactics	Low sweep	A low strike trips an enemy only while its weight rests on the targeted leg.
+World	Combat tactics	Crossfire discipline	Enemies under fire from two directions struggle to keep both attackers inside their shield arc.
+World	Combat tactics	Roll recovery	A fighter knocked downhill can time a shoulder roll to recover standing at the cost of some stamina.
+World	Combat tactics	Wall pin	A blunt impact against a creature already touching a wall briefly traps its weapon between its body and the stone.
+World	Combat tactics	Deflecting step	Sidestepping at contact turns a lunging enemy toward its own allies without stopping the charge.
+World	Combat tactics	Range inside reach	Closing inside a polearm's effective striking distance forces its wielder to use the shaft or take a step back.
+World	Combat tactics	Blade catch	A gauntlet with reinforced palms lets an unarmed fighter trap a light weapon during the end of its swing.
+World	Combat tactics	Sliding guard	Blocking on ice lets the defender slide backward to absorb a blow but risks crossing the edge of a platform.
+World	Combat tactics	Shield fatigue	Repeated blows to the same quadrant of a shield make that section slower to raise until the defender changes stance.
+World	Combat tactics	Pinned cloak	A thrown knife can tack an enemy's trailing cloth to a timber wall until it cuts the cloth free.
+World	Combat tactics	Hooked ankle	A low chain attack can pull a retreating creature off balance if the attacker braces before the chain tightens.
+World	Combat tactics	Momentum transfer	Releasing a spinning weapon into an immediate sprint carries the fighter forward along the final direction of the swing.
+World	Combat tactics	Dust veil	Kicking loose soil into the air briefly breaks a sight-dependent monster's tracking while leaving sound hunters unaffected.
+World	Combat tactics	Disarming salute	A clean disarm followed by lowering one's own weapon gives intelligent opponents a chance to surrender.
+World	Combat tactics	Tactical retreat	Walking backward with a steady guard regenerates composure against a single opponent until another enemy reaches the flank.
+World	Unusual weapons	Tuning fork spear	A vibrating spear stores the pitch of the last metal surface struck and can shatter matching crystal armor.
+World	Unusual weapons	Lantern flail	A perforated flail casts a moving circle of light that exposes concealed creatures along its swing.
+World	Unusual weapons	Twin ratchet axes	Each hand axe winds a spring in its partner, rewarding a deliberate alternation of heavy and light blows.
+World	Unusual weapons	Fisher's blade	A short sword with a retractable line lets players pull a struck object back into their free hand.
+World	Unusual weapons	Glass quiver	A crystal quiver grows one brittle arrow at dawn that splits when it crosses a beam of direct sunlight.
+World	Unusual weapons	Mortar shield	An inverted tower shield collects falling stones and flings the accumulated load when the bearer plants its base.
+World	Unusual weapons	Chalk rapier	The tip leaves marks on armored enemies and puncturing the outline of a closed shape loosens the marked plate.
+World	Unusual weapons	The rain collector	A hollow staff fills during storms and expels its stored water as a short push against nearby targets.
+World	Unusual weapons	Foxglove knives	A pair of daggers transfers a slowing resin from the first target to the second, letting the wielder choose who carries the effect.
+World	Unusual weapons	Hearth hammer	A hammer heated in a campfire can soften one metal barrier before its head cools.
+World	Unusual weapons	Draftsman's bow	Two arrows from this bow string a tripwire between their landing points when both strike solid wood.
+World	Unusual weapons	Pilgrim's crook	A hooked staff can catch a falling companion by the harness and swing them back onto a ledge.
+World	Unusual weapons	The reed fan	A folding war fan diverts smoke and loose powder yet collapses into a narrow striking baton against heavy armor.
+World	Unusual weapons	Moon dial buckler	A rotating shield face stores reflected moonlight for one blinding flash inside an unlit chamber.
+World	Unusual weapons	Debt of iron	A cursed sword borrows sharpness from spare blades in the wielder's scabbard and returns it on sheathing.
+World	Unusual weapons	Briar sling	Thrown seed pods take root where they land and grow a short hedge that snags pursuing beasts.
+World	Unusual weapons	The falling star	A weighted mace gains impact from vertical descent but embeds itself in soft ground after a missed plunge.
+World	Unusual weapons	Compass dagger	A thrown dagger curves back toward a lodestone set by the player, letting it strike around a narrow corner.
+World	Unusual weapons	Bellows lance	A lance pumps air into its shaft during a sprint and releases a blast wide enough to scatter a swarm.
+World	Unusual weapons	Scabbard bow	A split wooden sheath bends into a short bow whenever its sword is drawn, giving a partner a weapon to borrow.
+World	Party maneuvers	Shield staircase	Two braced defenders can angle their shields into a ramp that launches a third player over a barricade.
+World	Party maneuvers	Rope rescue	Companions tied together on a glacier can arrest a crevasse fall by driving their axes into the ice.
+World	Party maneuvers	Passing strike	A player who knocks a target toward an ally can set up a timed return blow before the target regains balance.
+World	Party maneuvers	Breathing relay	Divers pass a single air bladder through narrow submerged passages while the surface crew refills spare bladders.
+World	Party maneuvers	Walking barricade	Several players can lift a fallen gate together and carry it as overhead protection through an arrow barrage.
+World	Party maneuvers	The long stretcher	Two rescuers must carry a wounded NPC around tight corners while a third clears obstacles from the path.
+World	Party maneuvers	Crank and cross	A bridge retracts whenever its operator leaves the crank, forcing the first traveler to reach a locking lever on the far bank.
+World	Party maneuvers	Tandem archery	An observer behind cover can call the movements of a hidden target while an archer fires over the ridge.
+World	Party maneuvers	Pack relay	Runners transfer a fragile parcel without stopping by matching speed during the handoff.
+World	Party maneuvers	Cloak catch	Two players can stretch a cloak between them to cushion the landing of a teammate trapped on a roof.
+World	Party maneuvers	Shared disguise	One party member poses as a prisoner while the others impersonate guards to move through a hostile checkpoint.
+World	Party maneuvers	Blindfold escort	A companion can lead a blindfolded scout past a gaze-sensitive monster by holding the scout's hand.
+World	Party maneuvers	Countermarch	A shield line can rotate exhausted frontliners through gaps in the rear rank without exposing the group to a frontal rush.
+World	Party maneuvers	Chain haul	A line of players can pass rubble hand to hand through a passage too narrow for a loaded cart.
+World	Party maneuvers	Twin rudders	A long riverboat turns sharply only when the front and rear pilots angle their rudders in opposite directions.
+World	Party maneuvers	Rotating lookout	One camper on watch can wake the others before a predator reaches camp, letting the sleepers regain more stamina.
+World	Party maneuvers	Emergency splint	One companion steadies an injured mount while another fits a brace that lets it limp back to the stable.
+World	Party maneuvers	Bait and snare	A decoy runner draws a creature through a loose net while teammates at opposite ends pull the trap shut.
+World	Party maneuvers	Forge chorus	Three smiths working a large billet alternate blows to keep its edges even while a fourth rotates it.
+World	Party maneuvers	The borrowed heartbeat	A conscious partner can maintain a fallen ally's ward by matching the pulse of a shared crystal until rescue arrives.
+World	Townspeople	The forgetful ferryman	A retired ferryman remembers a different stretch of river when passengers bring him an object recovered from its bank.
+World	Townspeople	The inkless scribe	A scribe who lost her writing hand dictates a will whose contradictory clauses players must resolve with the heirs.
+World	Townspeople	The clockmaker's daughter	A mechanic repairs a tower clock one gear at a time and changes the town's routines as each bell starts working.
+World	Townspeople	Soup for strangers	A cook recognizes a missing traveler's favorite spice and asks diners to follow the supply trail to its source.
+World	Townspeople	The honest smuggler	A smuggler offers a shortcut into the city if the party agrees to escort medicine past a corrupt toll collector.
+World	Townspeople	Town undertaker	A young gravedigger needs help matching anonymous graves to the personal effects left in a flooded boarding house.
+World	Townspeople	The one-eyed judge	A retired tournament judge teaches players to recognize a feint by challenging them to win a duel without attacking.
+World	Townspeople	The stone singer	A mason can identify the quarry of a mysterious ruin by listening to the ring of a sample struck with her chisel.
+World	Townspeople	The reluctant oracle	An oracle predicts the next local disaster only after players help her neighbors prepare for the previous warning.
+World	Townspeople	The innkeeper's cat	Returning a wandering cat to the inn reveals a sequence of kitchens where it has been quietly feeding a hidden litter.
+World	Townspeople	The last beekeeper	An elderly keeper teaches safe hive handling through a rescue of bees trapped in the walls of a burning barn.
+World	Townspeople	A tailor's measure	A traveling tailor recognizes a knight from the unusual repairs in a discarded coat and leads players to an impostor.
+World	Townspeople	The unarmed champion	A champion disguises himself as a stablehand and rewards players who protect the horses instead of chasing a staged attacker.
+World	Townspeople	Postmaster of the dead	An old postmaster sends players to deliver letters to descendants of their intended recipients using family landmarks.
+World	Townspeople	The weary tax collector	A collector asks players to witness a series of farm inspections and decide which signed reports contradict the harvest.
+World	Townspeople	The mute guide	A guide communicates through arrangements of pebbles that players can learn and use later when the guide disappears.
+World	Townspeople	A baker at sea	A sailor with an unusual oven can bake clues into loaves that split along the outline of a forgotten harbor.
+World	Townspeople	The veteran's chair	Restoring a veteran's favorite seat in the plaza draws former squadmates who each recall a different part of their final march.
+World	Townspeople	The runaway statue	A sculptor's unfinished clay figure wanders town at night and players can follow it to discover what expression it wants.
+World	Townspeople	The pensioned dragon	A tiny retired dragon trades stories for help visiting the descendants of the villagers it once protected.
+World	World mysteries	The thirteenth chime	A tower rings an extra note only when the river is low enough to expose the hidden bell beneath the bridge.
+World	World mysteries	Letters in the orchard	The shadows of old fruit trees spell a message visible from the ridge on the anniversary of the town's founding.
+World	World mysteries	The wrong constellation	A painted sky inside a tomb reveals which mountain pass the settlers used before a landslide erased it.
+World	World mysteries	Unclaimed footprints	Tracks crossing a snowy square begin at a locked well and end halfway up a wall where a concealed ladder folds away.
+World	World mysteries	The missing portrait	Portraits in neighboring houses share a patch of painted landscape that reveals the site of a demolished family home.
+World	World mysteries	The village with two names	Matching the names engraved on old wells to modern street signs exposes a town rebuilt in reverse after a flood.
+World	World mysteries	Salt on the summit	Marine fossils at the top of a mountain lead players to an inland cavern where a remnant sea survives.
+World	World mysteries	The transparent coin	A strange coin held over a merchant's ledger reveals hidden destinations by framing one letter on each page.
+World	World mysteries	The counterfeit sunrise	A valley brightens before dawn because someone has been rotating a giant reflector on the opposite peak.
+World	World mysteries	A procession of shoes	Pairs of empty shoes appear overnight beside a canal and their mismatched mud traces a hidden water taxi route.
+World	World mysteries	The silent quarry	The only chisel marks without an echo surround a hollow block containing the foreman's final warning.
+World	World mysteries	The blue flame census	An old shrine lights one flame for each living villager and an extra flame sends players looking for a long-hidden resident.
+World	World mysteries	The receding road	Milestones always put the capital a day away until travelers notice that the stone markers ride on migrating shell creatures.
+World	World mysteries	Names beneath the paint	Carefully washing an old festival banner uncovers signatures linking rival guild founders to the same expedition.
+World	World mysteries	A flock of keys	A metalworker's wind-up birds visit their former owners each evening and together reveal the order of keys in a vault.
+World	World mysteries	The second reflection	A lake reflects a tower absent from its shore and divers can trace its inverted silhouette to a drowned stairwell.
+World	World mysteries	The queen's last meal	Recreating a royal banquet reveals that one supposedly local ingredient arrived from a country erased from the histories.
+World	World mysteries	The warm snowman	A snow figure that never melts hides the end of a ventilation shaft leading to a winter refuge.
+World	World mysteries	The fourth passenger	Comparing travelers' stories about a three-seat carriage exposes the hidden compartment used to smuggle a priceless seedling.
+World	World mysteries	The unfinished lullaby	Matching the verses sung in four villages gives a lost melody that wakes a stone guardian at the old border.
+World	Field crafts	Pattern welding	Fold contrasting metals in a chosen order to expose different patterns when grinding the finished blade.
+World	Field crafts	Lost wax casting	Carve a wax model, surround it with clay and melt the wax away to cast a decorative metal fitting.
+World	Field crafts	Smoke curing	A hunter can hang meat at different heights over a smoke pit to balance preservation against scorching.
+World	Field crafts	Pressure dyeing	Tie cords around cloth before dipping it into dye to leave patterned bands for expedition uniforms.
+World	Field crafts	Weatherproof seams	Seal a cloak with beeswax along its stitched edges to stay dry in rain at the cost of reduced flexibility.
+World	Field crafts	Stone splitting	Tap wedges along a natural fracture line to extract a large intact slab from a quarry face.
+World	Field crafts	Tide pottery	Bury unfired clay pots in coastal sand before a hot tide to produce a glaze unique to the local minerals.
+World	Field crafts	Beast call carving	The spacing of holes in a carved horn determines which nearby species mistake its sound for a familiar call.
+World	Field crafts	Split cane rods	Balance strips of flexible cane around a rod core to make a fishing pole suited to heavy fish or delicate bites.
+World	Field crafts	Cave cheese	Age wheels of cheese in different cave chambers where humidity and native molds determine the finished food's properties.
+World	Field crafts	Arrow balancing	Move a small weight along a practice shaft until its flight stops veering in a crosswind.
+World	Field crafts	Stained glass maps	Fit pieces of colored glass into a window to project a hand-built route onto the floor when sunlight passes through.
+World	Field crafts	Knot school	Learn working knots from a dockworker and apply them to moor boats, tighten cargo or release a rope under load.
+World	Field crafts	Bark canteens	Steam bark strips around a form and stitch them shut to carry water where metal vessels would attract lightning.
+World	Field crafts	Medicinal presses	Separate oil from a gathered herb with a hand press and use the remaining pulp as a cooling poultice.
+World	Field crafts	Harness fitting	Adjust straps to distribute cargo evenly across a pack animal's back and prevent its load from slipping on steep paths.
+World	Field crafts	Bone inlay	Fit recovered teeth into the grip of a weapon to preserve a visible record of the creatures its owner has hunted.
+World	Field crafts	Rain drums	Stretch hide across different barrel sizes to build drums that signal rainfall from remote sections of a farm.
+World	Field crafts	Kiln salvage	Repair a cracked ceramic vessel with metal seams that make the next fracture follow a safer, predictable line.
+World	Field crafts	Field distillery	Condense steam from mineral springs on a cooled copper plate to produce clean water during long expeditions.
+World	Shared events	The lantern regatta	Crews race paper boats carrying lit lanterns down a canal while spectators operate the locks that change their routes.
+World	Shared events	The hundred bowls	A town festival challenges cooks to serve a hundred distinct guests whose preferences can be learned through conversation.
+World	Shared events	Night of open gates	A normally hostile fortress admits unarmed visitors for a truce market until the first weapon is drawn.
+World	Shared events	Avalanche dig	A buried coaching inn has several air pockets and rescue teams must locate survivors by listening for rhythmic knocks.
+World	Shared events	Bridge of boats	When a flood cuts the main road, travelers can lash their boats together to keep foot traffic moving between towns.
+World	Shared events	The wandering theater	A traveling troupe invites volunteers to improvise missing roles in a play that changes according to how the audience reacts.
+World	Shared events	Falling orchard	An airborne fruit grove sheds its entire harvest over a valley and players can rig nets between roofs to save it.
+World	Shared events	The broken dam	Residents evacuate along different routes as players choose which floodgates to open and which streets to protect.
+World	Shared events	The giant's wake	A migrating giant leaves footprints that fill with temporary ponds containing fish unavailable in permanent lakes.
+World	Shared events	Market of masks	Every merchant trades places during a masquerade and shoppers identify their usual contacts through characteristic gestures.
+World	Shared events	The great crossing	Players clear obstacles and divert predators as thousands of small hatchlings make their first journey to the sea.
+World	Shared events	Festival of kites	Teams fly tethered kites through successive wind layers to carry a ceremonial ribbon between two towers.
+World	Shared events	A night without fire	A town extinguishes every flame for one night to attract a shy celestial creature that guides travelers to a rare spring.
+World	Shared events	The abandoned siege	Players dismantle a deserted army's siege engines before scavenger clans can turn the machines against the city.
+World	Shared events	Flood of books	A wrecked archive barge scatters floating books downstream and rescuers can dry their finds to restore a public collection.
+World	Shared events	Race of the millers	Competing crews route the same stream through their mills and must share enough water to keep the downstream village supplied.
+World	Shared events	The old road muster	A community caravan opens a long-unused trade pass by removing rockfalls, rebuilding culverts and escorting the first wagons through.
+World	Shared events	Midsummer snow	An unexpected blizzard traps a summer fair on a high meadow and players convert its stalls into communal shelters.
+World	Shared events	The final torch	A ceremonial flame must travel from the starter town to the highest cleared floor without being extinguished during the journey.
+World	Shared events	The returning harbor	Every ship lost to a particular storm briefly reappears at its old berth and families ask players to recover a final keepsake.
+Beyond	Offline replay	Split-run alignment	Synchronize two archived boss fights at phase transitions so a coach can compare decisions despite different clear times.
+Beyond	Offline replay	Replay field notebook	Attach timestamped observations to an immutable recording and share only the annotation file with another analyst.
+Beyond	Offline replay	Near-miss finder	Search a local archive for moments when a player survived two consecutive hits with less than five percent health.
+Beyond	Offline replay	Private cut exporter	Trim a recording to the disputed encounter and remove unrelated travel, chat and inventory data before sharing.
+Beyond	Offline replay	Missing interval detector	Identify gaps in recorded actions and label where an analyst cannot reliably reconstruct what happened.
+Beyond	Offline replay	Equipment comparison lab	Replay the same recorded damage sequence against two hypothetical armor sets and label both results as simulations.
+Beyond	Offline replay	Scorecard reconciliation	Compare a tournament’s submitted score sheet with replay events and link each discrepancy to the relevant timestamp.
+Beyond	Offline replay	Input rhythm studies	Turn voluntary practice recordings into attack timing histograms that distinguish early presses from missed opportunities.
+Beyond	Offline replay	Replay translation layers	Publish translated annotations separately so a single recording can support commentary in several languages.
+Beyond	Offline replay	Patch archaeology	Bundle each recording with the rule definitions needed to study an encounter after its mechanics change.
+Beyond	Offline replay	Coaching problem sets	Pause a replay just before a key decision and reveal the recorded outcome after the viewer chooses a response.
+Beyond	Offline replay	Causal damage reports	Trace a recorded health loss back through absorbed damage, active modifiers and the source ability when evidence permits.
+Beyond	Offline replay	Archive integrity catalog	Scan a replay collection for missing companion files and corrupt segments before a tournament archive goes offline.
+Beyond	Offline replay	Round-trip comparison	Overlay recorded client inputs and confirmed server outcomes on one clock to distinguish delay from rejected actions.
+Beyond	Offline replay	Party route heatmaps	Aggregate anonymized movement from selected local recordings to compare regrouping points across repeated expeditions.
+Beyond	Virtual production	Camera path exchange	Export a rehearsal camera track into Blender with matching field of view, axes and frame rate.
+Beyond	Virtual production	Continuity assistant	Compare costume, prop and character positions at a cut and highlight mismatches between adjacent takes.
+Beyond	Virtual production	Virtual clapperboard	Attach scene, shot and take identifiers to simultaneous captures from several cooperating camera accounts.
+Beyond	Virtual production	Lighting rehearsal	Preview several time-of-day and weather settings against the same recorded performance without touching a live server.
+Beyond	Virtual production	Stunt stand-ins	Replace absent performers with approved recorded movement tracks while directors block a scene.
+Beyond	Virtual production	Storyboard contact sheets	Render one representative frame per planned shot and arrange the frames into a printable storyboard.
+Beyond	Virtual production	Camera collision audit	Trace planned camera motion against exported world geometry and report frames where scenery blocks the subject.
+Beyond	Virtual production	Performance retargeting	Map an original motion capture take onto a rig and flag joints that exceed their supported rotation range.
+Beyond	Virtual production	Depth pass export	Produce synchronized depth and color frames for editors who need to composite foreground effects behind actors.
+Beyond	Virtual production	Shot dependency lists	List the sets, models, costumes and effects needed for tomorrow’s scenes from an annotated shooting script.
+Beyond	Virtual production	Prop continuity tags	Track a named prop across takes even when its appearance changes after a scripted event.
+Beyond	Virtual production	Dialogue timing exchange	Import a subtitle file into a production timeline and align planned character gestures with the supplied dialogue.
+Beyond	Virtual production	Crowd rehearsal planner	Distribute reusable background performances across a plaza while detecting obvious repeated movement clusters.
+Beyond	Virtual production	Director review links	Send a collaborator an expiring review copy of a single take with frame-specific comment permissions.
+Beyond	Virtual production	Render farm handoff	Divide long offline renders into deterministic frame ranges and retry missing ranges without rebuilding the entire film.
+Beyond	Broadcasting	Observer rundown	Build a timed production schedule that links each planned segment to observer assignments and prepared graphics.
+Beyond	Broadcasting	Delayed score feed	Publish approved tournament scores to an OBS browser source at the same delay as spectator footage.
+Beyond	Broadcasting	Caster pronunciation book	Let participants voluntarily record the pronunciation of their public names for commentators before a broadcast.
+Beyond	Broadcasting	Spoiler delay matching	Hold chat announcements and bracket updates until the corresponding action appears on the delayed stream.
+Beyond	Broadcasting	Automated chapter markers	Place chapter boundaries at confirmed round openings, intermissions and results in an archived event video.
+Beyond	Broadcasting	Accessible commentary track	Distribute an optional audio description feed synchronized to the main broadcast clock.
+Beyond	Broadcasting	Volunteer camera queue	Let a director assign camera responsibilities and hand a viewpoint to a standby observer during a show.
+Beyond	Broadcasting	Privacy slate	Switch the program feed to a prepared holding image when a contributor enters a private administrative session.
+Beyond	Broadcasting	Highlight nominations	Collect timestamped suggestions from spectators and merge overlapping clips into a reviewer’s shortlist.
+Beyond	Broadcasting	Bracket exchange	Import verified match results into a tournament organizer’s bracket without exposing character profiles.
+Beyond	Broadcasting	Audience prediction cards	Let viewers predict the next phase mechanic for bragging rights with no currency, purchases or wagering.
+Beyond	Broadcasting	Caster fact sheets	Generate concise commentary notes from player-approved achievements, public results and event rules.
+Beyond	Broadcasting	Caption correction desk	Allow a second operator to correct live names and game terminology before final subtitles are published.
+Beyond	Broadcasting	Stream health rehearsal	Run a prerecorded mock event through the entire broadcast setup and measure caption and overlay drift.
+Beyond	Broadcasting	Multilingual scoreboard	Publish one score feed with localized team introductions and event terminology selected by each broadcaster.
+Beyond	Community archives	Consent-based photo books	Assemble an expedition album from approved screenshots and obtain separate publication choices from each depicted participant.
+Beyond	Community archives	Collaborative exhibit builder	Curate rotating online exhibits of fan creations with an attribution card and reuse terms for each submission.
+Beyond	Community archives	Personal history capsules	Export selected milestones into a self-contained offline scrapbook that a player can keep after a server retires.
+Beyond	Community archives	Volunteer transcription desk	Divide contributed interviews into short segments and assign them to reviewers with permission to access the recordings.
+Beyond	Community archives	Archive withdrawal requests	Let contributors remove their own public submissions and notify curators whose collections referenced those materials.
+Beyond	Community archives	Redaction preview	Show exactly which names, coordinates and chat lines will remain in a community screenshot before publication.
+Beyond	Community archives	Public artifact catalog	Generate museum-style records for historical server objects using only information approved by their current custodians.
+Beyond	Community archives	Community translation memory	Suggest previously reviewed translations for repeated lines while keeping unreleased story content in separate workspaces.
+Beyond	Community archives	Anonymous community census	Collect voluntary preferences for event times and formats without storing account identifiers alongside answers.
+Beyond	Community archives	Opt-in anniversary digests	Send a player a privately generated yearly summary drawn from milestones they selected for inclusion.
+Beyond	Community archives	Creator contact relay	Let visitors ask a contributor about a published work without revealing either person’s private address.
+Beyond	Community archives	Preservation snapshots	Package a retired community site with static navigation and an inventory of missing pages for future archivists.
+Beyond	Community archives	Blind showcase judging	Hide creator names and follower counts until judges finish scoring an original community build.
+Beyond	Community archives	Fan project matchmaking	Pair volunteer writers, builders and testers by publicly offered skills and shared project interests.
+Beyond	Community archives	Archive accessibility requests	Let readers request alternate text or transcripts for a specific exhibit and track the volunteer response.
+Beyond	Accessibility testing	Motion exposure audit	Measure camera acceleration and abrupt direction changes across a cinematic and flag segments for human comfort review.
+Beyond	Accessibility testing	Flash screening	Analyze captured footage for rapid luminance changes and provide timestamps for a qualified accessibility review.
+Beyond	Accessibility testing	Color distinction tests	Compare map symbols under multiple color vision simulations and identify categories that depend entirely on hue.
+Beyond	Accessibility testing	One-switch traversal audit	Explore a menu graph using only sequential selection and report controls that cannot be reached or exited.
+Beyond	Accessibility testing	Caption collision checker	Detect when localized subtitles overlap objective text in screenshots from supported screen sizes.
+Beyond	Accessibility testing	Narration order fixtures	Record control focus and spoken labels during an automated walkthrough and compare them with the expected reading order.
+Beyond	Accessibility testing	Cue redundancy survey	Identify required encounter warnings that have only one sensory channel in a submitted effects package.
+Beyond	Accessibility testing	Minimum target reports	Measure interactive hit areas at each supported interface scale and flag controls below a project threshold.
+Beyond	Accessibility testing	Reading time estimates	Compare each subtitle’s display duration with the length and complexity of the localized text.
+Beyond	Accessibility testing	Input fatigue maps	Count required holds, repeated presses and simultaneous chords across a complete scripted activity.
+Beyond	Accessibility testing	Directional audio tests	Compare an encounter’s audio cues after mono downmixing and flag information lost when stereo separation disappears.
+Beyond	Accessibility testing	Large text stress tests	Inject deliberately long labels into development builds and capture every clipped or unreachable menu entry.
+Beyond	Accessibility testing	Haptic intensity review	Plot vibration duty cycles from a controller recording and flag long intervals without a rest period.
+Beyond	Accessibility testing	Accessibility regression gallery	Pair screenshots from consecutive builds at identical assistive settings so reviewers can inspect unintended changes.
+Beyond	Accessibility testing	Participant feedback kits	Package a short, consent-based usability study with local notes and a user-controlled export of observed barriers.
+Beyond	Assistive hardware	Switch adapter simulator	Test custom input mappings against virtual single-switch and dual-switch controllers before borrowing physical hardware.
+Beyond	Assistive hardware	Tactile map exporter	Convert selected public route data into labeled raised-line diagrams suitable for a tactile graphics printer.
+Beyond	Assistive hardware	Braille event relay	Send opt-in objective changes to a local refreshable braille display through an accessibility service.
+Beyond	Assistive hardware	Foot pedal calibration	Measure resting pressure and comfortable travel on a supported pedal before mapping it to an ordinary input.
+Beyond	Assistive hardware	Controller reach planner	Suggest bindings that keep frequent actions within a player’s self-reported comfortable range of motion.
+Beyond	Assistive hardware	Accessible desk beacon	Drive a locally connected indicator lamp from selected public game cues with brightness and rate limits.
+Beyond	Assistive hardware	Local speech vocabulary	Let a player train a private set of spoken menu navigation phrases without uploading voice recordings.
+Beyond	Assistive hardware	Dual operator practice	Allow a player and helper to split controls between two devices during an explicitly approved training activity.
+Beyond	Assistive hardware	Input noise diagnostics	Record a short controller test and distinguish stick drift, switch bounce and intermittent disconnection.
+Beyond	Assistive hardware	Adaptive grip templates	Generate printable grip dimensions from a controller model and user-selected button extensions.
+Beyond	Assistive hardware	Haptic bench tester	Play an authored vibration pattern on supported hardware with a hard stop and adjustable amplitude ceiling.
+Beyond	Assistive hardware	Compatibility lending library	Let community groups catalog loanable adaptive devices alongside verified setup instructions and return dates.
+Beyond	Assistive hardware	Portable access profiles	Move preferred mappings between trusted computers using a local file that excludes device serials and credentials.
+Beyond	Assistive hardware	Quiet practice timer	Provide a physical low-intensity cue for a scheduled rest break without interrupting an active multiplayer session.
+Beyond	Assistive hardware	Mount clearance checks	Compare a planned controller mount against a desk model and flag inaccessible ports or blocked buttons.
+Beyond	Content tools	Dialogue graph editor	Connect dialogue nodes visually and compile the result into reusable server panel definitions with stable identifiers.
+Beyond	Content tools	Texture atlas inspector	Highlight overlapping sprite regions and unused transparent margins before shipping an icon sheet.
+Beyond	Content tools	Particle budget preview	Estimate peak simultaneous particles across layered effect timelines and identify the most expensive overlapping emitters.
+Beyond	Content tools	Model pivot inspector	Reveal attachment points that cause a held model to rotate around the wrong origin during a swing.
+Beyond	Content tools	Quest script formatter	Normalize indentation and ordering in supported quest files while preserving author comments and quoted strings.
+Beyond	Content tools	Lore layout workbench	Render item descriptions against the installed font metrics and identify lines that exceed the chosen width.
+Beyond	Content tools	Sound cue mapper	Place original sound effects along an animation timeline and export trigger ticks for the server encounter.
+Beyond	Content tools	Spawn table explorer	Expand nested weighted selections into final encounter probabilities for a chosen floor and difficulty.
+Beyond	Content tools	Room connector validator	Check that modular dungeon doorways line up after every permitted rotation and reflection.
+Beyond	Content tools	Schematic preview sheets	Generate labeled top, side and entrance views for a folder of submitted building schematics.
+Beyond	Content tools	Asset deduplication reports	Find identical textures shipped under different names and list the references that would need updating.
+Beyond	Content tools	Dialogue voice export	Create actor-specific recording sheets containing only assigned lines and approved context from the preceding exchange.
+Beyond	Content tools	Terrain seam visualizer	Overlay neighboring generated height profiles so builders can spot discontinuities before pasting a landmark.
+Beyond	Content tools	Bulk rename assistant	Rename a content identifier across supported files and preview unresolved references before writing changes.
+Beyond	Content tools	Equipment clipping sampler	Render a fitted accessory against a library of representative poses and collect likely mesh intersections for review.
+Beyond	Developer tools	Protocol fixture recorder	Capture sanitized development messages and turn them into reusable cross-language parser fixtures.
+Beyond	Developer tools	Mock session driver	Let extension authors advance an isolated session through admission, approval, travel and disconnect without launching Minecraft.
+Beyond	Developer tools	Release compatibility matrix	Build a plugin against selected Paper and Fabric releases and list the first incompatible API call for each target.
+Beyond	Developer tools	Event subscription tracer	Show which installed listeners handle a development event and whether a prior listener cancelled it.
+Beyond	Developer tools	Plugin lifecycle profiler	Measure startup time, scheduled work and leftover registrations across repeated enable and disable cycles.
+Beyond	Developer tools	Deterministic clock controls	Advance a test server’s virtual clock across daily resets and expiry boundaries without waiting in real time.
+Beyond	Developer tools	Packet size budgets	Fail a development build when a representative serialized scene exceeds the channel’s agreed byte limit.
+Beyond	Developer tools	Fixture minimizer	Reduce a failing content bundle to the smallest set of assets and definitions that still reproduces a parsing error.
+Beyond	Developer tools	Isolated save factories	Create disposable characters with specific progression states for tests without copying a live player record.
+Beyond	Developer tools	Thread affinity checks	Detect development code that calls world APIs from background workers and identify the originating plugin task.
+Beyond	Developer tools	Plugin contract explorer	Browse registered services, event signatures and dependency versions directly from the developer’s selected local jars.
+Beyond	Developer tools	Schema change previews	Compare generated payload definitions between branches and distinguish additive fields from incompatible type changes.
+Beyond	Developer tools	Asset hot swap sandbox	Reload only an edited development asset in a local test scene while retaining the current camera and actor positions.
+Beyond	Developer tools	Cross-language stack links	Connect a failed integration test to matching Kotlin, JavaScript and Rust logs using a disposable test identifier.
+Beyond	Developer tools	Contributor starter tasks	Generate a small reproducible issue from a failing fixture with the necessary files and expected output attached.
+Beyond	Plugin integrations	Citizens rehearsal bridge	Bind a selected NPC interaction to a draft conversation in staging and record the choices reached by testers.
+Beyond	Plugin integrations	MythicMobs encounter adapter	Translate verified mob lifecycle events into typed encounter milestones for independent quest plugins.
+Beyond	Plugin integrations	Crucible crafting receipts	Emit a normalized record of completed custom crafts so external profession plugins can recognize eligible contributions.
+Beyond	Plugin integrations	Dungeon service broker	Resolve a player’s active run through the installed dungeon service and expose a scoped read-only handle to extensions.
+Beyond	Plugin integrations	WorldGuard policy inspector	Explain which overlapping region rules affect a proposed interaction at a chosen development coordinate.
+Beyond	Plugin integrations	Placeholder catalog exporter	Publish a machine-readable list of display placeholders with sample values and explicit privacy classifications.
+Beyond	Plugin integrations	Blockbench attachment exchange	Export named model anchors directly into the equipment definitions used by a server resource pipeline.
+Beyond	Plugin integrations	Discord attendance bridge	Import voluntary event RSVPs using single-event aliases that expire when the activity finishes.
+Beyond	Plugin integrations	Calendar subscriptions	Serve a personal read-only calendar of approved guild activities without exposing the full membership list.
+Beyond	Plugin integrations	Wiki change proposals	Convert verified public content edits into reviewable wiki patches instead of overwriting community articles automatically.
+Beyond	Plugin integrations	Map service adapter	Publish opt-in public landmarks to an external web map while withholding undiscovered and private coordinates.
+Beyond	Plugin integrations	Web radio handoff	Let event organizers cue approved live announcements through a separate opt-in community broadcast channel.
+Beyond	Plugin integrations	Role synchronization previews	Show the exact community permissions that would change before synchronizing verified in-game roles to another service.
+Beyond	Plugin integrations	Issue tracker handoff	Create a redacted draft bug report from an opted-in support session for the player to review before submission.
+Beyond	Plugin integrations	Tournament equipment checker	Compare a submitted loadout with an organizer’s machine-readable rules and return item-specific reasons for ineligibility.
+Beyond	Distribution	Offline installation kits	Collect redistributable dependencies and verified download instructions into a portable kit for low-connectivity venues.
+Beyond	Distribution	Profile rollback manager	Restore the last known working mod profile while preserving the player’s worlds and personal controls.
+Beyond	Distribution	Delta pack builder	Produce a smaller update containing only changed assets plus a manifest of files to retire.
+Beyond	Distribution	Dependency provenance reports	Show the origin, declared license and exact version of every component in a proposed modpack.
+Beyond	Distribution	Regional download mirrors	Select a healthy operator-approved mirror and verify downloaded content against the same published manifest.
+Beyond	Distribution	Disk space planner	Estimate peak storage during an update including temporary expansion, backups and retained versions.
+Beyond	Distribution	Portable event profiles	Create a temporary tournament installation that keeps participant settings separate from the host computer’s normal profile.
+Beyond	Distribution	Configuration merge preview	Compare a pack’s new defaults against local preferences and prompt only for settings that genuinely conflict.
+Beyond	Distribution	Runtime discovery assistant	Find compatible installed Java runtimes and explain why each rejected candidate cannot launch the selected profile.
+Beyond	Distribution	Hardware benchmark route	Run a fixed offline scene on a test computer and report frame pacing across several supported graphics presets.
+Beyond	Distribution	Launcher crash bundles	Let a player inspect a scrubbed startup report before sharing it with a pack maintainer.
+Beyond	Distribution	Cache reuse planner	Reuse identical approved assets across installations while keeping writable player data completely separate.
+Beyond	Distribution	Network outage rehearsal	Test a venue’s prepared installation with internet access disabled and list remaining external dependencies.
+Beyond	Distribution	Dependency retirement alerts	Identify installed components whose distribution links or supported game versions have disappeared since the previous release.
+Beyond	Distribution	Mod conflict notebook	Record confirmed incompatibilities with exact version pairs and link each finding to a reproducible staging case.
+Beyond	Live events	Tabletop raid kit	Turn an original encounter into printable role cards, a facilitator guide and a turn-based boss deck.
+Beyond	Live events	Convention passport	Let visitors collect stamps from activity stations using a random event identifier with no account registration.
+Beyond	Live events	Collaborative wall atlas	Project approved discoveries from several demonstration stations onto a shared event map that resets after the show.
+Beyond	Live events	Escape room controller	Use a local operator console to connect physical puzzle switches to an isolated server challenge with manual overrides.
+Beyond	Live events	Pop-up guild desk	Print temporary team badges showing an event alias, assigned activity and meeting time.
+Beyond	Live events	Live sound booth	Let a volunteer performer trigger approved original Foley effects in a local demonstration using a physical cue board.
+Beyond	Live events	Museum kiosk mode	Cycle through curated recordings and reset all visitor selections after a short idle period.
+Beyond	Live events	Build relay challenge	Pass a shared construction project between teams on a timed schedule and preserve a snapshot of every handoff.
+Beyond	Live events	Accessible venue planner	Match workshop bookings to available adaptive equipment, seating requirements and quiet rooms without publishing attendee details.
+Beyond	Live events	Fan art scavenger hunt	Distribute clues across participating exhibits and verify discoveries with rotating station codes.
+Beyond	Live events	Local achievement printer	Issue souvenir completion cards at a supervised station without printing a participant’s account identifier.
+Beyond	Live events	Community auction theater	Run a mock marketplace with event-only tokens to teach newcomers how bids and escrow work.
+Beyond	Live events	Cosplay pattern exchange	Publish volunteer-created costume patterns with size ranges, material lists and explicit redistribution permissions.
+Beyond	Live events	Remote audience seats	Reserve moderated question slots for offsite attendees during a live developer demonstration.
+Beyond	Live events	Post-event cleanup audit	Verify that shared machines no longer retain temporary profiles, personal files or event access credentials.
+Beyond	Learning projects	Economics classroom simulator	Let players adjust item supply and transaction fees in an offline market and compare the resulting price histories.
+Beyond	Learning projects	Network latency workshop	Show a classroom how delayed messages change the order of apparently simultaneous player interactions.
+Beyond	Learning projects	Cartography field exercise	Ask learners to reconstruct a synthetic route from bearings and distances, then compare it with the original survey.
+Beyond	Learning projects	Probability teaching deck	Generate exercises about rare drops using configurable odds and reveal worked solutions after each prediction.
+Beyond	Learning projects	Translation jam	Give teams the same fictional quest and compare how their translations fit a fixed dialogue layout.
+Beyond	Learning projects	Game accessibility clinic	Pair creators with volunteer reviewers to redesign a sample interaction around a participant-selected constraint.
+Beyond	Learning projects	Digital preservation course	Teach players to inventory assets, document dependencies and rebuild a small archived world from approved source material.
+Beyond	Learning projects	Cooperative design experiments	Let workshop groups change one teamwork rule in a disposable scenario and compare how responsibilities shift.
+Beyond	Learning projects	Sound design lab	Associate creator-recorded everyday sounds with fictional materials and audition them against a short animation.
+Beyond	Learning projects	Programming puzzle packs	Supply small broken plugin examples with local tests that explain the intended event behavior when solved.
+Beyond	Learning projects	Community research notebooks	Publish reproducible analysis exercises using synthetic player histories instead of identifiable live activity.
+Beyond	Learning projects	Architecture scale studies	Convert a builder’s model dimensions into block counts and estimate the materials needed for a group build.
+Beyond	Learning projects	Moderation roleplay exercises	Present fictional disputes to volunteer reviewers and compare their decisions with an agreed community policy.
+Beyond	Learning projects	Camera composition lessons	Challenge players to frame the same recorded action three ways and explain what each shot communicates.
+Beyond	Learning projects	Open data challenge	Release a curated fictional economy dataset and let contributors submit forecasts scored against a hidden continuation.

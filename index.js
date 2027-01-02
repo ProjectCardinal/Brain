@@ -16,7 +16,10 @@ const { openDatabase, DEFAULT_DB_PATH } = require('./Cardinal/db');
 const { createCardinal } = require('./Cardinal/app');
 const { playIntro } = require('./Cardinal/intro');
 const { parseBool, log } = require('./Cardinal/util');
-const { exec } = require('node:child_process');
+const { configureLogs } = require('./Cardinal/logger');
+const { execFile } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const HOST = process.env.CARDINAL_HOST || '127.0.0.1';
 const PORT = Number(process.env.CARDINAL_PORT) || 4928;
@@ -27,7 +30,27 @@ const BACKUP_KEEP = Number(process.env.CARDINAL_BACKUP_KEEP) || 14;
 // process.env values are strings: parse them, never test truthiness (the string "false" is truthy).
 const DEV = parseBool(process.env.DEV, false) || parseBool(process.env.DEVENV, false);
 
+// Independent work only. Catch errors at the unit of work, never mid-transaction.
+function localTask(label, work) {
+  return async () => {
+    try { await work(); }
+    catch (err) { log.failure(label + ' failed', err); }
+  };
+}
+
+function probeLatency() {
+  const file = path.join(__dirname, 'lat.js');
+  if (!fs.existsSync(file)) return;
+  execFile(process.execPath, [file], {timeout: 5000, maxBuffer: 4096, windowsHide: true}, (err, stdout) => {
+    if (err) return log.failure('Optional latency probe failed', err);
+    const latency = Number(stdout.trim());
+    if (stdout.trim() && Number.isFinite(latency)) log(`Local latency probe: ${latency}`);
+    else log('Optional latency probe returned no numeric value.', 'warn');
+  });
+}
+
 function main() {
+  configureLogs();
   const nodeSecrets = process.env.CARDINAL_NODE_SECRETS;
   if (!DEV && !nodeSecrets && !(SHARED_SECRET && parseBool(process.env.CARDINAL_ALLOW_LEGACY_HTTP, false)))
     throw new Error('Configure CARDINAL_NODE_SECRETS or explicitly enable isolated legacy mode');
@@ -44,6 +67,7 @@ function main() {
     secret: SHARED_SECRET,
     nodeSecrets,
     approvalSecret: process.env.CARDINAL_ADMIN_APPROVAL_SECRET,
+    studioEnabled: process.env.CARDINAL_STUDIO_ENABLED === 'true',
     neuronKey,
     dev: DEV,
     debugAuth: parseBool(process.env.CARDINAL_DEBUG_AUTH, false),
@@ -58,103 +82,95 @@ function main() {
 
   const listener = cardinal.app.listen(PORT, HOST, () => {
     log(`Cardinal listening on ${HOST}:${PORT} (${cardinal.registry.getRegisteredCount()} players loaded, schema v${db.schemaVersion}).`);
-    if (parseBool(process.env.CARDINAL_INTRO, false)) playIntro();
-    log(`Seeing local latency:`)
-    exec('node lat.js',(error, stdout, stderr) => {
-      log(`${stdout.replace('\n','')}`)
-      log(`if the above value is anything more then 1.5, please make a issue!`,'warn')
-    })
+    if (parseBool(process.env.CARDINAL_INTRO, false)) localTask('Intro', playIntro)();
+    localTask('Latency probe', probeLatency)();
   });
   listener.on('error', (err) => {
-    if (err.code === 'EADDRINUSE') {
-      console.error(`[Cardinal] Port ${PORT} is already in use. Set CARDINAL_PORT in .env to change it.`);
-      db.close();
-      process.exit(1);
-    }
-    throw err;
+    log.failure(err.code === 'EADDRINUSE' ? `Port ${PORT} already in use. Check CARDINAL_PORT.` : 'Listener failed', err);
+    shutdown('listener failure', 1);
   });
 
   // ---- background jobs (unref'd: they never keep the process alive) ----
   const timers = [];
+  timers.push(setInterval(localTask('Realm settlements',cardinal.realm.tick),5000));
+  const build=process.env.CARDINAL_BUILD_ID;
+  if (build && /^[0-9a-f]{7,40}$/i.test(build)) log('Deployment '+build);
+  timers.push(setInterval(localTask('Heap monitor',require('./Cardinal/operations').pressureWatch(log)),30000));
   // Historical profiling is permanent and independent of any future balancing toggle.
-  const runHistoricalSnapshot = () => {
-    try {
-      const result = db.profiling.backfillCompletedHours();
-      if (result.created) log(`Historical profiling backfill created ${result.created} hourly snapshots.`);
-    } catch (err) {
-      log(`Historical profiling snapshot failed: ${err.message}`, 'error');
-    }
-  };
+  const runHistoricalSnapshot = localTask('Historical profiling snapshot', () => {
+    const result = db.profiling.backfillCompletedHours();
+    if (result.created) log(`Historical profiling backfill created ${result.created} hourly snapshots.`);
+  });
   runHistoricalSnapshot();
   // Poll each minute; the unique hourly window makes repeated calls idempotent.
   timers.push(setInterval(runHistoricalSnapshot, 60_000));
 
-  timers.push(
-    setInterval(() => {
-      try {
-        cardinal.saveActive();
-      } catch (err) {
-        log(`Autosave failed: ${err.message}`, 'error');
-      }
-    }, AUTOSAVE_SEC * 1000),
-  );
-  timers.push(
-    setInterval(() => {
-      try {
-        db.purgeExpiredTokens();
-        db.pruneAudit();
-      } catch (err) {
-        log(`Maintenance failed: ${err.message}`, 'error');
-      }
-    }, 3_600_000),
-  );
+  timers.push(setInterval(localTask('Autosave', () => cardinal.saveActive()), AUTOSAVE_SEC * 1000));
+  timers.push(setInterval(localTask('Expired token purge', () => db.purgeExpiredTokens()), 3_600_000));
+  timers.push(setInterval(localTask('Audit maintenance', () => db.pruneAudit()), 3_600_000));
   if (BACKUP_EVERY_HOURS > 0) {
-    timers.push(
-      setInterval(() => {
-        try {
-          cardinal.saveAll();
-          const r = db.backup(undefined, BACKUP_KEEP);
-          log(`Scheduled backup written: ${r.file}`);
-        } catch (err) {
-          log(`Scheduled backup failed: ${err.message}`, 'error');
-        }
-      }, BACKUP_EVERY_HOURS * 3_600_000),
-    );
+    timers.push(setInterval(localTask('Scheduled backup', () => {
+      cardinal.saveAll();
+      db.backup(undefined, BACKUP_KEEP);
+      log('Scheduled backup written.');
+    }), BACKUP_EVERY_HOURS * 3_600_000));
   }
   timers.forEach((t) => t.unref());
 
   // ---- graceful shutdown: flush everything, then exit ----
   let closing = false;
-  function shutdown(reason, code = 0) {
+  async function shutdown(reason, code = 0) {
     if (closing) return;
     closing = true;
     log(`Shutting down (${reason})...`);
     timers.forEach(clearInterval);
-    listener.close();
+    const deadline = setTimeout(() => listener.closeAllConnections(), 3000);
+    await new Promise((resolve) => {
+      listener.close(() => resolve());
+      if (code !== 0) listener.closeAllConnections();
+    });
+    clearTimeout(deadline);
     try {
-      cardinal.saveAll();
+      // Unknown process errors may have left mutable state inconsistent.
+      if (code === 0) cardinal.saveAll();
     } catch (err) {
-      log(`Final save failed: ${err.message}`, 'error');
+      log.failure('Final save failed', err);
       code = 1;
     }
-    db.close();
-    console.log('[Cardinal has gone offline.]');
-    process.exit(code);
+    try { db.close(); }
+    catch (err) { log.failure('Database close failed', err); code = 1; }
+    log('Cardinal has gone offline.');
+    exitAfterLogs(code);
   }
   process.on('SIGINT', () => shutdown('SIGINT'));
   process.on('SIGTERM', () => shutdown('SIGTERM'));
   process.on('uncaughtException', (err) => {
-    log(`uncaughtException: ${err.stack || err}`, 'error');
+    log.failure('Fatal uncaught exception', err);
     shutdown('uncaughtException', 1);
   });
   process.on('unhandledRejection', (err) => {
-    log(`unhandledRejection: ${err?.stack || err}`, 'error');
+    log.failure('Fatal unhandled rejection', err);
     shutdown('unhandledRejection', 1);
   });
 
   return cardinal;
 }
 
-if (require.main === module) main();
+function exitAfterLogs(code) {
+  setTimeout(() => process.exit(1), 2000);
+  log.flush().then(() => process.exit(code), () => process.exit(1));
+}
 
-module.exports = { main };
+if (require.main === module) {
+  // A closed log collector pipe must not take the HTTP service down.
+  for (const stream of [process.stdout, process.stderr]) {
+    stream.on('error', () => stream.destroy());
+  }
+  try { main(); }
+  catch (err) {
+    log.failure('Startup failed. Check node configuration, bind address, database and identity files.', err);
+    exitAfterLogs(1);
+  }
+}
+
+module.exports = { main, localTask };

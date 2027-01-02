@@ -1,6 +1,8 @@
 package org.projectcardinal.bridge;
 
 import com.google.gson.*;
+import org.projectcardinal.protocol.FloorRules;
+import org.projectcardinal.protocol.Banner;
 import com.destroystokyo.paper.event.server.PaperServerListPingEvent;
 import io.papermc.paper.connection.*;
 import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent;
@@ -30,6 +32,11 @@ import org.bukkit.plugin.messaging.PluginMessageListener;
 public final class CardinalBridge extends JavaPlugin implements Listener, PluginMessageListener {
     private static final String MAP="projectcardinal:map", MAP_REQUEST="projectcardinal:map_request";
     private MapItems atlas;
+    private static final String POLICY="projectcardinal:floor_policy";
+    private final Isolation isolation=new Isolation();
+    public FloorRules floorRules(Player player) { return isolation.get(player); }
+    private Studio studio;
+    private final ReplayRecorder replays=new ReplayRecorder(this);
     private static final String LINK="projectcardinal:link", MODS="projectcardinal:mods",
         VITALS="projectcardinal:vitals", MASTERY="projectcardinal:mastery", ACTION="projectcardinal:action", STAGE="projectcardinal:stage", SCENE=DungeonScenes.CHANNEL;
     private record Frame(String channel,byte[] body) {}
@@ -38,6 +45,10 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         final Set<UUID> pending=new HashSet<>();
         volatile Player player;
         volatile boolean closed, ready;
+        int policyEpoch;
+        ArrivalGuide guide;
+        int arrivalFloor;
+        int nextSample;
         int queued;
         int presentation;
         boolean guarded, studying;
@@ -48,6 +59,8 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             if(finish!=null) {finish.cancel();finish=null;}
         }
         long lastAction, trainingSequence;
+        long lastStudio;
+        boolean studioAllowed, studioPending;
         Map<String,?> lastSurvey=Map.of();
         int lastTrainingTick = -10;
         CompletableFuture<Void> tail=CompletableFuture.completedFuture(null);
@@ -64,7 +77,11 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     private static final String INSTALL="projectcardinal:install";
     private BiConsumer<Player,String> handler=(player,id)->player.sendMessage(Component.text("Selected "+id));
 
+    private PluginLens lens;
+    public PluginLens studioProfiler() { return lens; }
+    private DuelArenas arenas;
     @Override public void onEnable() {
+        long started=System.nanoTime();
         saveDefaultConfig();
         velocity=getConfig().getBoolean("velocity");
         if (!getServer().getOnlineMode() && !velocity)
@@ -82,12 +99,33 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             packs.add(new Pack(id,url,HexFormat.of().parseHex(hash)));
         }
         atlas=new MapItems(this);
+        getServer().getPluginManager().registerEvents(isolation,this);
+        var duelWorlds=Set.copyOf(getConfig().getStringList("duel-worlds"));
+        if(!duelWorlds.isEmpty()) {
+            arenas=new DuelArenas(duelWorlds);
+            getServer().getPluginManager().registerEvents(arenas,this);
+            getServer().getScheduler().runTaskTimer(this,arenas::expire,100,100);
+        }
+        replays.register();
         var messenger=getServer().getMessenger();
+        if(getConfig().getBoolean("studio-enabled",false)) {
+            studio=new Studio(this);
+            messenger.registerOutgoingPluginChannel(this,StudioWire.RESPONSE);
+            messenger.registerIncomingPluginChannel(this,StudioWire.REQUEST,this);
+        }
         messenger.registerOutgoingPluginChannel(this,MAP);
+        messenger.registerOutgoingPluginChannel(this,POLICY);
+        messenger.registerOutgoingPluginChannel(this,Banner.CHANNEL);
+        getServer().getScheduler().runTaskTimer(this,()->{
+            for(var s:sessions.values()) {
+                if(s.guide!=null && !s.closed && !s.guarded && s.player!=null && !s.player.isDead()
+                    && getServer().getCurrentTick()>=s.nextSample) sampleArrival(s);
+            }
+        },5,5);
         messenger.registerIncomingPluginChannel(this,MAP_REQUEST,this);
         getServer().getScheduler().runTaskTimer(this,()-> {
             for (var s:sessions.values()) {
-                if(!s.ready || s.closed || s.guarded || s.player==null || s.player.isDead()) continue;
+                if(!s.ready || s.closed || s.guarded || s.player==null || s.player.isDead() || !floorRules(s.player).getAtlas()) continue;
                 var pos=atlas.position(s.player);
                 if(pos.isEmpty() || pos.equals(s.lastSurvey)) continue;
                 s.lastSurvey=pos;
@@ -108,13 +146,18 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
                 if (!s.approved() || s.player==null || s.closed) continue;
                 workers.submit(()->{
                     try {
-                        s.heartbeat();
+                        var beat=s.heartbeatWithBanners();
+                        if(beat.has("announcements")) onMain(s,()->{
+                            for(var text:beat.getAsJsonArray("announcements"))
+                                banner(s,Banner.announcement(text.getAsString()));
+                        });
                     } catch(Exception ex) {
                         onMain(s,()->s.player.kick(Component.text("Cardinal session ended. Please reconnect.")));
                     }
                 });
             }
         },600,600);
+        if(getConfig().getBoolean("studio-enabled",false)) lens=new PluginLens(this,started);
     }
 
     @EventHandler public void ping(PaperServerListPingEvent event) {
@@ -165,6 +208,15 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     }
     @Override public void onPluginMessageReceived(String channel,Player p,byte[] bytes) {
         var s=sessions.get(p.getUniqueId());
+        if(StudioWire.REQUEST.equals(channel)) {
+            if(studio==null || s==null || s.player!=p || !s.ready || s.closed || s.guarded || !s.studioAllowed) return;
+            long now=System.nanoTime();
+            if(s.studioPending || now-s.lastStudio<250_000_000L) return;
+            s.lastStudio=now;
+            try { requestStudio(s,studio.request(bytes),false); }
+            catch(RuntimeException ex) { studio.failure(p,"Invalid request, material or mob species."); }
+            return;
+        }
         if ((!ACTION.equals(channel) && !MAP_REQUEST.equals(channel)) || bytes.length>256 || s==null || s.player!=p || !s.ready || s.guarded) return;
         if(MAP_REQUEST.equals(channel)) {
             try { mapRequest(s,atlas.decode(bytes),null); }
@@ -188,7 +240,10 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             }
             var result=s.play("action",Map.of("request",request));
             String id=result.get("action").getAsString();
-            onMain(s,()->handler.accept(p,id));
+            onMain(s,()->{
+                replays.approved(p);
+                handler.accept(p,id);
+            });
         });
     }
 
@@ -197,6 +252,33 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         var s=sessions.get(p.getUniqueId());
         if(s==null || s.closed || !s.approved()) {p.kick(Component.text("Neuron configuration required."));return;}
         s.player=p;
+        if(s.getQuietArrival()) event.joinMessage(null);
+        if(s.getSanctuary()!=null) {
+            // Only an approved Brain extraction can choose a loaded main-server world.
+            // Keep the normal pre-ready movement and damage guards through the teleport.
+            var world=getServer().getWorld(s.getSanctuary());
+            if(world==null) {
+                p.kick(Component.text("Sanctuary unavailable. Contact a server operator."));
+                return;
+            }
+            p.teleportAsync(world.getSpawnLocation()).whenComplete((moved,error)->onMain(s,()->{
+                if(error!=null || !Boolean.TRUE.equals(moved)) {
+                    p.kick(Component.text("Sanctuary unavailable. Please reconnect."));
+                    return;
+                }
+                // Ordinary gameplay work is intentionally rejected until packs are ready.
+                s.tail=CompletableFuture.runAsync(s::confirmExtraction,workers)
+                    .whenComplete((ignored,failure)->onMain(s,()->{
+                        if(failure==null) beginPacks(s,p);
+                        else p.kick(Component.text("Could not confirm extraction. Please reconnect."));
+                    }));
+            }));
+            return;
+        }
+        beginPacks(s,p);
+    }
+
+    private void beginPacks(Session s,Player p) {
         for (var pack:packs) s.pending.add(pack.id);
         progress(s);
         for (var pack:packs) p.addResourcePack(pack.id,pack.url,pack.hash,"ProjectCardinal assets",true);
@@ -242,6 +324,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             mapRequest(s,JsonParser.parseString("{\"v\":1,\"op\":\"claim\"}").getAsJsonObject(),token);
     }
     private void mapRequest(Session s,JsonObject request,String token) {
+        if(!floorRules(s.player).getAtlas()) return;
         long now=System.nanoTime();
         boolean stop="stop".equals(request.get("op").getAsString());
         if((stop ? !s.studying : now-s.lastAction<175_000_000L) || s.player.isDead()) return;
@@ -263,9 +346,10 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
             onMain(s,()->{
                 if(token!=null && (result.has("spent") || result.get("consumed").getAsBoolean())) {
                     atlas.consume(s.player,token);
+                    if(!result.has("spent")) replays.chart(s.player);
                     s.player.sendMessage(Component.text(result.has("spent")?"This chart has already been used.":result.get("notice").getAsString()));
                 }
-                if(!result.has("delivery")) return;
+                if(!result.has("delivery") || !floorRules(s.player).getAtlas()) return;
                 var d=result.getAsJsonObject("delivery");
                 if(atlas.deliver(s.player,d))
                     enqueue(s,()->s.play("cartography",Map.of("delivered",d.get("token").getAsString())));
@@ -295,10 +379,47 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         var s=sessions.get(event.getEntity().getUniqueId());
         if(s!=null && s.player==event.getEntity()) s.cancelMovie();
     }
+    private void banner(Session s,Banner label) {
+        s.player.sendPluginMessage(this,Banner.CHANNEL,label.bytes());
+    }
+    public void announce(Player player,String message) {
+        if(!getServer().isPrimaryThread()) throw new IllegalStateException("Call announce on the game thread");
+        banner(active(player),Banner.announcement(message));
+    }
+    public void showArea(Player player,String name,Integer recommended) {
+        if(!getServer().isPrimaryThread()) throw new IllegalStateException("Call showArea on the game thread");
+        banner(active(player),Banner.area(name,recommended));
+    }
+    private void sampleArrival(Session s) {
+        var pos=s.player.getLocation();
+        var label=s.guide.sample(pos.getBlockX(),pos.getBlockY(),pos.getBlockZ());
+        if(label!=null) banner(s,label);
+    }
+    // Multiverse owns the move. Only react to a completed, same-world plugin jump.
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void portalHop(PlayerTeleportEvent e) {
+        if(e.getCause()!=PlayerTeleportEvent.TeleportCause.PLUGIN || e.getTo()==null ||
+            e.getFrom().getWorld()!=e.getTo().getWorld() || e.getFrom().distanceSquared(e.getTo())<64) return;
+        var s=sessions.get(e.getPlayer().getUniqueId());
+        if(s==null || s.player!=e.getPlayer() || s.guide==null || s.closed) return;
+        var target=e.getTo().clone();
+        int epoch=s.policyEpoch;
+        s.nextSample=getServer().getCurrentTick()+3;
+        onMain(s,()->{
+            if(s.policyEpoch!=epoch || s.player.getWorld()!=target.getWorld() ||
+                s.player.getLocation().distanceSquared(target)>16) return;
+            banner(s,Banner.gate());
+            sampleArrival(s);
+        });
+    }
     @EventHandler public void worldChanged(PlayerChangedWorldEvent e) {
         var p=e.getPlayer();
         var s=sessions.get(p.getUniqueId());
-        if(s!=null && s.player==p && s.ready && !s.closed) {s.cancelMovie(); refresh(s);}
+        if(s!=null && s.player==p && s.ready && !s.closed) {
+            s.cancelMovie();
+            banner(s,Banner.gate());
+            refresh(s);
+        }
     }
 
     @EventHandler public void quit(PlayerQuitEvent e) {
@@ -307,6 +428,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     }
     private synchronized void release(Session s) {
         if(!sessions.remove(s.uuid,s)) return;
+        isolation.forget(s.uuid);
         s.closed=true;
         s.cancelMovie();
         var pendingWrites=s.tail;
@@ -318,6 +440,7 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     }
 
     @Override public void onDisable() {
+        replays.shutdown();
         for (var s:sessions.values()) {
             if (s.player!=null && s.player.isOnline()) applyGeneral(s.player,Map.of());
             release(s);
@@ -331,6 +454,42 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     }
 
     @FunctionalInterface private interface Work {void run() throws Exception;}
+    /** Consume a short-lived, two-party Brain consent grant. No per-hit network requests. */
+    public CompletableFuture<Boolean> beginDuel(Player a,Player b,UUID grant) {
+        if(!getServer().isPrimaryThread()) throw new IllegalStateException("Call beginDuel on the game thread");
+        if(arenas==null || a==b || a.getWorld()!=b.getWorld() || restricted(a) || restricted(b))
+            return CompletableFuture.completedFuture(false);
+        String world=a.getWorld().getName();
+        if(!arenas.accepts(world)) return CompletableFuture.completedFuture(false);
+        var fields=new JsonObject();
+        fields.addProperty("arena",world);
+        fields.addProperty("opponent",b.getUniqueId().toString());
+        fields.addProperty("id",grant.toString());
+        return realm(a,"beginDuel",fields,UUID.randomUUID()).thenApplyAsync(
+            reply->arenas.activate(a,b,world,reply),
+            task->getServer().getScheduler().runTask(this,task));
+    }
+
+    /** Main-thread API for trusted Paper plugins. Results complete asynchronously, never block the server tick. */
+    public synchronized CompletableFuture<JsonObject> realm(Player player,String operation,JsonObject fields,UUID requestId) {
+        if(!getServer().isPrimaryThread()) throw new IllegalStateException("Call realm on the game thread");
+        var s=sessions.get(player.getUniqueId());
+        if(s==null || !isEnabled() || s.player!=player || s.closed || !s.ready || s.guarded || s.queued>=64)
+            return CompletableFuture.failedFuture(new IllegalStateException("Player is unavailable"));
+        if(fields.toString().length()>8192)
+            return CompletableFuture.failedFuture(new IllegalArgumentException("Realm request too large"));
+        var copy=fields.deepCopy();
+        var result=new CompletableFuture<JsonObject>();
+        enqueue(s,()->{
+            try {result.complete(s.realm(operation,copy,Objects.requireNonNull(requestId)));}
+            catch(Exception failure) { result.completeExceptionally(failure); }
+        });
+        s.tail.whenComplete((v,error)-> {
+            if(!result.isDone()) result.completeExceptionally(new IllegalStateException("Session ended"));
+        });
+        return result;
+    }
+
     private void enqueue(Session s,Work job) { enqueue(s,false,job); }
 
     private synchronized void enqueue(Session s,boolean persistOnQuit,Work job) {
@@ -358,7 +517,9 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
     private void send(Session s,String channel,String encoded) {
         byte[] packet=Base64.getDecoder().decode(encoded);
         if(packet.length>30000) throw new IllegalArgumentException("Oversized packet");
-        onMain(s,()->s.player.sendPluginMessage(this,channel,packet));
+        onMain(s,()->{
+            if(!MAP.equals(channel) || floorRules(s.player).getAtlas()) s.player.sendPluginMessage(this,channel,packet);
+        });
     }
     private void scene(Session s,Map<String,?> command) throws Exception {
         var response=s.play("scene",Map.of("command",command));
@@ -368,6 +529,25 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         s.ready=true;
         enqueue(s,()->mastery(s,Map.of()));
         refresh(s);
+        if(studio!=null) requestStudio(s,Map.of("v",1,"op","open"),true);
+    }
+    private void requestStudio(Session s,Object request,boolean opening) {
+        s.studioPending=true;
+        enqueue(s,()->{
+            try {
+                var result=s.play("studio",Map.of("request",request));
+                onMain(s,()->{
+                    s.studioPending=false;
+                    if(opening) s.studioAllowed=result.has("ok") && result.get("ok").getAsBoolean();
+                    if(s.studioAllowed) studio.respond(s.player,result);
+                });
+            } catch(Exception ex) {
+                onMain(s,()->{
+                    s.studioPending=false;
+                    if(!opening) studio.failure(s.player,"Studio unavailable. Check access and refresh.");
+                });
+            }
+        });
     }
     private void mastery(Session s,Map<String,?> body) throws Exception {
         var result=s.play("mastery",body);
@@ -453,7 +633,64 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         enqueue(s,true,()->mastery(s,report));
     }
 
+    private void syncPolicy(Session s) {
+        int epoch=++s.policyEpoch;
+        s.guide=null;
+        isolation.set(s.player,FloorRules.Companion.getWAIT());
+        s.studying=false;
+        s.lastSurvey=Map.of();
+        String name=s.player.getWorld().getName();
+        var fields=new HashMap<String,Object>();
+        fields.put("world",name);
+        fields.put("banners",1);
+        fields.put("scope",Objects.requireNonNullElse(atlas.scope(name),"unmapped"));
+        var floor=atlas.floor(name);
+        if(floor!=null) fields.put("floor",floor);
+        enqueue(s,()->{
+            try {
+                var response=s.play("floor-policy",fields);
+                var rules=FloorRules.read(response);
+                var guideData=response.remove("guide");
+                ArrivalGuide parsed=null;
+                if(guideData!=null) {
+                    try { parsed=new ArrivalGuide(rules.getFloor(),guideData.getAsJsonObject()); }
+                    catch(RuntimeException invalid) { getLogger().warning("Skipped invalid arrival guide for floor "+rules.getFloor()); }
+                }
+                var guide=parsed;
+                var bytes=response.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                onMain(s,()->{
+                    if(epoch!=s.policyEpoch) return;
+                    isolation.set(s.player,rules);
+                    s.player.sendPluginMessage(this,POLICY,bytes);
+                    if(guide!=null) {
+                        s.guide=guide;
+                        boolean first=s.arrivalFloor==0;
+                        boolean changed=s.arrivalFloor!=guide.getFloor();
+                        s.arrivalFloor=guide.getFloor();
+                        s.nextSample=getServer().getCurrentTick();
+                        if(changed && !first) {
+                            banner(s,guide.getEntrance());
+                            s.nextSample+=82;
+                        } else {
+                            var pos=s.player.getLocation();
+                            var label=guide.sample(pos.getBlockX(),pos.getBlockY(),pos.getBlockZ());
+                            if(label!=null) banner(s,label);
+                            else if(first) banner(s,guide.getEntrance());
+                        }
+                    }
+                });
+            } catch(Exception failure) {
+                onMain(s,()->{
+                    if(epoch==s.policyEpoch) {
+                        getLogger().warning("Floor policy unavailable. Check Brain version and world mappings.");
+                        s.player.kick(Component.text("Floor unavailable. Please reconnect."));
+                    }
+                });
+            }
+        });
+    }
     private void refresh(Session s) {
+        syncPolicy(s);
         var world=s.player.getWorld().getKey().toString();
         enqueue(s,()->{
             if (!dungeon.isBlank()) scene(s,Map.of("action","SYNC_SCENE","dimension",world,
@@ -627,6 +864,11 @@ public final class CardinalBridge extends JavaPlugin implements Listener, Plugin
         prepareTransfer(p,target,()->p.sendPluginMessage(this,"BungeeCord",message));
     }
     @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args) {
+        if(command.getName().equalsIgnoreCase("cardinallens")) {
+            if(lens==null) { sender.sendMessage(Component.text("Studio is disabled.")); return true; }
+            return lens.show(sender,args);
+        }
+        if(command.getName().equalsIgnoreCase("cardinalreplay")) return replays.command(sender,args);
         if (command.getName().equalsIgnoreCase("cardinaltransfer")) {
             if (!velocity || args.length!=2 || !Set.of("main","dungeon").contains(args[1]) || args[1].equals(api.node)) return false;
             var player=getServer().getPlayerExact(args[0]);

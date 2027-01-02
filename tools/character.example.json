@@ -1,0 +1,5 @@
+{
+  "floor": 8, "currency": 2400, "antiParalysis": 12,
+  "sword": 80, "archery": 35, "claymore": 0,
+  "upgrades": [{"id":"agility","node":1},{"id":"agility","node":2}]
+}
